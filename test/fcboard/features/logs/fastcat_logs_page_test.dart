@@ -118,7 +118,7 @@ void main() {
     expect(find.text('debug marker'), findsOneWidget);
     expect(find.text('error marker\nsecond line'), findsOneWidget);
     expect(find.byIcon(Icons.filter_alt_outlined), findsNothing);
-    await tester.enterText(find.byType(SearchBar), 'debug marker');
+    await tester.enterText(find.byType(TextField), 'debug marker');
     await tester.pumpAndSettle();
     expect(find.text('app marker'), findsNothing);
     await tester.tap(find.byIcon(Icons.content_copy_outlined));

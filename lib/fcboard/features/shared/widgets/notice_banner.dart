@@ -4,7 +4,6 @@ import 'dart:async';
 import 'dart:io';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/widgets/widgets.dart';
-import 'package:fl_clash/fcboard/features/shared/styles/font_weights.dart';
 import 'package:flutter/material.dart';
 import 'package:fl_clash/fcboard/utils/fcboard_notification.dart';
 import 'package:fl_clash/l10n/l10n.dart';

@@ -118,8 +118,8 @@ void main() {
     expect(ios?.version, '3.6.0');
     expect(ios?.enabled, isFalse);
     expect(ios!.toPlatformJson().containsKey('force'), isFalse);
-    expect(ios?.source, 'app_store');
-    expect(ios?.minSupportedVersion, '3.5.8');
+    expect(ios.source, 'app_store');
+    expect(ios.minSupportedVersion, '3.5.8');
   });
 
   test('ignores legacy entries and global release notes', () {
