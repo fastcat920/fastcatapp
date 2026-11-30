@@ -6,7 +6,7 @@ private enum TVRouteMode: String, CaseIterable {
 }
 
 private enum TVNewPeriodState {
-  case confirmation, submitting, uncertain, failure, success
+  case checking, confirmation, submitting, uncertain, failure, success
 }
 
 private struct NoticeContentHeightPreferenceKey: PreferenceKey {
@@ -17,7 +17,7 @@ private struct NoticeContentHeightPreferenceKey: PreferenceKey {
   }
 }
 
-// Catboard stores rich notices as HTML fragments. Render the formatting using
+// FCboard stores rich notices as HTML fragments. Render the formatting using
 // native SwiftUI text so the existing TV focus and link controls still work.
 private final class TVNoticeMarkup: NSObject, XMLParserDelegate {
   private struct Format {
@@ -208,6 +208,7 @@ struct TVHomeView: View {
   @State private var newPeriodState: TVNewPeriodState?
   @State private var newPeriodError: String?
   @State private var newPeriodBaseline: TVSubscriptionSummary?
+  @State private var confirmedPeriodPreview: TVNewPeriodPreview?
   @State private var newPeriodNeedsCheck = false
   @State private var showNodeSelector = false
   @State private var nodes: [TVProxyNode] = []
@@ -667,21 +668,65 @@ struct TVHomeView: View {
   }
 
   private var subscriptionCard: some View {
-    return TVFocusButton(
-      cornerRadius: TVTheme.cardRadius,
-      action: {
-        if !isRefreshingSubscription {
-          Task { await refreshSubscriptionSummary() }
+    VStack(spacing: tv(6)) {
+      TVFocusButton(
+        cornerRadius: TVTheme.cardRadius,
+        action: {
+          if !isRefreshingSubscription {
+            Task { await refreshSubscriptionSummary() }
+          }
+        }
+      ) { _ in
+        subscriptionInformationCard
+      }
+      .shadow(color: prefersDarkTheme ? .clear : .black.opacity(0.08), radius: tv(16), y: tv(4))
+      .frame(maxHeight: .infinity)
+      .accessibilityLabel(
+        tvText("套餐信息", "Plan information", language: language) + ", " + subscriptionTitle + ", "
+          + remainingText)
+      if subscriptionSummary?.showNewPeriodAction == true || newPeriodNeedsCheck {
+        subscriptionDialogButton(
+          newPeriodNeedsCheck
+            ? tvText("检查结果", "Check result", language: language)
+            : tvText("开启下一周期", "Start next traffic period", language: language),
+          primary: true
+        ) {
+          openNewPeriodConfirmation()
         }
       }
-    ) { _ in
-      subscriptionInformationCard
     }
-    .shadow(color: prefersDarkTheme ? .clear : .black.opacity(0.08), radius: tv(16), y: tv(4))
-    .frame(maxHeight: .infinity)
-    .accessibilityLabel(
-      tvText("套餐信息", "Plan information", language: language) + ", " + subscriptionTitle + ", "
-        + remainingText)
+  }
+
+  private func openNewPeriodConfirmation() {
+    guard !isRefreshingSubscription else { return }
+    newPeriodError = nil
+    confirmedPeriodPreview = nil
+    if newPeriodNeedsCheck {
+      newPeriodState = .uncertain
+      return
+    }
+    guard let token = session.token else { return }
+    newPeriodState = .checking
+    Task { @MainActor in
+      do {
+        let client = try await GatewayClient.configured()
+        let latest = try await client.fetchSubscriptionSummary(token: token)
+        guard session.token == token, newPeriodState == .checking else { return }
+        subscriptionSummary = latest
+        guard latest.canStartNewPeriod else {
+          newPeriodError = periodDenial(latest)
+          newPeriodState = .failure
+          return
+        }
+        confirmedPeriodPreview = latest.newPeriod
+        newPeriodState = .confirmation
+      } catch {
+        guard session.token == token, newPeriodState == .checking else { return }
+        if handleExpiredSession(error) { return }
+        newPeriodError = error.localizedDescription
+        newPeriodState = .failure
+      }
+    }
   }
 
   private func mainDashboard(isShort: Bool) -> some View {
@@ -1257,13 +1302,11 @@ struct TVHomeView: View {
           guard !isRefreshingSubscription else { return }
           subscriptionBlockMessage = nil
         }
-        if subscriptionSummary?.canStartNewPeriod == true || newPeriodNeedsCheck {
+        if subscriptionSummary?.showNewPeriodAction == true || newPeriodNeedsCheck {
           subscriptionDialogButton(
             tvText("开启新周期", "Start next traffic period", language: language), primary: true
           ) {
-            guard !isRefreshingSubscription else { return }
-            newPeriodError = nil
-            newPeriodState = newPeriodNeedsCheck ? .uncertain : .confirmation
+            openNewPeriodConfirmation()
           }
         }
       }
@@ -1317,7 +1360,7 @@ struct TVHomeView: View {
             : tvText("取消", "Cancel", language: language),
           focus: $newPeriodCancelFocused, autofocus: true
         ) { dismissNewPeriodDialog() }
-        if newPeriodState != .success {
+        if newPeriodState != .success && (confirmedPeriodPreview != nil || newPeriodNeedsCheck) {
           subscriptionDialogButton(
             newPeriodNeedsCheck
               ? tvText("检查状态", "Check status", language: language)
@@ -1335,6 +1378,8 @@ struct TVHomeView: View {
 
   private var newPeriodTitle: String {
     switch newPeriodState {
+    case .checking:
+      return tvText("正在检查套餐", "Checking your plan", language: language)
     case .submitting:
       return newPeriodNeedsCheck
         ? tvText("正在检查操作结果", "Checking the operation result", language: language)
@@ -1359,12 +1404,37 @@ struct TVHomeView: View {
         "The network response was interrupted, so the new traffic period cannot be confirmed yet. Check the result instead of submitting again.",
         language: language)
     }
+    if newPeriodState == .checking { return newPeriodTitle }
     if let newPeriodError { return newPeriodError }
     if newPeriodState == .success { return newPeriodTitle }
+    if let preview = confirmedPeriodPreview,
+       let seconds = preview.deductSeconds, let expiresAt = preview.newExpiresAt {
+      let minutes = (seconds + 59) / 60
+      let days = minutes / 1440
+      let hours = minutes % 1440 / 60
+      let remainder = minutes % 60
+      let formatter = DateFormatter()
+      formatter.locale = Locale(identifier: tvText("zh_CN", "en_US", language: language))
+      formatter.dateStyle = .medium
+      formatter.timeStyle = .short
+      let expiry = formatter.string(from: Date(timeIntervalSince1970: Double(expiresAt)))
+      return tvText(
+        "预计扣除 \(days) 天 \(hours) 小时 \(remainder) 分钟。开启后预计到期时间为 \(expiry)。此操作无法撤销。",
+        "Estimated deduction: \(days)d \(hours)h \(remainder)m. Estimated new expiry: \(expiry). This action cannot be undone.",
+        language: language)
+    }
     return tvText(
       "开启后将重置已使用流量，并扣除当前流量周期剩余的套餐时长。此操作无法撤销，是否继续？",
       "This resets used traffic and deducts the remaining duration of the current traffic period from your plan. This action cannot be undone. Continue?",
       language: language)
+  }
+
+  private func periodDenial(_ summary: TVSubscriptionSummary) -> String {
+    if let message = summary.newPeriod?.message, !message.isEmpty { return message }
+    if summary.newPeriod?.reason == "NEW_PERIOD_INSUFFICIENT_DURATION" {
+      return tvText("套餐剩余时长不足，无法开启下一周期。", "Your plan has insufficient time left for the next period.", language: language)
+    }
+    return tvText("当前套餐无法开启下一周期。", "Your plan cannot start the next period.", language: language)
   }
 
   private func dismissNewPeriodDialog() {
@@ -1420,10 +1490,13 @@ struct TVHomeView: View {
     do {
       let latest = try await client.fetchSubscriptionSummary(token: token)
       subscriptionSummary = latest
-      guard latest.canStartNewPeriod else {
-        newPeriodError = tvText(
-          "当前套餐不支持开启新周期", "This plan does not allow starting a new traffic period.",
-          language: language)
+      guard latest.canStartNewPeriod, let confirmed = confirmedPeriodPreview,
+            latest.newPeriod?.resetAt == confirmed.resetAt,
+            latest.newPeriod?.currentExpiresAt == confirmed.currentExpiresAt else {
+        confirmedPeriodPreview = nil
+        newPeriodError = latest.canStartNewPeriod ? tvText(
+          "套餐状态已变化，请重新确认。", "Your subscription changed. Confirm again.",
+          language: language) : periodDenial(latest)
         newPeriodState = .failure
         return
       }
@@ -1435,7 +1508,7 @@ struct TVHomeView: View {
       return
     }
     do {
-      try await client.startNewPeriod(token: token)
+      try await client.startNewPeriod(token: token, preview: confirmedPeriodPreview)
     } catch {
       if handleExpiredSession(error) { return }
       if case GatewayClient.GatewayError.server(let message) = error {
@@ -1512,10 +1585,10 @@ struct TVHomeView: View {
       return tvText("请续费后继续使用", "Please renew to continue using", language: language)
     }
     if summary.transferLimit > 0, summary.remainingBytes <= 0 {
-      if summary.canStartNewPeriod {
+      if summary.showNewPeriodAction {
         return tvText(
-          "套餐流量已用完，可以提前开启下一个流量周期。",
-          "Your plan traffic is used up. You can start the next traffic period early.",
+          "套餐流量已用完，点击「开启下一周期」查看是否可提前开启。",
+          "Your data is used up. Select “Start next period” to check eligibility.",
           language: language)
       }
       return tvText(
@@ -2176,20 +2249,25 @@ struct TVHomeView: View {
     guard routeMode != mode, !isApplyingRouting, !isConnecting, !isRefreshingNodes else { return }
     let previous = routeMode
     guard connected else {
+      if let node = selectedNodeName, let config = cachedSubscription,
+        !TVSubscriptionNodes.permitsOfflineSelection(node, mode: mode.rawValue, configuration: config) {
+        errorMessage = tvText("当前节点不支持目标模式，请先选择其他节点。",
+          "This node is unavailable in the requested mode. Select another node and try again.", language: language)
+        return
+      }
       routeMode = mode
       savedRouteMode = mode.rawValue
       selectedGroupName = nil
       updateConnectivityProxy()
       return
     }
-    guard let selected = selectedNodeName ?? nodes.first?.name else { return }
     isApplyingRouting = true
     let owner = session.token
     Task { @MainActor in
       defer { isApplyingRouting = false }
       do {
         let snapshot = try await TVProxyRouting.changeMode(
-          from: previous.rawValue, to: mode.rawValue, node: selected,
+          from: previous.rawValue, to: mode.rawValue,
           read: { await liveProxies() },
           change: { await changeProxy(groupName: $0, proxyName: $1) },
           setMode: { value in
@@ -2203,6 +2281,10 @@ struct TVHomeView: View {
         useSnapshot(snapshot)
         errorMessage = nil
         updateConnectivityProxy()
+      } catch TVRoutingFailure.nodeMissing {
+        guard session.token == owner else { return }
+        errorMessage = tvText("当前节点不支持目标模式，请先选择其他节点。",
+          "This node is unavailable in the requested mode. Select another node and try again.", language: language)
       } catch {
         guard session.token == owner else { return }
         errorMessage = tvText(
@@ -2491,8 +2573,7 @@ struct TVHomeView: View {
     for attempt in 0..<max(1, retries) {
       if let response = await liveProxies(),
         let snapshot = TVSubscriptionNodes.liveSnapshot(from: response, mode: routeMode.rawValue),
-        let target = snapshot.nodes.first(where: { $0.name == selectedNodeName })?.name
-          ?? snapshot.nodes.first?.name
+        let target = selectedNodeName ?? snapshot.nodes.first?.name
       {
         do {
           let verified = try await TVProxyRouting.select(

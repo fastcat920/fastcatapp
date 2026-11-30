@@ -5,12 +5,12 @@ import 'dart:typed_data';
 import 'package:fl_clash/clash/core.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
-import 'package:fl_clash/xboard/config/xboard_config.dart';
-import 'package:fl_clash/xboard/features/subscription/utils/subscription_url_helper.dart';
-import 'package:fl_clash/xboard/security/fastcat_subscription_decoder.dart';
+import 'package:fl_clash/fcboard/config/fcboard_config.dart';
+import 'package:fl_clash/fcboard/features/subscription/utils/subscription_url_helper.dart';
+import 'package:fl_clash/fcboard/security/fastcat_subscription_decoder.dart';
 import 'package:fl_clash/security/profile_vault.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:flutter_xboard_sdk/flutter_xboard_sdk.dart';
+import 'package:flutter_fcboard_sdk/flutter_fcboard_sdk.dart';
 
 import 'clash_config.dart';
 
@@ -170,14 +170,14 @@ extension ProfileExtension on Profile {
     String updateUrl = url;
     if (url.isNotEmpty && !useProvidedUrl) {
       try {
-        final sdk = XBoardSDK.instance;
+        final sdk = FCboardSDK.instance;
         final subscription = await sdk.subscription.getSubscription();
         final token = subscription.token;
 
         if (token != null &&
             token.isNotEmpty &&
-            XBoardConfig.subscriptionUrlList.length > 1) {
-          final fastestUrl = await XBoardConfig.getFastestSubscriptionUrl(
+            FCboardConfig.subscriptionUrlList.length > 1) {
+          final fastestUrl = await FCboardConfig.getFastestSubscriptionUrl(
             token,
             preferEncrypt: true,
           );

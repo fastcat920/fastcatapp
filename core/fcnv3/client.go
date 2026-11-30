@@ -9,6 +9,7 @@ import (
 	"net"
 	"net/url"
 	"os"
+	"runtime"
 	"sync"
 	"time"
 
@@ -325,10 +326,27 @@ func closeSessions(sessions [2]*session) error {
 	return err
 }
 
+// DialStageError identifies the FCN v3 dial step and preserves the underlying error.
+type DialStageError struct {
+	Stage string
+	Err   error
+}
+
+func (e *DialStageError) Error() string { return e.Err.Error() }
+func (e *DialStageError) Unwrap() error { return e.Err }
+
 // Dial opens one CONNECT stream. Up to 8 KiB can be written after the TLS
 // handshake while the server's CONNECT decision is pending. Read and subsequent
 // writes surface rejection. A stream or its application bytes are never replayed.
-func (c *Client) Dial(ctx context.Context, target string) (net.Conn, error) {
+func (c *Client) Dial(ctx context.Context, target string) (_ net.Conn, dialErr error) {
+	stage := "target_validation"
+	if runtime.GOOS == "android" {
+		defer func() {
+			if dialErr != nil {
+				dialErr = &DialStageError{Stage: stage, Err: dialErr}
+			}
+		}()
+	}
 	target, e := authority(target, !c.cfg.AllowDomainTargets)
 	if e != nil {
 		return nil, e
@@ -337,10 +355,12 @@ func (c *Client) Dial(ctx context.Context, target string) (net.Conn, error) {
 	defer cancel()
 	stopClient := context.AfterFunc(c.ctx, cancel)
 	defer stopClient()
+	stage = "session_pool"
 	s, release, e := c.selectSession(setup, sessionTCP)
 	if e != nil {
 		return nil, e
 	}
+	stage = "quic_open_stream"
 	stream, e := s.http.OpenRequestStream(setup)
 	if e != nil {
 		release()
@@ -350,6 +370,7 @@ func (c *Client) Dial(ctx context.Context, target string) (net.Conn, error) {
 	stop := context.AfterFunc(setup, abort)
 	req := &http.Request{Method: "CONNECT", Host: target, URL: &url.URL{Host: target}, Header: make(http.Header)}
 	req.Header.Set(authHeader, authValue(c.key, s.binding, c.cfg.Account, target, stream.StreamID()))
+	stage = "connect_send"
 	e = stream.SendRequestHeader(req)
 	stopped := stop()
 	if e != nil || !stopped || setup.Err() != nil {

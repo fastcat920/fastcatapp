@@ -46,6 +46,12 @@ class _ClashContainerState extends ConsumerState<ClashManager>
     ref.listenManual(updateParamsProvider, (prev, next) async {
       if (prev != next) {
         if (Platform.isIOS && !globalState.isStart) return;
+        // changeMode already applies and verifies the live configuration before publishing.
+        if (prev != null &&
+            prev.mode != next.mode &&
+            prev.copyWith(mode: next.mode) == next) {
+          return;
+        }
         if (prev != null && prev.copyWith(logLevel: next.logLevel) == next) {
           try {
             final error = await clashCore.updateLogLevel(next.logLevel);

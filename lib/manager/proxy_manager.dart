@@ -26,7 +26,7 @@ class _ProxyManagerState extends ConsumerState<ProxyManager> {
       commonPrint.log('[ProxyManager] system proxy operation failed: $error');
       if (mounted && updateId == _proxyUpdateId) {
         globalState.showNotifier(
-          '${appLocalizations.systemProxy} ${appLocalizations.xboardOperationFailed}',
+          '${appLocalizations.systemProxy} ${appLocalizations.fcboardOperationFailed}',
         );
         if (proxyState.isStart && proxyState.systemProxy) {
           unawaited(globalState.appController.handleDesktopProxyFailure());
@@ -61,7 +61,7 @@ class _ProxyManagerState extends ConsumerState<ProxyManager> {
       }
       if (!verified) {
         globalState.showNotifier(
-          "${appLocalizations.systemProxy} ${appLocalizations.xboardOperationFailed}",
+          "${appLocalizations.systemProxy} ${appLocalizations.fcboardOperationFailed}",
         );
         unawaited(globalState.appController.handleDesktopProxyFailure());
       }
@@ -75,7 +75,7 @@ class _ProxyManagerState extends ConsumerState<ProxyManager> {
           mounted &&
           updateId == _proxyUpdateId) {
         globalState.showNotifier(
-          '${appLocalizations.systemProxy} ${appLocalizations.xboardOperationFailed}',
+          '${appLocalizations.systemProxy} ${appLocalizations.fcboardOperationFailed}',
         );
       }
     }

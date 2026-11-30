@@ -1,4 +1,4 @@
-import 'package:fl_clash/xboard/features/auth/providers/session_epoch_provider.dart';
+import 'package:fl_clash/fcboard/features/auth/providers/session_epoch_provider.dart';
 import 'dart:async';
 
 import 'package:fl_clash/common/common.dart';

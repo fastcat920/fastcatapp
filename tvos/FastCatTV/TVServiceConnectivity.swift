@@ -57,14 +57,14 @@ struct TVServiceState: Equatable {
   func title(language: String) -> String {
     switch status {
     case .online: return tvText("服务连接正常", "Service connected", language: language)
-    case .recovering: return tvText("正在恢复连接", "Restoring connection", language: language)
-    case .degraded: return tvText("服务连接不稳定", "Service connection unstable", language: language)
+    case .recovering: return tvText("正在恢复连接", "Recovering", language: language)
+    case .degraded: return tvText("服务连接不稳定", "Unstable", language: language)
     case .offline:
       switch cause {
-      case .noNetwork: return tvText("本地网络不可用", "Local network unavailable", language: language)
-      case .proxyUnavailable: return tvText("当前代理连接异常", "Current proxy connection failed", language: language)
-      case .networkRestricted: return tvText("网络连接受限", "Network access restricted", language: language)
-      default: return tvText("离线缓存模式", "Offline cache mode", language: language)
+      case .noNetwork: return tvText("本地网络不可用", "No network", language: language)
+      case .proxyUnavailable: return tvText("当前代理连接异常", "Proxy error", language: language)
+      case .networkRestricted: return tvText("网络连接受限", "Restricted", language: language)
+      default: return tvText("离线缓存模式", "Cached mode", language: language)
       }
     }
   }

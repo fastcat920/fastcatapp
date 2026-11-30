@@ -79,8 +79,8 @@ dependencies:
   # Pin the endorsed iOS implementation explicitly. 3.23.0 fails to compile
   # with the Xcode 26 Swift module scanner by attempting to resolve AppKit.
   webview_flutter_wkwebview: ^3.26.1
-  flutter_xboard_sdk:
-    path: lib/sdk/flutter_xboard_sdk
+  flutter_fcboard_sdk:
+    path: lib/sdk/flutter_fcboard_sdk
   desktop_webview_window:
     path: plugins/desktop_webview_window
   flutter_inappwebview: ^6.1.5

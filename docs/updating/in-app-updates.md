@@ -3,7 +3,7 @@
 ## 行为
 
 - 普通更新：取消／更新。取消下载保留已下载的部分，下次重试支持续传；同一版本和构建号只自动提示一次，设置红点保留。
-- 强制更新：只有更新按钮，屏蔽返回和点击遮罩关闭。只对本次确认过的远程配置生效；缺失可用安装信息时不启用强制锁定，避免锁死客户端。
+- 强制更新：当前版本低于对应平台的 `min_supported_version`，或触发可选的最低构建号门槛时，只有更新按钮，屏蔽返回和点击遮罩关闭。只对本次确认过的远程配置生效；缺失可用安装信息时不启用强制锁定，避免锁死客户端。
 - Android／Android TV：弹窗内下载及显示进度，SHA-256 校验，原生二次核对包名、版本号及签名，然后打开系统安装器。第一次可能需允许安装此来源，返回点击继续安装。普通第三方应用不能保证静默安装或安装后自动打开；使用系统的安装／打开按钮。
 - Windows：只发布一个同时包含 x64/ARM64 的 EXE。安装器按操作系统选择原生程序、代理内核、辅助服务及 VC 运行库；两种客户端更新均下载同一个通用安装包。系统权限确认通过后，等待客户端退出，再安装并重新打开。
 - macOS：下载、校验 DMG，自动打开镜像；按提示拖到应用程序替换，重新打开。这一版采用系统安装引导，未集成 Sparkle，不承诺自动替换。
@@ -25,7 +25,6 @@
         "source": "direct",
         "latest_version": "3.6.3",
         "build": 9,
-        "force": false,
         "min_supported_version": "3.6.0",
         "changelog": {"zh_CN": "更新说明", "en_US": "Release notes"},
         "artifacts": {
@@ -43,7 +42,6 @@
         "source": "app_store",
         "latest_version": "3.6.3",
         "build": 9,
-        "force": false,
         "app_id": "替换为AppStore数字ID"
       },
       "tvos": {
@@ -51,7 +49,6 @@
         "source": "app_store",
         "latest_version": "3.6.3",
         "build": 9,
-        "force": false,
         "app_id": "替换为tvOS对应的AppStore数字ID"
       }
     }
@@ -75,7 +72,7 @@ GitHub 的 Android、Windows、macOS、Linux 构建在上传安装包前自动�
 python3 scripts/update_manifest.py --directory dist --base-url https://downloads.example.com
 ```
 
-将对应记录填入 `artifacts`，确认 URL 为实际安装包直链（不是网盘页、登录页），重新签名并发布 OSS。不要在安装包发布前开启强制更新。不再生成或保留旧版 `latest` 下载入口。
+将对应记录填入 `artifacts`，确认 URL 为实际安装包直链（不是网盘页、登录页），重新签名并发布 OSS。不要在安装包发布前提高最低支持版本或构建号。不再生成或保留旧版 `latest` 下载入口。
 
 ## 真机验收流程
 
@@ -87,7 +84,7 @@ python3 scripts/update_manifest.py --directory dist --base-url https://downloads
 4. 强制更新仅有更新按钮，返回与点击遮罩不能关闭；重试仍可用。
 5. Android 手机及电视：拒绝来源权限、允许后返回、取消系统安装、再次安装、升级后打开；原数据保留。
 6. Windows：用户权限确认、升级退出、重启新版本；macOS：打开 DMG、替换并重开；Linux：DEB/RPM 正确选择、系统安装器确认及数据保留。
-7. iOS／tvOS：商店链接正确、打开失败提示、更新完成后不再提示。App Store 尚未发布时不要开启强制更新。
+7. iOS／tvOS：商店链接正确、打开失败提示、更新完成后不再提示。App Store 尚未发布时不要提高最低支持版本或构建号。
 
 自动化只验证下载、校验、状态与命令准备，不在开发电脑上实际替换应用或安装测试包。Windows／Linux 系统安装行为仍需对应系统真机验收。
 

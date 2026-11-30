@@ -269,6 +269,7 @@ class CommonScaffoldState extends State<CommonScaffold> {
         ? TextField(
             autofocus: true,
             controller: _textController,
+            textInputAction: TextInputAction.search,
             style: context.textTheme.titleLarge,
             onChanged: (value) {
               if (startState != null) {

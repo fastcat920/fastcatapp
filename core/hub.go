@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/fastcat920/fcnv3"
 	"github.com/metacubex/mihomo/adapter"
 	"github.com/metacubex/mihomo/adapter/outbound"
 	"github.com/metacubex/mihomo/adapter/outboundgroup"
@@ -23,6 +24,7 @@ import (
 	"github.com/metacubex/mihomo/log"
 	"github.com/metacubex/mihomo/tunnel"
 	"github.com/metacubex/mihomo/tunnel/statistic"
+	"github.com/metacubex/quic-go"
 	"net"
 	"runtime"
 	"sort"
@@ -31,6 +33,8 @@ import (
 	"sync"
 	"time"
 )
+
+var androidProbeLog func(string)
 
 const coreLogBufferLimit = 500
 
@@ -233,6 +237,9 @@ func handleAsyncTestDelay(paramsString string, fn func(string)) {
 		}
 
 		if proxy == nil {
+			if androidProbeLog != nil {
+				androidProbeLog("stage=proxy_lookup category=proxy_not_found")
+			}
 			delayData.Value = -1
 			delayData.FailureKind = "failed"
 			data, _ := json.Marshal(delayData)
@@ -262,6 +269,46 @@ func handleAsyncTestDelay(paramsString string, fn func(string)) {
 			failureKind = "failed"
 		}
 		logAppleDiagnostic(fmt.Sprintf("[AppleProbe] elapsedMs=%d category=%s", time.Since(probeStarted).Milliseconds(), category))
+		if androidProbeLog != nil && proxy.Type() == constant.FCNv3 && failureKind != "" {
+			stage := "result"
+			var probeErr *adapter.ProbeStageError
+			if errors.As(err, &probeErr) {
+				stage = probeErr.Stage
+			}
+			var dialErr *fcnv3.DialStageError
+			if errors.As(err, &dialErr) {
+				stage += "/" + dialErr.Stage
+			}
+			var transportErr *quic.TransportError
+			var applicationErr *quic.ApplicationError
+			var streamErr *quic.StreamError
+			code := ""
+			switch {
+			case errors.Is(err, fcnv3.ErrRejected):
+				category = "connect_rejected"
+				if strings.Contains(err.Error(), "(HTTP 403)") {
+					category = "connect_rejected_403"
+				}
+			case errors.Is(err, fcnv3.ErrNetworkChanged):
+				category = "network_changed"
+			case errors.Is(err, context.Canceled):
+				category = "canceled"
+			case errors.Is(err, fcnv3.ErrStreamCapacity):
+				category = "stream_capacity"
+			case errors.Is(err, net.ErrClosed):
+				category = "connection_closed"
+			case errors.As(err, &transportErr):
+				category = "quic_transport"
+				code = fmt.Sprintf(" code=0x%x", uint64(transportErr.ErrorCode))
+			case errors.As(err, &applicationErr):
+				category = "quic_application"
+				code = fmt.Sprintf(" code=0x%x", uint64(applicationErr.ErrorCode))
+			case errors.As(err, &streamErr):
+				category = "quic_stream"
+				code = fmt.Sprintf(" code=0x%x", uint64(streamErr.ErrorCode))
+			}
+			androidProbeLog(fmt.Sprintf("stage=%s category=%s elapsed_ms=%d%s", stage, category, time.Since(probeStarted).Milliseconds(), code))
+		}
 		delayData.Value = int32(delay)
 		if failureKind != "" {
 			delayData.Value = -1

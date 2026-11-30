@@ -1,9 +1,10 @@
+import 'package:fl_clash/services/proxy_selection_sync.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/state.dart';
-import 'package:fl_clash/xboard/config/xboard_config.dart';
-import 'package:fl_clash/xboard/features/auth/utils/support_url_helper.dart';
+import 'package:fl_clash/fcboard/config/fcboard_config.dart';
+import 'package:fl_clash/fcboard/features/auth/utils/support_url_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -60,7 +61,7 @@ GroupsState currentGroupsState(Ref ref) {
 }
 
 List<Group> _buildRuleModeGroups(List<Group> groups) {
-  final mainGroup = _findMainProxyGroup(groups);
+  final mainGroup = findMainProxyGroup(groups);
   if (mainGroup == null) return [];
   final allProxies = _prioritizeComputedGroupProxies(mainGroup.all, groups);
   return [
@@ -72,7 +73,7 @@ List<Group> _buildRuleModeGroups(List<Group> groups) {
 
 List<Group> _buildGlobalModeGroups(List<Group> groups) {
   final globalGroup = groups.getGroup(GroupName.GLOBAL.name);
-  final mainGroup = _findMainProxyGroup(groups);
+  final mainGroup = findMainProxyGroup(groups);
   final sourceGroup = mainGroup ?? globalGroup;
   if (sourceGroup == null) return [];
   final allProxies = _prioritizeComputedGroupProxies(sourceGroup.all, groups);
@@ -90,38 +91,15 @@ List<Group> _buildGlobalModeGroups(List<Group> groups) {
   ];
 }
 
-Group? _findMainProxyGroup(List<Group> groups) {
-  final visibleGroups = groups
-      .where((item) => item.hidden != true)
-      .where((item) => item.name != GroupName.GLOBAL.name)
-      .toList();
-  final selectorGroups =
-      visibleGroups.where((item) => item.type == GroupType.Selector).toList();
-  if (selectorGroups.isNotEmpty) {
-    return selectorGroups.firstWhere(
-      (item) => item.all.any((proxy) => _isComputedGroupProxy(proxy, groups)),
-      orElse: () => selectorGroups.first,
-    );
-  }
-  return visibleGroups.firstOrNull;
-}
-
 List<Proxy> _prioritizeComputedGroupProxies(
   List<Proxy> proxies,
   List<Group> groups,
 ) {
   final computedProxies =
-      proxies.where((proxy) => _isComputedGroupProxy(proxy, groups)).toList();
+      proxies.where((proxy) => isComputedGroupProxy(proxy, groups)).toList();
   final nodeProxies =
-      proxies.where((proxy) => !_isComputedGroupProxy(proxy, groups)).toList();
+      proxies.where((proxy) => !isComputedGroupProxy(proxy, groups)).toList();
   return [...computedProxies, ...nodeProxies];
-}
-
-bool _isComputedGroupProxy(Proxy proxy, List<Group> groups) {
-  final proxyGroup = groups.getGroup(proxy.name);
-  final proxyType = GroupTypeExtension.getGroupType(proxy.type);
-  return proxyGroup?.type.isComputedSelected == true ||
-      proxyType?.isComputedSelected == true;
 }
 
 @riverpod
@@ -167,7 +145,7 @@ CoreState coreState(Ref ref) {
     currentProfileName: currentProfile?.label ?? currentProfile?.id ?? "",
     bypassDomain: mergeCustomerServiceBypassDomains(
       bypassDomain,
-      XBoardConfig.fastCatSupportBaseUrl,
+      FCboardConfig.fastCatSupportBaseUrl,
     ),
   );
 }
@@ -214,7 +192,7 @@ ProxyState proxyState(Ref ref) {
     systemProxy: vm2.a,
     bassDomain: mergeCustomerServiceBypassDomains(
       vm2.b,
-      XBoardConfig.fastCatSupportBaseUrl,
+      FCboardConfig.fastCatSupportBaseUrl,
     ),
     port: mixedPort,
   );

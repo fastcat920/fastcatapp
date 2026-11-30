@@ -100,16 +100,15 @@ void main() {
                 200);
           return http.Response('{"messages":[],"nextCursor":0}', 200);
         });
+    var readyCount = 0;
     Future<void> mount(FastCatSupport support) async {
       await tester.pumpWidget(MaterialApp(
-          home: Builder(
-              builder: (context) => Scaffold(
-                  body: TextButton(
-                      onPressed: () => support.open(context,
-                          locale: const Locale("zh", "CN")),
-                      child: const Text('open'))))));
-      await tester.tap(find.text('open'));
-      await tester.pump();
+          home: Scaffold(
+              body: FastCatSupportView(
+                  support: support,
+                  locale: const Locale('zh', 'CN'),
+                  showHeader: true,
+                  onSessionReady: () => readyCount++))));
       await tester.pumpAndSettle();
     }
 
@@ -119,6 +118,7 @@ void main() {
         store: store,
         httpClient: mock());
     await mount(first);
+    expect(readyCount, 0);
     expect(find.text('开始咨询'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'guest@example.com');
     await tester.tap(find.text('开始咨询'));
@@ -126,6 +126,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('客服中心'), findsNothing);
     expect(find.byTooltip('声音'), findsOneWidget);
+    expect(readyCount, 1);
     expect(starts, 1);
     await tester.pumpWidget(const SizedBox());
     first.close();
@@ -136,6 +137,7 @@ void main() {
         store: store,
         httpClient: mock());
     await mount(second);
+    expect(readyCount, 2);
     expect(find.text('客服中心'), findsNothing);
     expect(find.byTooltip('声音'), findsOneWidget);
     expect(find.text('开始咨询'), findsNothing);

@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
-import 'package:fl_clash/xboard/config/xboard_config.dart';
-import 'package:fl_clash/xboard/config/parsers/configuration_parser.dart';
+import 'package:fl_clash/fcboard/config/fcboard_config.dart';
+import 'package:fl_clash/fcboard/config/parsers/configuration_parser.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -20,14 +20,14 @@ void main() {
     expect(normalized.containsKey('features'), false);
     expect(normalized.containsKey('latency'), false);
     expect(normalized.containsKey('ticket'), false);
-    expect(XBoardConfig.isJoinGroupEnabled, false);
-    expect(XBoardConfig.isTicketsEnabled, false);
-    expect(XBoardConfig.isTrafficDetailsEnabled, true);
-    expect(XBoardConfig.isKnowledgeBaseEnabled, true);
-    expect(XBoardConfig.isGiftCardEnabled, true);
-    expect(XBoardConfig.isOrdersEnabled, true);
-    expect(XBoardConfig.isDevicesEnabled, true);
-    expect(XBoardConfig.isBalanceEnabled, true);
+    expect(FCboardConfig.isJoinGroupEnabled, false);
+    expect(FCboardConfig.isTicketsEnabled, false);
+    expect(FCboardConfig.isTrafficDetailsEnabled, true);
+    expect(FCboardConfig.isKnowledgeBaseEnabled, true);
+    expect(FCboardConfig.isGiftCardEnabled, true);
+    expect(FCboardConfig.isOrdersEnabled, true);
+    expect(FCboardConfig.isDevicesEnabled, true);
+    expect(FCboardConfig.isBalanceEnabled, true);
   });
   test(
       'complete OSS template has independent modern configuration for every client',

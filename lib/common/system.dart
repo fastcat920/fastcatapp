@@ -123,6 +123,8 @@ class System {
       final password = await globalState.showCommonDialog<String>(
         child: InputDialog(
           title: appLocalizations.pleaseInputAdminPassword,
+          obscureText: true,
+          keyboardType: TextInputType.visiblePassword,
           value: '',
         ),
       );

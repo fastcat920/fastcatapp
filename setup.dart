@@ -1022,7 +1022,7 @@ class BuildCommand extends Command {
 
   /// 从 CI 环境变量构造 --build-dart-define 参数串
   ///
-  /// XOR_KEY / OSS_URL_1..4 / PANEL_TYPE 由 build.yaml 在 Build 步骤中
+  /// XOR_KEY / OSS_URL_1..4 由 build.yaml 在 Build 步骤中
   /// 通过 env: 注入，setup.dart 读取后转为 dart-define 传给 flutter build。
   String get _dartDefinesArgs {
     _validateRemoteConfigPublicKey();
@@ -1041,7 +1041,6 @@ class BuildCommand extends Command {
       'OSS_URL_2',
       'OSS_URL_3',
       'OSS_URL_4',
-      'PANEL_TYPE',
       'API_PREFIX',
       'APP_NAME',
       'APP_NAME_EN',
@@ -1095,7 +1094,6 @@ class BuildCommand extends Command {
       'OSS_URL_2',
       'OSS_URL_3',
       'OSS_URL_4',
-      'PANEL_TYPE',
       'API_PREFIX',
       'APP_NAME',
       'APP_NAME_EN',

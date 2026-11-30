@@ -94,6 +94,9 @@ class InputDialog extends StatefulWidget {
   final String value;
   final String? suffixText;
   final String? labelText;
+  final bool obscureText;
+  final TextInputType keyboardType;
+  final int maxLines;
   final String? resetValue;
   final String? hintText;
   final FormFieldValidator<String>? validator;
@@ -105,6 +108,9 @@ class InputDialog extends StatefulWidget {
     required this.value,
     this.suffixText,
     this.resetValue,
+    this.obscureText = false,
+    this.keyboardType = TextInputType.text,
+    this.maxLines = 1,
     this.hintText,
     this.validator,
     this.labelText,
@@ -154,7 +160,7 @@ class _InputDialogState extends State<InputDialog> {
       actions: [
         if (widget.resetValue != null &&
             textController.value.text != widget.resetValue) ...[
-          TextButton(
+          OutlinedButton(
             onPressed: _handleReset,
             child: Text(appLocalizations.reset),
           ),
@@ -162,7 +168,7 @@ class _InputDialogState extends State<InputDialog> {
             width: 4,
           ),
         ],
-        TextButton(
+        FilledButton(
           onPressed: _handleUpdate,
           child: Text(appLocalizations.submit),
         )
@@ -174,8 +180,11 @@ class _InputDialogState extends State<InputDialog> {
           runSpacing: 16,
           children: [
             TextFormField(
-              keyboardType: TextInputType.url,
-              maxLines: 5,
+              keyboardType: widget.keyboardType,
+              obscureText: widget.obscureText,
+              autocorrect: !widget.obscureText,
+              enableSuggestions: !widget.obscureText,
+              maxLines: widget.maxLines,
               minLines: 1,
               controller: textController,
               onFieldSubmitted: (_) {

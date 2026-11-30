@@ -91,13 +91,13 @@ jobs:
           PY
       - run: flutter analyze --no-pub --no-fatal-infos
       - name: SDK static analysis (independent package)
-        working-directory: lib/sdk/flutter_xboard_sdk
+        working-directory: lib/sdk/flutter_fcboard_sdk
         run: |
           flutter pub get
           flutter analyze --no-pub --no-fatal-infos
       - run: flutter test --no-pub
       - name: SDK authentication and transport regressions
-        run: flutter test --no-pub test/xboard/sdk_lifecycle_test.dart test/xboard/features/auth/auth_interceptor_test.dart test/xboard/features/auth/auth_session_ownership_test.dart
+        run: flutter test --no-pub test/fcboard/sdk_lifecycle_test.dart test/fcboard/features/auth/auth_interceptor_test.dart test/fcboard/features/auth/auth_session_ownership_test.dart
       - uses: actions/setup-go@v5
         with:
           go-version-file: core/go.mod

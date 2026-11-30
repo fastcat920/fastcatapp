@@ -6,7 +6,7 @@ part of '../config.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$appSettingHash() => r'7647308677ec0aa05ab809d94ada3d1db8053f47';
+String _$appSettingHash() => r'95ae30d983eb267043ddbd6c3fdfc1dd261c4040';
 
 /// See also [AppSetting].
 @ProviderFor(AppSetting)

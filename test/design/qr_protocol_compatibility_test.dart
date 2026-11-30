@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:fl_clash/xboard/features/auth/services/qr_login_service.dart';
+import 'package:fl_clash/fcboard/features/auth/services/qr_login_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 // Source-level guards for the opt-in native client. These are

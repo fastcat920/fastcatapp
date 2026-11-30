@@ -29,6 +29,7 @@ struct TVLoginView: View {
   @State private var isSendingCode = false
   @FocusState private var languageButtonFocused: Bool
   @FocusState private var themeButtonFocused: Bool
+  @FocusState private var focusedField: String?
   @FocusState private var qrFocused: Bool
   @FocusState private var loginMethodFocused: Bool
   @FocusState private var systemLanguageFocused: Bool
@@ -281,9 +282,9 @@ struct TVLoginView: View {
   private var accountLoginCard: some View {
     VStack(alignment: .leading, spacing: tv(0)) {
         Spacer().frame(height: tv(16))
-        compactTextField(tvText("邮箱", "Email", language: language), text: $email, secure: false, icon: .emailOutlined)
+        compactTextField(tvText("邮箱", "Email", language: language), text: $email, secure: false, icon: .emailOutlined, contentType: .emailAddress)
         Spacer().frame(height: tv(12))
-        compactTextField(tvText("密码", "Password", language: language), text: $password, secure: true)
+        compactTextField(tvText("密码", "Password", language: language), text: $password, secure: true, contentType: .password)
         Spacer().frame(height: tv(12))
         HStack {
           TVFocusButton(cornerRadius: tv(8), action: { rememberPassword.toggle() }) { _ in
@@ -334,11 +335,14 @@ struct TVLoginView: View {
           Text(isReset ? tvText("输入邮箱以重置密码", "Enter your email to reset your password", language: language) : tvText("填写以下信息以创建账号", "Fill in the information below to create an account", language: language))
             .font(TVAuthFont.regular(14)).foregroundStyle(TVTheme.textSecondary)
           Spacer().frame(height: tv(14))
-          compactTextField(tvText("邮箱", "Email", language: language), text: $email, secure: false, icon: .emailOutlined)
+          compactTextField(tvText("邮箱", "Email", language: language), text: $email, secure: false, icon: .emailOutlined, contentType: .emailAddress)
           if guestConfig.requiresEmailVerification || isReset {
             Spacer().frame(height: tv(9))
             HStack(spacing: tv(8)) {
-              compactTextField(tvText("邮箱验证码", "Email code", language: language), text: $emailCode, secure: false, icon: .verifiedUserOutlined)
+              compactTextField(tvText("邮箱验证码", "Email code", language: language), text: $emailCode, secure: false, icon: .verifiedUserOutlined, contentType: .oneTimeCode)
+                .onChange(of: emailCode) { _, value in
+                  emailCode = String(value.filter { $0.isASCII && $0.isNumber }.prefix(6))
+                }
               TVFocusButton(cornerRadius: TVTheme.controlRadius, action: sendVerificationCode) { _ in
                 Text(isSendingCode ? tvText("发送中…", "Sending…", language: language) : tvText("发送验证码", "Send Code", language: language))
                   .font(TVAuthFont.medium(11))
@@ -351,9 +355,9 @@ struct TVLoginView: View {
             }
           }
           Spacer().frame(height: tv(9))
-          compactTextField(isReset ? tvText("新密码", "New password", language: language) : tvText("密码", "Password", language: language), text: $password, secure: true)
+          compactTextField(isReset ? tvText("新密码", "New password", language: language) : tvText("密码", "Password", language: language), text: $password, secure: true, contentType: .newPassword)
           Spacer().frame(height: tv(9))
-          compactTextField(tvText("确认密码", "Confirm password", language: language), text: $confirmPassword, secure: true)
+          compactTextField(tvText("确认密码", "Confirm password", language: language), text: $confirmPassword, secure: true, contentType: .newPassword)
           if !isReset && guestConfig.requiresInviteCode {
             Spacer().frame(height: tv(9))
             compactTextField(tvText("邀请码", "Invite code", language: language), text: $inviteCode, secure: false, icon: .personAddOutlined)
@@ -374,12 +378,16 @@ struct TVLoginView: View {
     }
   }
 
-  private func compactTextField(_ title: String, text: Binding<String>, secure: Bool, icon: MaterialGlyph? = nil) -> some View {
+  private func compactTextField(_ title: String, text: Binding<String>, secure: Bool, icon: MaterialGlyph? = nil, contentType: UITextContentType? = nil) -> some View {
     HStack(spacing: tv(10)) {
       MaterialIcon(glyph: icon ?? (secure ? .lockOutlined : .emailOutlined), size: 20, color: TVTheme.textSecondary)
       Group {
         if secure { SecureField(title, text: text) } else { TextField(title, text: text) }
       }
+      .focused($focusedField, equals: title)
+      .textContentType(contentType)
+      .keyboardType(contentType == .emailAddress ? .emailAddress : contentType == .oneTimeCode ? .numberPad : .default)
+      .autocorrectionDisabled()
       .textFieldStyle(.plain)
       .focusEffectDisabled()
     }
@@ -391,7 +399,7 @@ struct TVLoginView: View {
     .clipShape(RoundedRectangle(cornerRadius: TVTheme.controlRadius, style: .continuous))
     .overlay {
       RoundedRectangle(cornerRadius: TVTheme.controlRadius, style: .continuous)
-        .strokeBorder(TVTheme.inputBorder, lineWidth: tv(1))
+        .strokeBorder(focusedField == title ? TVTheme.primary : TVTheme.inputBorder, lineWidth: tv(focusedField == title ? 2 : 1))
     }
   }
 

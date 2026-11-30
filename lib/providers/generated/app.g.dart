@@ -86,7 +86,7 @@ final realTunEnableProvider =
 );
 
 typedef _$RealTunEnable = AutoDisposeNotifier<bool>;
-String _$logsHash() => r'3619e2f44d5f190bcfac6f4ccf700a4bcb30056b';
+String _$logsHash() => r'46bbc5ab6e201440efbaa2941e2679e507512ac3';
 
 /// See also [Logs].
 @ProviderFor(Logs)
@@ -335,7 +335,7 @@ final groupsProvider =
 );
 
 typedef _$Groups = AutoDisposeNotifier<List<Group>>;
-String _$delayDataSourceHash() => r'8ce48b9aca621b3815c91b9315379e4252584aa7';
+String _$delayDataSourceHash() => r'8abc1136720d629ec766ff4a62b502882509b083';
 
 /// See also [DelayDataSource].
 @ProviderFor(DelayDataSource)

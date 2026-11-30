@@ -4,7 +4,7 @@ import 'dart:typed_data';
 
 import 'package:pointycastle/export.dart';
 
-import '../xboard/security/fastcat_subscription_decoder.dart';
+import '../fcboard/security/fastcat_subscription_decoder.dart';
 
 /// Authenticated local-cache encryption using the existing rotating FastCat
 /// key ring. This is intentionally simpler than a device-key vault: it keeps

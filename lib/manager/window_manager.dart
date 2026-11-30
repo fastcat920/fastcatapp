@@ -6,7 +6,7 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/providers/app.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/state.dart';
-import 'package:fl_clash/xboard/config/xboard_config.dart';
+import 'package:fl_clash/fcboard/config/fcboard_config.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:window_ext/window_ext.dart';
@@ -171,19 +171,19 @@ class _WindowHeaderState extends State<WindowHeader> {
     super.initState();
     _initNotifier();
     // 监听远程配置变化，配置加载完后刷新客服图标显示状态
-    // WindowHeader 在 XBoardConfig 初始化之前就创建，直接访问 configChangeStream
-    // 会触发 StateError('XBoardConfig not initialized')，导致启动即崩溃。
+    // WindowHeader 在 FCboardConfig 初始化之前就创建，直接访问 configChangeStream
+    // 会触发 StateError('FCboardConfig not initialized')，导致启动即崩溃。
     // 延迟到初始化完成后再订阅。
     _initConfigListener();
   }
 
   void _initConfigListener() async {
     // 如果已初始化直接监听，否则轮询等待
-    while (!XBoardConfig.isInitialized) {
+    while (!FCboardConfig.isInitialized) {
       await Future.delayed(const Duration(milliseconds: 500));
       if (!mounted) return;
     }
-    _configSub = XBoardConfig.configChangeStream.listen((_) {
+    _configSub = FCboardConfig.configChangeStream.listen((_) {
       if (mounted) setState(() {});
     });
   }

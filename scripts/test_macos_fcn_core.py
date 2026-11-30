@@ -79,7 +79,7 @@ def main():
                                 print(f"FCN v{version} {trust}: desktop IPC profile accepted")
                         print("Invalid pins rejected; previous profile preserved; TUN disabled")
 
-                        # Match Catboard's type and fields for a subscribed FCN v3 node.
+                        # Match FCboard's type and fields for a subscribed FCN v3 node.
                         proxy = {"name": "FCN-v3-check", "type": "fcn-v3",
                             "server": "127.0.0.1", "port": 9, "sni": "node.example",
                             "uuid": "1ed909de-848b-41e7-943f-0f2d49b35f3a", "udp": True}
@@ -94,7 +94,7 @@ def main():
                         proxies = call("getProxies")
                         assert invalid_name not in proxies, proxies
                         assert proxies[proxy["name"]]["type"] == "FCN v3", proxies
-                        print("FCN v3: Catboard profile accepted; invalid UUID rejected; previous profile preserved")
+                        print("FCN v3: FCboard profile accepted; invalid UUID rejected; previous profile preserved")
             finally:
                 child.terminate()
                 try:

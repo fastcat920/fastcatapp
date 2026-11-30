@@ -1,5 +1,5 @@
 import 'package:fl_clash/common/app_typography.dart';
-import 'package:fl_clash/xboard/features/shared/styles/font_weights.dart';
+import 'package:fl_clash/fcboard/features/shared/styles/font_weights.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

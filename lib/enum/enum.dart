@@ -342,7 +342,7 @@ enum PageLabel {
   resources,
   connections,
   plans,
-  xboard,
+  fcboard,
   invite,
   userCenter, // 个人中心占位
 }

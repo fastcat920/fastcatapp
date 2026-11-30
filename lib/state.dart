@@ -25,9 +25,9 @@ import 'controller.dart';
 import 'models/models.dart';
 import 'security/profile_vault.dart';
 import 'security/profile_yaml_parser.dart';
-import 'xboard/config/xboard_config.dart';
-import 'xboard/features/auth/utils/support_url_helper.dart';
-import 'xboard/features/settings/models/fastcat_paired_config.dart';
+import 'fcboard/config/fcboard_config.dart';
+import 'fcboard/features/auth/utils/support_url_helper.dart';
+import 'fcboard/features/settings/models/fastcat_paired_config.dart';
 
 typedef UpdateTasks = List<FutureOr Function()>;
 
@@ -551,7 +551,7 @@ class GlobalState {
     }
     // Keep the configured FastCat Support host direct before user rules.
     rawConfig["rule"] = [
-      ...customerServiceDirectRules(XBoardConfig.fastCatSupportBaseUrl),
+      ...customerServiceDirectRules(FCboardConfig.fastCatSupportBaseUrl),
       ...rules,
     ];
 

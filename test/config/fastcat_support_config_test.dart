@@ -1,4 +1,4 @@
-import 'package:fl_clash/xboard/config/utils/config_file_loader.dart';
+import 'package:fl_clash/fcboard/config/utils/config_file_loader.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

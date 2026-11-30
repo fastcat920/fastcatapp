@@ -21,6 +21,12 @@ ThemeData supportTheme(ThemeData host, Color primary) {
       primary.computeLuminance() > 0.179 ? Colors.black : Colors.white;
   return host.copyWith(
       primaryColor: primary,
+      inputDecorationTheme: host.inputDecorationTheme.copyWith(
+        focusedBorder: host.inputDecorationTheme.focusedBorder?.copyWith(
+          borderSide: host.inputDecorationTheme.focusedBorder!.borderSide
+              .copyWith(color: primary),
+        ),
+      ),
       colorScheme:
           ColorScheme.fromSeed(seedColor: primary, brightness: host.brightness)
               .copyWith(

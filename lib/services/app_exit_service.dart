@@ -25,7 +25,7 @@ class AppExitService {
     } catch (error) {
       commonPrint
           .log('[Exit] cleanup failed; keeping application open: $error');
-      globalState.showNotifier(appLocalizations.xboardCoreDisconnectFailed);
+      globalState.showNotifier(appLocalizations.fcboardCoreDisconnectFailed);
     }
   }
 
@@ -45,7 +45,7 @@ class AppExitService {
     } catch (error) {
       if (releasedLock) await singleInstanceLock.acquire();
       commonPrint.log('[Restart] cleanup or launch failed: $error');
-      globalState.showNotifier(appLocalizations.xboardCoreDisconnectFailed);
+      globalState.showNotifier(appLocalizations.fcboardCoreDisconnectFailed);
     }
   }
 

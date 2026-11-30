@@ -189,6 +189,8 @@ class _FastCatAssistancePanelState extends State<FastCatAssistancePanel>
       context: context,
       useRootNavigator: false,
       builder: (dialog) => AlertDialog(
+              constraints: const BoxConstraints.tightFor(width: 560),
+              insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
               title: Text(t('授权范围', 'Permission scope')),
               content: ConstrainedBox(
                   constraints: BoxConstraints(
@@ -197,7 +199,7 @@ class _FastCatAssistancePanelState extends State<FastCatAssistancePanel>
                   child: SingleChildScrollView(
                       child: _scopeDetails(scope, granted: false))),
               actions: [
-                TextButton(
+                FilledButton(
                     onPressed: () => Navigator.pop(dialog),
                     child: Text(t('关闭', 'Close')))
               ]));
@@ -206,6 +208,8 @@ class _FastCatAssistancePanelState extends State<FastCatAssistancePanel>
       useRootNavigator: false,
       builder: (dialog) => StatefulBuilder(
           builder: (context, refresh) => AlertDialog(
+                  constraints: const BoxConstraints.tightFor(width: 560),
+                  insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
                   title: Text(t('授权管理', 'Manage permissions')),
                   content: ConstrainedBox(
                       constraints: BoxConstraints(
@@ -235,7 +239,7 @@ class _FastCatAssistancePanelState extends State<FastCatAssistancePanel>
                             ]
                           ]))),
                   actions: [
-                    TextButton(
+                    FilledButton(
                         onPressed: () => Navigator.pop(dialog),
                         child: Text(t('关闭', 'Close')))
                   ])));

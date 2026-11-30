@@ -319,6 +319,7 @@ const _$ActionMethodEnumMap = {
   ActionMethod.asyncTestDelay: 'asyncTestDelay',
   ActionMethod.diagnoseProxy: 'diagnoseProxy',
   ActionMethod.streamingProbe: 'streamingProbe',
+  ActionMethod.cancelStreamingProbes: 'cancelStreamingProbes',
   ActionMethod.getConnections: 'getConnections',
   ActionMethod.closeConnections: 'closeConnections',
   ActionMethod.resetConnections: 'resetConnections',

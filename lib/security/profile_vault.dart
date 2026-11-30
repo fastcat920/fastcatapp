@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 import '../common/path.dart';
-import '../xboard/security/fastcat_subscription_decoder.dart';
+import '../fcboard/security/fastcat_subscription_decoder.dart';
 import 'fastcat_local_cache_codec.dart';
 import 'local_auto_profile.dart';
 import 'local_test_profile_scope.dart';

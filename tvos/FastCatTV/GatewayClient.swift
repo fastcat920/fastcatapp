@@ -118,6 +118,24 @@ struct TVNotice: Decodable, Identifiable {
   }
 }
 
+struct TVNewPeriodPreview: Decodable {
+  let eligible: Bool
+  let message: String?
+  let reason: String?
+  let resetAt: Int?
+  let currentExpiresAt: Int?
+  let newExpiresAt: Int?
+  let deductSeconds: Int?
+
+  enum CodingKeys: String, CodingKey {
+    case eligible, message, reason
+    case resetAt = "reset_at"
+    case currentExpiresAt = "current_expires_at"
+    case newExpiresAt = "new_expires_at"
+    case deductSeconds = "deduct_seconds"
+  }
+}
+
 struct TVSubscriptionSummary: Decodable {
   let planID: Int?
   let planName: String?
@@ -126,14 +144,21 @@ struct TVSubscriptionSummary: Decodable {
   let transferLimit: Int64
   let expiredAt: TimeInterval?
   let allowNewPeriod: Bool
+  let newPeriod: TVNewPeriodPreview?
   let nextResetAt: TimeInterval?
   let resetDay: Int?
   private let hasUsageCounters: Bool
 
+  var showNewPeriodAction: Bool {
+    allowNewPeriod && transferLimit > 0 && usedBytes >= transferLimit - transferLimit / 10
+  }
+
   var canStartNewPeriod: Bool {
-    let expiry = expiredAt.map { $0 > 10_000_000_000 ? $0 / 1000 : $0 }
-    return allowNewPeriod && transferLimit > 0 && remainingBytes == 0
-      && (expiry == nil || expiry == 0 || expiry! > Date().timeIntervalSince1970)
+    guard allowNewPeriod, let newPeriod, newPeriod.eligible,
+          let resetAt = newPeriod.resetAt, let expiresAt = newPeriod.currentExpiresAt,
+          newPeriod.newExpiresAt != nil, newPeriod.deductSeconds != nil else { return false }
+    let now = Date().timeIntervalSince1970
+    return Double(resetAt) > now && Double(expiresAt) > now
   }
 
   func hasAdvancedPeriod(since before: TVSubscriptionSummary) -> Bool {
@@ -165,6 +190,7 @@ struct TVSubscriptionSummary: Decodable {
     case transferLimit = "transfer_enable"
     case expiredAt = "expired_at"
     case allowNewPeriod = "allow_new_period"
+    case newPeriod = "new_period"
     case nextResetAt = "next_reset_at"
     case resetDay = "reset_day"
   }
@@ -177,6 +203,7 @@ struct TVSubscriptionSummary: Decodable {
     self.transferLimit = transferLimit
     self.expiredAt = expiredAt
     self.allowNewPeriod = allowNewPeriod
+    self.newPeriod = nil
     self.nextResetAt = nextResetAt
     self.resetDay = resetDay
     self.hasUsageCounters = true
@@ -192,6 +219,7 @@ struct TVSubscriptionSummary: Decodable {
     transferLimit = Int64(values.flexibleDouble(forKey: .transferLimit) ?? 0)
     expiredAt = values.flexibleDouble(forKey: .expiredAt)
     allowNewPeriod = values.flexibleBool(forKey: .allowNewPeriod) ?? false
+    newPeriod = try? values.decode(TVNewPeriodPreview.self, forKey: .newPeriod)
     nextResetAt = values.flexibleDouble(forKey: .nextResetAt)
     resetDay = values.flexibleInt(forKey: .resetDay)
     hasUsageCounters = values.flexibleDouble(forKey: .uploadedBytes) != nil
@@ -384,8 +412,12 @@ struct GatewayClient {
     }
     let buildConfiguration = try TVBuildConfiguration.load()
     var queryItems = components.queryItems ?? []
-    queryItems.removeAll { $0.name == "flag" }
+    queryItems.removeAll { $0.name == "flag" || $0.name == "fc_fcn3" }
     queryItems.append(URLQueryItem(name: "flag", value: buildConfiguration.subscriptionFlag))
+    #if os(tvOS) && !targetEnvironment(simulator)
+    // The tvOS archive builds its packet tunnel core from the same revision.
+    queryItems.append(URLQueryItem(name: "fc_fcn3", value: "1"))
+    #endif
     components.queryItems = queryItems
     guard let url = components.url else { throw GatewayError.server("订阅链接无效") }
     var request = URLRequest(url: url)
@@ -424,10 +456,15 @@ struct GatewayClient {
 
   /// Changes the existing entitlement; does not create an order or checkout.
   /// This POST is deliberately never retried automatically.
-  func startNewPeriod(token: String) async throws {
+  func startNewPeriod(token: String, preview: TVNewPeriodPreview? = nil) async throws {
+    var body = ["operation_id": UUID().uuidString]
+    if let resetAt = preview?.resetAt, let expiresAt = preview?.currentExpiresAt {
+      body["preview_reset_at"] = String(resetAt)
+      body["preview_expires_at"] = String(expiresAt)
+    }
     try await sendVoidRequest(
       path: "/user/newPeriod", method: "POST",
-      body: AnyEncodable([String: String]()), authorization: token,
+      body: AnyEncodable(body), authorization: token,
       requireAcknowledgement: true
     )
   }
@@ -531,6 +568,25 @@ struct GatewayClient {
     let (data, response) = try await performBusinessRequest(request)
     guard let http = response as? HTTPURLResponse else { throw GatewayError.invalidResponse }
     if http.statusCode == 401 { throw GatewayError.unauthorized }
+    if requireAcknowledgement, path == "/user/newPeriod", [409, 422].contains(http.statusCode),
+       let body = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+       let code = body["error_code"] as? String {
+      let english = contentLanguage.lowercased().hasPrefix("en")
+      let message: String?
+      switch code {
+      case "NEW_PERIOD_PREVIEW_CHANGED":
+        message = english ? "Your subscription changed. Refresh and confirm again." : "套餐状态已变化，请刷新后重新确认。"
+      case "NEW_PERIOD_NOT_ALLOWED":
+        message = english ? "Starting the next period is unavailable." : "当前不可开启下一周期。"
+      case "NEW_PERIOD_INSUFFICIENT_DURATION":
+        message = english ? "Your subscription has insufficient time remaining." : "套餐剩余时长不足，无法开启下一周期。"
+      case "NEW_PERIOD_USAGE_TOO_LOW":
+        message = english ? "Use at least 90% of your plan data before starting the next period." : "已使用至少 90% 的套餐流量后，才能开启下一周期。"
+      default:
+        message = nil
+      }
+      if let message { throw GatewayError.server(message) }
+    }
     // A server error might occur after an irreversible mutation was applied.
     if requireAcknowledgement && (http.statusCode >= 500 || http.statusCode == 408) {
       throw GatewayError.invalidResponse

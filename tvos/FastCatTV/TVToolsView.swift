@@ -347,7 +347,7 @@ struct TVToolsView: View {
       row("继续注销流程", "Continue deletion", icon: "trash", danger: true) { deleteConfirmed = true }
     } else {
       Text(session.email ?? "").font(TVFont.regular(14))
-      TextField(text("6 位邮箱验证码", "6-digit email code"), text: $code).keyboardType(.numberPad)
+      TextField(text("6 位邮箱验证码", "6-digit email code"), text: $code).keyboardType(.numberPad).textContentType(.oneTimeCode)
         .focused($codeFieldFocused).id("control.delete.code").onMoveCommand {
           moveControl($0, "delete.code")
         }

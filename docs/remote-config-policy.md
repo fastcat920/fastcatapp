@@ -81,10 +81,6 @@ The current clients consume one publishing format only: signed `fastcat-config-v
    `REMOTE_CONFIG_PUBLIC_KEY`; keep the private key only in the backend/publisher.
 4. Verify online loading and offline signed cache restoration before release.
 
-The old `encrypt_config.py` utility produces an unsigned legacy format and is not
-suitable for publishing these clients' configurations. This document does not
-publish or replace any live OSS file.
-
 Current business configuration no longer uses `features`, `ticket`, latency display
 discounts, Crisp or Salesmartly. FastCat Support is the only integrated support
 platform. Update settings are independent under `update.platforms`, including `tvos`; Android phones and Android TV share `android`; old `update.latest` and global release notes/minimum
@@ -102,7 +98,7 @@ key, subscription key, or existing `config.yaml` setting is changed by this impl
 
 ## Offline regression verification
 
-- Flutter: `flutter test test/xboard/config test/xboard/features/update_check`
+- Flutter: `flutter test test/fcboard/config test/fcboard/features/update_check`
 - Native: compile `TVBuildConfiguration.swift`, `TVRemoteConfigManager.swift` and
   `test/tvos/remote_config_test.swift` together with `swiftc`, then run the executable.
   This test also runs in the tvOS CI job. Fixtures use generated signing keys and

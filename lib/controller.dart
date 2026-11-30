@@ -16,12 +16,12 @@ import 'package:fl_clash/services/core_switch_status.dart';
 import 'package:fl_clash/services/proxy_selection_sync.dart';
 import 'package:fl_clash/services/verified_connection_start.dart';
 import 'package:fl_clash/services/live_core_groups.dart';
-import 'package:fl_clash/xboard/utils/xboard_notification.dart';
+import 'package:fl_clash/fcboard/utils/fcboard_notification.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/widgets/dialog.dart';
-import 'package:fl_clash/xboard/features/auth/services/device_heartbeat_service.dart';
-import 'package:fl_clash/xboard/features/auth/providers/session_epoch_provider.dart';
-import 'package:fl_clash/xboard/features/auth/utils/customer_service_helper.dart';
+import 'package:fl_clash/fcboard/features/auth/services/device_heartbeat_service.dart';
+import 'package:fl_clash/fcboard/features/auth/providers/session_epoch_provider.dart';
+import 'package:fl_clash/fcboard/features/auth/utils/customer_service_helper.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:yaml/yaml.dart';
@@ -94,16 +94,19 @@ class AppController {
         _ref.read(groupsProvider.notifier).value = groups,
   );
 
-  Future<void> synchronizeProxySelection() async {
-    final mode = _ref.read(patchClashConfigProvider).mode;
-    if (mode == Mode.direct) return;
-    final groups = getCurrentGroups();
-    await _proxySelection.synchronize(
-      saved: Map<String, String>.from(
-          _ref.read(currentProfileProvider)?.selectedMap ?? {}),
-      activeGroup: mode == Mode.global ? 'GLOBAL' : groups.firstOrNull?.name,
-    );
-  }
+  final _routeChanges = SerialOperationQueue();
+
+  Future<void> synchronizeProxySelection() => _routeChanges.run(() async {
+        final mode = _ref.read(patchClashConfigProvider).mode;
+        if (mode == Mode.direct) return;
+        final groups = getCurrentGroups();
+        await _proxySelection.synchronize(
+          saved: Map<String, String>.from(
+              _ref.read(currentProfileProvider)?.selectedMap ?? {}),
+          activeGroup:
+              mode == Mode.global ? 'GLOBAL' : groups.firstOrNull?.name,
+        );
+      });
 
   /// 订阅导入流程正在执行 applyProfile 时为 true，
   /// 防止 ClashManager 的 needSetupProvider 监听器重复触发 handleChangeProfile，
@@ -198,7 +201,7 @@ class AppController {
       await updateClashConfig();
     } catch (error) {
       commonPrint.log('[Configuration] update failed: $error');
-      XBoardNotification.showError(appLocalizations.xboardConfigurationError);
+      FCboardNotification.showError(appLocalizations.fcboardConfigurationError);
     }
   }
 
@@ -317,8 +320,8 @@ class AppController {
         await updateGroups();
       } catch (error) {
         commonPrint.log('[ProxySelection] failed: $error');
-        XBoardNotification.showError(
-            appLocalizations.xboardProxySelectionFailed);
+        FCboardNotification.showError(
+            appLocalizations.fcboardProxySelectionFailed);
       }
     }, args: [groupName, proxyName]);
   }
@@ -394,7 +397,7 @@ class AppController {
     if (_isCoreSwitching || (_isExiting && isStart)) return false;
     _isCoreSwitching = true;
     globalState.isCoreSwitchingNotifier.value = true;
-    unawaited(XBoardDeviceHeartbeatService.markActive(
+    unawaited(FCboardDeviceHeartbeatService.markActive(
       reason: isStart ? 'proxy_start' : 'proxy_stop',
       force: true,
     ));
@@ -424,7 +427,8 @@ class AppController {
               await applyProfile(silence: true);
             }
             return globalState.prepareStart(
-              repairListener: Platform.isAndroid ? _repairAndroidListener : null,
+              repairListener:
+                  Platform.isAndroid ? _repairAndroidListener : null,
             );
           },
           verify: _verifyStartedConnection,
@@ -470,8 +474,8 @@ class AppController {
       globalState.updateCoreSwitchStatus(
         CoreSwitchStage.failed,
         message: isStart
-            ? appLocalizations.xboardCoreStageFailed
-            : appLocalizations.xboardCoreDisconnectFailed,
+            ? appLocalizations.fcboardCoreStageFailed
+            : appLocalizations.fcboardCoreDisconnectFailed,
       );
       rethrow;
     } finally {
@@ -488,7 +492,7 @@ class AppController {
   Future<void> _verifyStartedConnection() async {
     if (Platform.isIOS) {
       globalState.updateCoreSwitchStatus(CoreSwitchStage.coreConnecting,
-          message: appLocalizations.xboardCoreVerifying);
+          message: appLocalizations.fcboardCoreVerifying);
       if (await service?.isVpnActuallyRunning() != true) {
         throw StateError('系统 VPN 未连接');
       }
@@ -767,7 +771,7 @@ class AppController {
           await _updateClashConfig();
         });
       } else {
-        // XBoard 路由或其他场景：直接执行，不依赖 homeScaffold
+        // FCboard 路由或其他场景：直接执行，不依赖 homeScaffold
         await _updateClashConfig();
       }
     } finally {
@@ -1028,7 +1032,7 @@ class AppController {
       }
 
       // 2. Load proxy-providers: read cached provider files from disk.
-      //    XBoard subscriptions typically use proxy-providers with external
+      //    FCboard subscriptions typically use proxy-providers with external
       //    URLs. After first download, mihomo caches provider content to
       //    the path specified in each provider's config.
       final providerProxies = <String, List<Proxy>>{}; // providerName → proxies
@@ -1182,7 +1186,8 @@ class AppController {
       _profileApplications.run(() => _runProfileApplication(silence: silence));
 
   Future<void> _runProfileApplication({required bool silence}) async {
-    unawaited(XBoardDeviceHeartbeatService.markActive(reason: 'apply_profile'));
+    unawaited(
+        FCboardDeviceHeartbeatService.markActive(reason: 'apply_profile'));
     if (silence) {
       await _applyProfile();
     } else {
@@ -1308,22 +1313,24 @@ class AppController {
 
   savePreferences() => _exitService.savePreferences();
 
-  changeProxy({
+  Future<void> changeProxy({
     required String groupName,
     required String proxyName,
-  }) async {
-    if (Platform.isIOS && !globalState.isStart) {
-      updateCurrentSelectedMap(groupName, proxyName);
-      return;
-    }
-    unawaited(XBoardDeviceHeartbeatService.markActive(reason: 'change_proxy'));
-    await _proxySelection.select(groupName, proxyName);
-    updateCurrentSelectedMap(groupName, proxyName);
-    if (_ref.read(appSettingProvider).closeConnections) {
-      await clashCore.closeConnections();
-    }
-    addCheckIpNumDebounce();
-  }
+  }) =>
+      _routeChanges.run(() async {
+        if (Platform.isIOS && !globalState.isStart) {
+          _rememberRouteChoice(groupName, proxyName);
+          return;
+        }
+        unawaited(
+            FCboardDeviceHeartbeatService.markActive(reason: 'change_proxy'));
+        await _proxySelection.select(groupName, proxyName);
+        _rememberRouteChoice(groupName, proxyName);
+        if (_ref.read(appSettingProvider).closeConnections) {
+          await clashCore.closeConnections();
+        }
+        addCheckIpNumDebounce();
+      });
 
   handleBackOrExit() async {
     if (_ref.read(backBlockProvider)) {
@@ -1514,7 +1521,7 @@ class AppController {
       globalState.updateCoreSwitchStatus(CoreSwitchStage.connected);
     } else if (status == 'connecting' || status == 'recovering') {
       globalState.updateCoreSwitchStatus(CoreSwitchStage.coreConnecting,
-          message: appLocalizations.xboardCoreRestoring);
+          message: appLocalizations.fcboardCoreRestoring);
     }
   }
 
@@ -1571,7 +1578,8 @@ class AppController {
       (String url) async {
         final zh = Localizations.localeOf(context).languageCode == 'zh';
         final source = Uri.tryParse(url);
-        if (source == null || source.host.isEmpty ||
+        if (source == null ||
+            source.host.isEmpty ||
             (source.scheme != 'https' && source.scheme != 'http')) {
           globalState.showNotifier(appLocalizations.subscriptionImportFailed);
           return;
@@ -1621,6 +1629,7 @@ class AppController {
       }
       return Profile.normal(url: url, useProvidedUrl: true).update();
     }
+
     try {
       final profile = commonScaffoldState != null && commonScaffoldState.mounted
           ? await commonScaffoldState.loadingRun<Profile>(fetch,
@@ -1755,7 +1764,7 @@ class AppController {
   clearEffect(String profileId) => _profileController.clearEffect(profileId);
 
   updateTun() {
-    unawaited(XBoardDeviceHeartbeatService.markActive(reason: 'toggle_tun'));
+    unawaited(FCboardDeviceHeartbeatService.markActive(reason: 'toggle_tun'));
     _ref.read(patchClashConfigProvider.notifier).updateState(
           (state) => state.copyWith.tun(enable: !state.tun.enable),
         );
@@ -1763,7 +1772,7 @@ class AppController {
 
   updateSystemProxy() {
     unawaited(
-      XBoardDeviceHeartbeatService.markActive(reason: 'toggle_system_proxy'),
+      FCboardDeviceHeartbeatService.markActive(reason: 'toggle_system_proxy'),
     );
     _ref.read(networkSettingProvider.notifier).updateState(
           (state) => state.copyWith(
@@ -1815,23 +1824,123 @@ class AppController {
         );
   }
 
-  changeMode(Mode mode) {
-    unawaited(XBoardDeviceHeartbeatService.markActive(reason: 'change_mode'));
-    _ref.read(patchClashConfigProvider.notifier).updateState(
-          (state) => state.copyWith(mode: mode),
-        );
-    if (mode == Mode.global) {
-      updateCurrentGroupName(GroupName.GLOBAL.name);
+  void _rememberRouteChoice(String groupName, String choice) {
+    final groups = _ref.read(groupsProvider);
+    final main = findMainProxyGroup(groups);
+    final profile = _ref.read(currentProfileProvider);
+    if (profile == null) return;
+    final selections = {...profile.selectedMap, groupName: choice};
+    if (main != null && (groupName == main.name || groupName == 'GLOBAL')) {
+      final peer = groupName == 'GLOBAL'
+          ? main
+          : routeSelector(groups, Mode.global, offline: !globalState.isStart);
+      if (peer?.type == GroupType.Selector &&
+          peer!.name != choice &&
+          peer.all.any((p) => p.name == choice)) {
+        selections[peer.name] = choice;
+      }
     }
-    if (mode != Mode.direct && (!Platform.isIOS || globalState.isStart)) {
-      unawaited(synchronizeProxySelection().catchError((Object error) {
-        commonPrint.log('[ProxySelection] mode sync failed: $error');
-        XBoardNotification.showError(
-            appLocalizations.xboardProxySelectionFailed);
-      }));
-    }
-    addCheckIpNumDebounce();
+    _ref
+        .read(profilesProvider.notifier)
+        .setProfile(profile.copyWith(selectedMap: selections));
   }
+
+  Future<void> changeMode(Mode mode) => _routeChanges.run(() async {
+        final previous = _ref.read(patchClashConfigProvider).mode;
+        if (previous == mode) return;
+        final profileId = _ref.read(currentProfileProvider)?.id;
+        unawaited(
+            FCboardDeviceHeartbeatService.markActive(reason: 'change_mode'));
+        try {
+          if (_isCoreSwitching) throw StateError('Core configuration is busy');
+          await _acquireConfigurationSwitch();
+          try {
+            if (profileId != _ref.read(currentProfileProvider)?.id) return;
+            final connected = globalState.isStart;
+            final offline =
+                !connected && (Platform.isIOS || !await clashCore.isInit);
+            final groups = offline
+                ? _ref.read(groupsProvider)
+                : await clashCore.getProxiesGroups();
+            final target = routeSelector(groups, mode, offline: offline);
+            String? choice;
+            if (mode != Mode.direct &&
+                previous != Mode.direct &&
+                profileId != null) {
+              final source = routeSelector(groups, previous, offline: offline);
+              if (source == null || target == null) {
+                throw const RouteNodeUnavailable();
+              }
+              choice = routeChoice(
+                  source,
+                  target,
+                  groups,
+                  offline
+                      ? _ref.read(currentProfileProvider)!.selectedMap
+                      : const {});
+            }
+            if (previous == Mode.direct && target != null) {
+              final saved =
+                  _ref.read(currentProfileProvider)?.selectedMap[target.name];
+              if (saved != null && target.all.any((p) => p.name == saved)) {
+                choice = saved;
+              }
+            }
+            if (!offline) {
+              Future<void> apply(Mode value) async {
+                await _checkCoreConfigurationResult(
+                    await clashCore.updateRoutingMode(value));
+              }
+
+              final changeSelection =
+                  target != null && choice != null && target.now != choice;
+              if (changeSelection && target.type != GroupType.Selector) {
+                throw const RouteNodeUnavailable();
+              }
+              var modeAttempted = false;
+              try {
+                if (changeSelection) {
+                  await _proxySelection.select(target.name, choice);
+                }
+                modeAttempted = true;
+                await apply(mode);
+                if (target != null && choice != null) {
+                  final actual = await clashCore.getProxiesGroups();
+                  if (actual.getGroup(target.name)?.now != choice) {
+                    throw StateError('Node changed during mode update');
+                  }
+                  _ref.read(groupsProvider.notifier).value = actual;
+                }
+              } catch (_) {
+                if (modeAttempted) await apply(previous);
+                if (changeSelection && target.now != null) {
+                  await _proxySelection.select(target.name, target.now!);
+                }
+                rethrow;
+              }
+            }
+            if (profileId != _ref.read(currentProfileProvider)?.id) return;
+            if (target != null && choice != null) {
+              _rememberRouteChoice(target.name, choice);
+            }
+            if (target != null) updateCurrentGroupName(target.name);
+            _ref
+                .read(patchClashConfigProvider.notifier)
+                .updateState((state) => state.copyWith(mode: mode));
+          } finally {
+            _isConfigurationSwitching = false;
+            _isCoreSwitching = false;
+            globalState.isCoreSwitchingNotifier.value = false;
+            globalState.resetCoreSwitchStatus();
+          }
+          addCheckIpNumDebounce();
+        } catch (error) {
+          commonPrint.log('[ProxySelection] mode switch failed: $error');
+          FCboardNotification.showError(error is RouteNodeUnavailable
+              ? appLocalizations.fcboardModeNodeUnavailable
+              : appLocalizations.fcboardProxySelectionFailed);
+        }
+      });
 
   updateAutoLaunch() {
     _ref.read(appSettingProvider.notifier).updateState(
@@ -1850,19 +1959,9 @@ class AppController {
     }
   }
 
-  updateMode() {
-    _ref.read(patchClashConfigProvider.notifier).updateState(
-      (state) {
-        final index = Mode.values.indexWhere((item) => item == state.mode);
-        if (index == -1) {
-          return null;
-        }
-        final nextIndex = index + 1 > Mode.values.length - 1 ? 0 : index + 1;
-        return state.copyWith(
-          mode: Mode.values[nextIndex],
-        );
-      },
-    );
+  Future<void> updateMode() {
+    final current = _ref.read(patchClashConfigProvider).mode;
+    return changeMode(Mode.values[(current.index + 1) % Mode.values.length]);
   }
 
   Future<bool> exportLogs() async {

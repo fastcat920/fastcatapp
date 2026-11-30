@@ -1,7 +1,8 @@
+import 'package:fl_clash/common/app_dialog.dart';
 import 'dart:math';
 
 import 'package:fl_clash/providers/app.dart';
-import 'package:fl_clash/xboard/features/shared/styles/styles.dart';
+import 'package:fl_clash/fcboard/features/shared/styles/styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -26,10 +27,11 @@ class CommonDialog extends ConsumerWidget {
   @override
   Widget build(BuildContext context, ref) {
     final size = ref.watch(viewSizeProvider);
-    return AlertDialog(
+    return AppDialogSurface(
+      size: AppDialogSize.form,
       shape: XbUiDialog.shape(),
       backgroundColor: backgroundColor ?? XbUiDialog.background(context),
-      title: Text(title, style: XbUiText.sectionTitle(context)),
+      title: Text(title),
       actions: actions,
       actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 20),
       contentPadding: padding ?? const EdgeInsets.fromLTRB(24, 8, 24, 20),
