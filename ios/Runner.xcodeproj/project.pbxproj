@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		FCAD00010000000000000001 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 		0A003DC5C17EDBF684233282 /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 618FF9083B6D9945436C0C51 /* Pods_RunnerTests.framework */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		265A504634F07DDBBC2275E3 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0FEDD7F0ED8ADA3C74FB5AA0 /* Foundation.framework */; };
@@ -356,6 +357,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FCAD00010000000000000001 /* Main.storyboard in Resources */,
 				FCA100010000000000000001 /* InfoPlist.strings in Resources */,
 				3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */,
 				97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */,

@@ -6,6 +6,7 @@ import 'package:fl_clash/xboard/features/invite/providers/referral_program_provi
 import 'package:fl_clash/xboard/widgets/navigation/desktop_navigation_rail.dart';
 import 'package:fl_clash/xboard/widgets/navigation/mobile_navigation_bar.dart';
 import 'package:flutter/material.dart';
+import 'adaptive_navigation_frame.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -102,67 +103,26 @@ class _AdaptiveShellLayoutState extends ConsumerState<AdaptiveShellLayout> {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
-    final useSideNavigation = size.width > size.height || system.isTV;
     final currentIndex = _getCurrentIndex(context);
-    // Keep mobile navigation available even when its home announcement card
-    // is compacted. Only TV uses the menu-free compact home layout.
-    final hideRootNavigation = system.isTV;
-
-    if (useSideNavigation) {
-      // 横向窗口/TV：侧边栏 + 内容区（无外层 Scaffold）
-      if (hideRootNavigation) {
-        return PopScope(
-          canPop: false,
-          onPopInvokedWithResult: (didPop, _) async {
-            if (!didPop) await _handleSystemBack(context);
-          },
-          child: FocusTraversalGroup(child: widget.child),
-        );
-      }
-      return PopScope(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, _) async {
-          if (!didPop) await _handleSystemBack(context);
-        },
-        child: Row(
-          children: [
-            FocusTraversalGroup(
-              child: DesktopNavigationRail(
-                selectedIndex: currentIndex,
-                onDestinationSelected: (index) =>
-                    _onDestinationSelected(context, index, true),
-              ),
-            ),
-            Expanded(
-              child: FocusTraversalGroup(
-                child: widget.child,
-              ),
-            ),
-          ],
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (!didPop) await _handleSystemBack(context);
+      },
+      child: AdaptiveNavigationFrame(
+        hideNavigation: system.isTV,
+        sideNavigation: DesktopNavigationRail(
+          selectedIndex: currentIndex,
+          onDestinationSelected: (index) =>
+              _onDestinationSelected(context, index, true),
         ),
-      );
-    } else {
-      // 纵向窗口：Scaffold + 底部导航栏
-      // Android 返回键：有子页面可返回时正常返回，已在根路由时退到后台（moveTaskToBack），
-      // 不关闭 Activity，避免冷重启时 clashCore.preload/destroy 竞态导致卡启动屏。
-      return PopScope(
-        canPop: false,
-        onPopInvokedWithResult: (didPop, result) async {
-          if (didPop) return;
-          await _handleSystemBack(context);
-        },
-        child: Scaffold(
-          body: widget.child,
-          bottomNavigationBar: hideRootNavigation
-              ? null
-              : MobileNavigationBar(
-                  selectedIndex: currentIndex,
-                  onDestinationSelected: (index) =>
-                      _onDestinationSelected(context, index, false),
-                ),
+        bottomNavigation: MobileNavigationBar(
+          selectedIndex: currentIndex,
+          onDestinationSelected: (index) =>
+              _onDestinationSelected(context, index, false),
         ),
-      );
-    }
+        child: FocusTraversalGroup(child: widget.child),
+      ),
+    );
   }
 }

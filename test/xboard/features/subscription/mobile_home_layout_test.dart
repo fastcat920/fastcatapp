@@ -3,6 +3,30 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  testWidgets('home connection state survives folding into a single column',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1000, 900);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    await tester.pumpWidget(const MaterialApp(home: Scaffold(
+      body: MobileHomeLayout(
+        information: SizedBox(), connection: TextField(),
+        nodeSelector: SizedBox(), informationHeight: 148,
+        connectionHeight: 284, nodeHeight: 64,
+      ),
+    )));
+    final state = tester.state(find.byType(TextField));
+    await tester.enterText(find.byType(TextField), 'keep connection');
+    for (final size in [const Size(390, 844), const Size(1000, 900)]) {
+      tester.view.physicalSize = size;
+      await tester.pump();
+      expect(tester.state(find.byType(TextField)), same(state));
+      expect(find.text('keep connection'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
+  });
+
   for (final size in [
     const Size(390, 650),
     const Size(1032, 1250),
@@ -29,6 +53,13 @@ void main() {
         ),
       )));
       expect(tester.takeException(), isNull);
+      if (size.width >= 720 && size.height >= 480) {
+        expect(tester.getTopLeft(find.byKey(top)).dx,
+            greaterThan(tester.getTopLeft(find.byKey(center)).dx));
+        expect(tester.getBottomRight(find.byKey(bottom)).dy,
+            lessThanOrEqualTo(size.height));
+        return;
+      }
       expect(tester.getTopLeft(find.byKey(top)), const Offset(16, 12));
       expect(tester.getSize(find.byKey(bottom)).width, size.width - 32);
       if (size.height >= 580) {
