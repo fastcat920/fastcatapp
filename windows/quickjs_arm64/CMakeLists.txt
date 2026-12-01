@@ -11,6 +11,11 @@ FetchContent_MakeAvailable(fastcat_flutter_qjs)
 
 set(bridge_dir "${fastcat_flutter_qjs_SOURCE_DIR}/cxx")
 include("${bridge_dir}/quickjs.cmake")
+# MSVC exposes stack allocation as the _alloca intrinsic on ARM64.
+if(MSVC)
+  target_compile_definitions(quickjs PRIVATE alloca=_alloca)
+  target_compile_options(quickjs PRIVATE /FImalloc.h)
+endif()
 add_library(fastcat_quickjs_bridge SHARED "${bridge_dir}/ffi.cpp")
 target_link_libraries(fastcat_quickjs_bridge PRIVATE quickjs)
 target_compile_features(fastcat_quickjs_bridge PRIVATE cxx_std_17)
