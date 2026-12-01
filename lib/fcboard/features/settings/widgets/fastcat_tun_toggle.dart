@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'package:fl_clash/l10n/l10n.dart';
-import 'package:fl_clash/services/desktop_tun.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:flutter/material.dart';
 import 'package:fl_clash/state.dart';
@@ -46,14 +45,7 @@ class _FastCatTunToggleState extends ConsumerState<FastCatTunToggle> {
     return Column(mainAxisSize: MainAxisSize.min, children: [
       SwitchListTile(
         title: Text(l10n.tun),
-        subtitle: Text(needsAuthorization
-            ? desktopTunAuthorizationLabel(
-                ref.watch(desktopTunAuthorizationResultProvider), l10n)
-            : enabled
-                ? (applied
-                    ? l10n.fcboardHealthTunApplied
-                    : l10n.fcboardHealthTunPending)
-                : l10n.tunDesc),
+        subtitle: Text(l10n.tunDesc),
         value: switchOn,
         onChanged: _authorizing
             ? null

@@ -72,7 +72,7 @@
   "allowLan": "AllowLan",
   "allowLanDesc": "Allow access proxy through the LAN",
   "tun": "Virtual network adapter (TUN)",
-  "tunDesc": "only effective in administrator mode",
+  "tunDesc": "Admin approval required",
   "minimizeOnExit": "Minimize on exit",
   "minimizeOnExitDesc": "Modify the default system exit event",
   "autoLaunch": "Start on Boot",

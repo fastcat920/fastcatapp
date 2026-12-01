@@ -2501,7 +2501,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "tunAuthorizationCancelled": MessageLookupByLibrary.simpleMessage(
       "已取消 TUN 授权",
     ),
-    "tunDesc": MessageLookupByLibrary.simpleMessage("仅在管理员模式生效"),
+    "tunDesc": MessageLookupByLibrary.simpleMessage("需管理员身份验证"),
     "tunPrivilegesIneffective": MessageLookupByLibrary.simpleMessage(
       "内核重启后仍无 TUN 权限。",
     ),

@@ -659,10 +659,10 @@ class AppLocalizations {
     );
   }
 
-  /// `only effective in administrator mode`
+  /// `Admin approval required`
   String get tunDesc {
     return Intl.message(
-      'only effective in administrator mode',
+      'Admin approval required',
       name: 'tunDesc',
       desc: '',
       args: [],

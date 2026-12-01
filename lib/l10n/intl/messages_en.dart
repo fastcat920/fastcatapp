@@ -3410,7 +3410,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "TUN authorization was cancelled.",
     ),
     "tunDesc": MessageLookupByLibrary.simpleMessage(
-      "only effective in administrator mode",
+      "Admin approval required",
     ),
     "tunPrivilegesIneffective": MessageLookupByLibrary.simpleMessage(
       "The restarted core still lacks TUN privileges.",
