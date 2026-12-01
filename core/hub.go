@@ -71,25 +71,30 @@ func handleInitClash(paramsString string) bool {
 }
 
 func handleStartListener() bool {
+	return startListenersChecked() == nil
+}
+
+func startListenersChecked() error {
 	runLock.Lock()
 	defer runLock.Unlock()
 	if !isInit || currentConfig == nil || currentConfig.General == nil {
 		isRunning = false
-		log.Errorln("Cannot start listeners: core configuration is not ready")
-		return false
+		err := errors.New("core configuration is not ready")
+		log.Errorln("Cannot start listeners: %v", err)
+		return err
 	}
 	isRunning = true
 	if err := updateListeners(); err != nil {
 		isRunning = false
 		stopListeners()
 		log.Errorln("Cannot start listeners: %v", err)
-		return false
+		return err
 	}
 	resolver.ResetConnection()
 	if runtime.GOOS != "android" {
 		startFastCatStartupWarm()
 	}
-	return true
+	return nil
 }
 
 func handleStopListener() bool {

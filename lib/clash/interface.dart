@@ -137,6 +137,13 @@ abstract class ClashHandlerInterface with ClashInterface {
     final completer = callbackCompleterMap[result.id];
     try {
       switch (result.method) {
+        case ActionMethod.startListener:
+          if (result.code == ResultType.error) {
+            completer?.completeError(StateError(result.data.toString()));
+          } else {
+            completer?.complete(result.data);
+          }
+          return;
         case ActionMethod.message:
           clashMessage.controller.add(result.data);
           completer?.complete(true);

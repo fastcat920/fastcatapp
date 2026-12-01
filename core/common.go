@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"github.com/metacubex/mihomo/adapter"
 	"github.com/metacubex/mihomo/adapter/inbound"
 	"github.com/metacubex/mihomo/adapter/outbound"
@@ -147,7 +148,9 @@ func updateListeners() error {
 	listener.ReCreateVmess(general.VmessConfig, tunnel.Tunnel)
 	listener.ReCreateTuic(general.TuicServer, tunnel.Tunnel)
 	if runtime.GOOS != "android" {
-		listener.ReCreateTun(general.Tun, tunnel.Tunnel)
+		if err := listener.ReCreateTun(general.Tun, tunnel.Tunnel); err != nil {
+			return fmt.Errorf("TUN_START_FAILED: %w", err)
+		}
 		if general.Tun.Enable && !listener.TunListenerReady() {
 			return errors.New("TUN_START_FAILED: TUN adapter was not created")
 		}

@@ -3480,6 +3480,21 @@ class MessageLookup extends MessageLookupByLibrary {
       "WebDAV configuration",
     ),
     "whitelistMode": MessageLookupByLibrary.simpleMessage("Whitelist mode"),
+    "windowsTunAdapterDown": MessageLookupByLibrary.simpleMessage(
+      "TUN adapter is not up",
+    ),
+    "windowsTunAuthorization": MessageLookupByLibrary.simpleMessage(
+      "TUN requires administrator authorization",
+    ),
+    "windowsTunRouteOther": MessageLookupByLibrary.simpleMessage(
+      "Windows routes 1.1.1.1 through another interface",
+    ),
+    "windowsTunRouteSelected": MessageLookupByLibrary.simpleMessage(
+      "Windows routes 1.1.1.1 through the TUN adapter",
+    ),
+    "windowsTunRouteUnknown": MessageLookupByLibrary.simpleMessage(
+      "Could not verify the Windows route to 1.1.1.1",
+    ),
     "withdraw": MessageLookupByLibrary.simpleMessage("Withdraw"),
     "withdrawAccount": MessageLookupByLibrary.simpleMessage("Account"),
     "withdrawAlipay": MessageLookupByLibrary.simpleMessage("Alipay"),

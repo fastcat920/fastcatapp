@@ -1,6 +1,7 @@
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:flutter/material.dart';
+import 'package:fl_clash/state.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class FastCatTunToggle extends ConsumerWidget {
@@ -18,9 +19,7 @@ class FastCatTunToggle extends ConsumerWidget {
       subtitle: Text(l10n.tunDesc),
       value: enabled,
       onChanged: (value) {
-        ref.read(patchClashConfigProvider.notifier).updateState(
-              (state) => state.copyWith.tun(enable: value),
-            );
+        globalState.appController.updateTun(value);
         onChanged?.call();
       },
     );

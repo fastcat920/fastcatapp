@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'package:fl_clash/services/windows_tun.dart';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/single_flight.dart';
@@ -20,6 +21,17 @@ import 'package:fl_clash/fcboard/features/subscription/services/subscription_sta
 import 'package:fl_clash/fcboard/utils/fcboard_notification.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+final _windowsTunRouteProvider =
+    FutureProvider.autoDispose<WindowsTunRoute?>((ref) async {
+  final tun =
+      ref.watch(patchClashConfigProvider.select((config) => config.tun));
+  final connected =
+      ref.watch(proxyStateProvider.select((state) => state.isStart));
+  ref.watch(realTunEnableProvider);
+  if (!Platform.isWindows || !connected || !tun.enable) return null;
+  return inspectWindowsTunRoute(tun.device);
+});
 
 final _windowsHelperStatusProvider =
     FutureProvider.autoDispose<WindowsHelperRuntimeStatus?>((ref) async {
@@ -110,6 +122,7 @@ class _ConnectionHealthViewState extends ConsumerState<ConnectionHealthView> {
     final networkProps = ref.watch(networkSettingProvider);
     final patchConfig = ref.watch(patchClashConfigProvider);
     final realTunEnable = ref.watch(realTunEnableProvider);
+    final route = ref.watch(_windowsTunRouteProvider).asData?.value;
     final overrideDns = ref.watch(overrideDnsProvider);
     final systemProxyHealth = ref.watch(_systemProxyHealthProvider);
 
@@ -220,14 +233,24 @@ class _ConnectionHealthViewState extends ConsumerState<ConnectionHealthView> {
         _HealthRow(
           icon: Icons.stacked_line_chart,
           title: l10n.action_tun,
-          value: patchConfig.tun.enable
-              ? (realTunEnable
-                  ? l10n.fcboardHealthTunApplied
-                  : l10n.fcboardHealthTunPending)
-              : l10n.fcboardHealthDisabled,
-          detail:
-              'stack=${patchConfig.tun.stack.name}, route=${networkProps.routeMode.name}',
-          healthy: !patchConfig.tun.enable || realTunEnable,
+          value: patchConfig.tun.enable &&
+                  ref.watch(windowsTunNeedsAuthorizationProvider)
+              ? l10n.windowsTunAuthorization
+              : route == WindowsTunRoute.adapterDown
+                  ? l10n.windowsTunAdapterDown
+                  : patchConfig.tun.enable
+                      ? (realTunEnable &&
+                              (!Platform.isWindows || globalState.isStart)
+                          ? l10n.fcboardHealthTunApplied
+                          : l10n.fcboardHealthTunPending)
+                      : l10n.fcboardHealthDisabled,
+          detail: route != null
+              ? windowsTunRouteLabel(route, l10n)
+              : 'stack=${patchConfig.tun.stack.name}, route=${networkProps.routeMode.name}',
+          healthy: !patchConfig.tun.enable ||
+              (realTunEnable &&
+                  route != WindowsTunRoute.adapterDown &&
+                  (!Platform.isWindows || globalState.isStart)),
         ),
         _HealthRow(
           icon: Icons.dns_outlined,
@@ -289,6 +312,7 @@ class _ConnectionHealthViewState extends ConsumerState<ConnectionHealthView> {
                         .refreshSubscriptionInfo();
                     ref.invalidate(_windowsHelperStatusProvider);
                     ref.invalidate(_systemProxyHealthProvider);
+                    ref.invalidate(_windowsTunRouteProvider);
                     ref.invalidate(serviceEndpointHealthProvider);
                   } finally {
                     if (mounted) setState(() => _isRefreshing = false);
@@ -429,6 +453,7 @@ Future<void> showConnectionRepair(
         );
     container.invalidate(serviceEndpointHealthProvider);
     container.invalidate(_systemProxyHealthProvider);
+    container.invalidate(_windowsTunRouteProvider);
     return null;
   }
 
@@ -475,6 +500,7 @@ Future<void> showConnectionRepair(
   }
   if (context.mounted) {
     container.invalidate(_systemProxyHealthProvider);
+    container.invalidate(_windowsTunRouteProvider);
     if (repairError == null) {
       FCboardNotification.showSuccess(l10n.fcboardRepairCompleted);
     } else {

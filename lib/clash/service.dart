@@ -32,6 +32,8 @@ class ClashService extends ClashHandlerInterface {
 
   Process? process;
 
+  bool _startedByHelper = false;
+  bool get isHelperCoreConnected => _startedByHelper && isConnected;
   bool get isConnected => _acceptConnections && _connectedSocket != null;
 
   factory ClashService() {
@@ -200,6 +202,7 @@ class ClashService extends ClashHandlerInterface {
       );
       final isSuccess = await request.startCoreByHelper(arg);
       if (isSuccess) {
+        _startedByHelper = true;
         return;
       }
       if (requireHelper) {
@@ -313,6 +316,7 @@ class ClashService extends ClashHandlerInterface {
 
   @override
   shutdown() async {
+    _startedByHelper = false;
     _destroySocket();
     if (_stopCore != null) {
       await _stopCore!();

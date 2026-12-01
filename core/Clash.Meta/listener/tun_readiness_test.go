@@ -21,7 +21,9 @@ func TestFailedTunCreationIsNotReadyAndCanBeRetried(t *testing.T) {
 		return nil, errors.New("injected adapter construction failure")
 	}
 	requested := LC.Tun{Enable: true, Device: "fastcat-readiness-test"}
-	ReCreateTun(requested, nil)
+	if err := ReCreateTun(requested, nil); err == nil || err.Error() != "injected adapter construction failure" {
+		t.Fatalf("expected adapter failure, got %v", err)
+	}
 	if TunListenerReady() || GetTunConf().Enable {
 		t.Fatal("failed adapter was published as ready")
 	}

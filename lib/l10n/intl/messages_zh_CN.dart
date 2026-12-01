@@ -2550,6 +2550,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "walletDetails": MessageLookupByLibrary.simpleMessage("钱包详情"),
     "webDAVConfiguration": MessageLookupByLibrary.simpleMessage("WebDAV配置"),
     "whitelistMode": MessageLookupByLibrary.simpleMessage("白名单模式"),
+    "windowsTunAdapterDown": MessageLookupByLibrary.simpleMessage("TUN 网卡未启动"),
+    "windowsTunAuthorization": MessageLookupByLibrary.simpleMessage(
+      "TUN 需要管理员授权",
+    ),
+    "windowsTunRouteOther": MessageLookupByLibrary.simpleMessage(
+      "Windows 到 1.1.1.1 的路由经过其他网卡",
+    ),
+    "windowsTunRouteSelected": MessageLookupByLibrary.simpleMessage(
+      "Windows 到 1.1.1.1 的路由经过 TUN 网卡",
+    ),
+    "windowsTunRouteUnknown": MessageLookupByLibrary.simpleMessage(
+      "未能确认 Windows 到 1.1.1.1 的路由",
+    ),
     "withdraw": MessageLookupByLibrary.simpleMessage("提现"),
     "withdrawAccount": MessageLookupByLibrary.simpleMessage("提现账号"),
     "withdrawAlipay": MessageLookupByLibrary.simpleMessage("支付宝"),

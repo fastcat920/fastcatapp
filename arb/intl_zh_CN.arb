@@ -1,4 +1,9 @@
 {
+  "windowsTunAuthorization": "TUN 需要管理员授权",
+  "windowsTunRouteSelected": "Windows 到 1.1.1.1 的路由经过 TUN 网卡",
+  "windowsTunRouteOther": "Windows 到 1.1.1.1 的路由经过其他网卡",
+  "windowsTunAdapterDown": "TUN 网卡未启动",
+  "windowsTunRouteUnknown": "未能确认 Windows 到 1.1.1.1 的路由",
   "fcboardModeNodeUnavailable": "当前节点不支持目标模式，请先选择其他节点。",
   "fcboardProxySelectionFailed": "节点选择未生效，请重新选择节点。",
   "fcboardProxyRepairHelperFailed": "TUN 修复失败：Helper 不可用或未获得授权，请检查权限和 Helper 服务状态。",

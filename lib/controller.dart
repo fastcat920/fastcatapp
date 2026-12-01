@@ -15,6 +15,7 @@ import 'package:fl_clash/services/app_profile_controller.dart';
 import 'package:fl_clash/services/core_switch_status.dart';
 import 'package:fl_clash/services/proxy_selection_sync.dart';
 import 'package:fl_clash/services/verified_connection_start.dart';
+import 'package:fl_clash/services/windows_tun.dart';
 import 'package:fl_clash/services/live_core_groups.dart';
 import 'package:fl_clash/fcboard/utils/fcboard_notification.dart';
 import 'package:fl_clash/state.dart';
@@ -155,7 +156,15 @@ class AppController {
   }
 
   /// 用户在设置中主动开启 TUN 时调用，允许再次弹出 UAC
-  void resetTunAdminDenied() => _tunAdminDenied = false;
+  bool _windowsTunAuthorizationRequested = false;
+
+  void resetTunAdminDenied() {
+    if (Platform.isWindows) {
+      _windowsTunAuthorizationRequested = true;
+    } else {
+      _tunAdminDenied = false;
+    }
+  }
 
   final BuildContext context;
   final WidgetRef _ref;
@@ -423,7 +432,9 @@ class AppController {
             final modified = await profile.profileLastModified;
             if (!Platform.isIOS &&
                 (lastProfileModified == null ||
-                    modified != lastProfileModified)) {
+                    modified != lastProfileModified ||
+                    (Platform.isWindows &&
+                        _ref.read(windowsTunNeedsAuthorizationProvider)))) {
               await applyProfile(silence: true);
             }
             return globalState.prepareStart(
@@ -815,6 +826,35 @@ class AppController {
   }
 
   Future<Result<_TunAdminResult>> _requestAdmin(bool enableTun) async {
+    if (Platform.isWindows) {
+      final explicit = _windowsTunAuthorizationRequested;
+      _windowsTunAuthorizationRequested = false;
+      _ref.read(windowsTunNeedsAuthorizationProvider.notifier).state = false;
+      if (!enableTun) {
+        return Result.success(
+            const _TunAdminResult(enableTun: false, didRestartCore: false));
+      }
+      final preparation = await prepareWindowsTun(
+        helperOwnsCore: clashService?.isHelperCoreConnected == true,
+        userRequestedAuthorization: explicit,
+        helperReady: system.checkIsAdmin,
+        authorize: () async =>
+            await system.authorizeCore() != AuthorizeCode.error,
+      );
+      final blocked = preparation == WindowsTunPreparation.needsAuthorization;
+      _ref.read(windowsTunNeedsAuthorizationProvider.notifier).state = blocked;
+      commonPrint
+          .log('[WindowsTUN] requested=true preparation=${preparation.name}');
+      if (blocked && explicit)
+        globalState.showNotifier(appLocalizations.windowsTunAuthorization);
+      final restart = preparation == WindowsTunPreparation.restartWithHelper;
+      if (restart) {
+        await restartCore(
+            setupProfile: false, restoreStart: false, requireHelper: true);
+      }
+      return Result.success(
+          _TunAdminResult(enableTun: !blocked, didRestartCore: restart));
+    }
     final realTunEnable = _ref.read(realTunEnableProvider);
     var didRestartCore = false;
     if (enableTun != realTunEnable && realTunEnable == false) {
@@ -828,7 +868,7 @@ class AppController {
         final code = await system.authorizeCore();
         switch (code) {
           case AuthorizeCode.success:
-            // 验证服务是否真的起来了（Win11 可能批准 UAC 但服务启动失败）
+            // Confirm authorization before restarting the core.
             globalState.updateCoreSwitchStatus(
               CoreSwitchStage.helperReady,
             );
@@ -849,15 +889,6 @@ class AppController {
             didRestartCore = true;
             break;
           case AuthorizeCode.none:
-            // Helper may be ready while the old core is still unprivileged.
-            if (Platform.isWindows) {
-              await restartCore(
-                setupProfile: false,
-                restoreStart: false,
-                requireHelper: true,
-              );
-              didRestartCore = true;
-            }
             break;
           case AuthorizeCode.error:
             _tunAdminDenied = true;
@@ -1763,10 +1794,12 @@ class AppController {
 
   clearEffect(String profileId) => _profileController.clearEffect(profileId);
 
-  updateTun() {
+  void updateTun([bool? selected]) {
+    final enabled = selected ?? !_ref.read(patchClashConfigProvider).tun.enable;
+    if (Platform.isWindows) _windowsTunAuthorizationRequested = enabled;
     unawaited(FCboardDeviceHeartbeatService.markActive(reason: 'toggle_tun'));
     _ref.read(patchClashConfigProvider.notifier).updateState(
-          (state) => state.copyWith.tun(enable: !state.tun.enable),
+          (state) => state.copyWith.tun(enable: enabled),
         );
   }
 

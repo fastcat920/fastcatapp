@@ -1,4 +1,9 @@
 {
+  "windowsTunAuthorization": "TUN requires administrator authorization",
+  "windowsTunRouteSelected": "Windows routes 1.1.1.1 through the TUN adapter",
+  "windowsTunRouteOther": "Windows routes 1.1.1.1 through another interface",
+  "windowsTunAdapterDown": "TUN adapter is not up",
+  "windowsTunRouteUnknown": "Could not verify the Windows route to 1.1.1.1",
   "fcboardModeNodeUnavailable": "This node is unavailable in the requested mode. Select another node and try again.",
   "fcboardProxySelectionFailed": "Node selection was not applied. Please select the node again.",
   "fcboardProxyRepairHelperFailed": "TUN repair failed: Helper is unavailable or authorization was denied. Please check permissions and Helper service status.",

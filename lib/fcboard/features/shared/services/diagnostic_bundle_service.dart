@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:fl_clash/services/windows_tun.dart';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:fl_clash/common/common.dart';
@@ -123,7 +124,16 @@ class DiagnosticBundleService {
     final serverOk = activeBusinessHealth?.healthy ?? initState.isReady;
     final nodeCount = _countNodes(groups);
     final nodesOk = currentProxy != null && !importState.isImporting;
-    final tunPending = patchConfig.tun.enable && !realTunEnable;
+    final windowsTun = Platform.isWindows && patchConfig.tun.enable;
+    final needsAuthorization =
+        windowsTun && ref.read(windowsTunNeedsAuthorizationProvider);
+    final route = windowsTun && coreRunning
+        ? await inspectWindowsTunRoute(patchConfig.tun.device)
+        : null;
+    final tunPending = patchConfig.tun.enable &&
+        (!realTunEnable ||
+            (windowsTun && !coreRunning) ||
+            route == WindowsTunRoute.adapterDown);
     final actualProxy = system.isDesktop && proxy != null
         ? await proxy!.getSystemProxyStatus()
         : null;
@@ -323,13 +333,18 @@ class DiagnosticBundleService {
       _ReportItem(
         !tunPending,
         l10n.action_tun,
-        realTunEnable
-            ? l10n.fcboardHealthTunApplied
-            : patchConfig.tun.enable
-                ? l10n.fcboardHealthTunPending
-                : l10n.fcboardHealthDisabled,
+        needsAuthorization
+            ? l10n.windowsTunAuthorization
+            : route == WindowsTunRoute.adapterDown
+                ? l10n.windowsTunAdapterDown
+                : realTunEnable && (!windowsTun || coreRunning)
+                    ? l10n.fcboardHealthTunApplied
+                    : patchConfig.tun.enable
+                        ? l10n.fcboardHealthTunPending
+                        : l10n.fcboardHealthDisabled,
         warning: tunPending,
         details: [
+          if (route != null) windowsTunRouteLabel(route, l10n),
           'stack=${patchConfig.tun.stack.name}, '
               'route=${networkProps.routeMode.name}',
         ],
@@ -337,7 +352,9 @@ class DiagnosticBundleService {
       _ReportItem(
         true,
         l10n.fcboardHealthDns,
-        overrideDns ? l10n.fcboardHealthDnsCustom : l10n.fcboardHealthDnsDefault,
+        overrideDns
+            ? l10n.fcboardHealthDnsCustom
+            : l10n.fcboardHealthDnsDefault,
         details: [
           'autoSetSystemDns=${networkProps.autoSetSystemDns}',
         ],

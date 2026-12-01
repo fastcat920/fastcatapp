@@ -55,6 +55,56 @@ class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations);
   }
 
+  /// `TUN requires administrator authorization`
+  String get windowsTunAuthorization {
+    return Intl.message(
+      'TUN requires administrator authorization',
+      name: 'windowsTunAuthorization',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Windows routes 1.1.1.1 through the TUN adapter`
+  String get windowsTunRouteSelected {
+    return Intl.message(
+      'Windows routes 1.1.1.1 through the TUN adapter',
+      name: 'windowsTunRouteSelected',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Windows routes 1.1.1.1 through another interface`
+  String get windowsTunRouteOther {
+    return Intl.message(
+      'Windows routes 1.1.1.1 through another interface',
+      name: 'windowsTunRouteOther',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `TUN adapter is not up`
+  String get windowsTunAdapterDown {
+    return Intl.message(
+      'TUN adapter is not up',
+      name: 'windowsTunAdapterDown',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not verify the Windows route to 1.1.1.1`
+  String get windowsTunRouteUnknown {
+    return Intl.message(
+      'Could not verify the Windows route to 1.1.1.1',
+      name: 'windowsTunRouteUnknown',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `This node is unavailable in the requested mode. Select another node and try again.`
   String get fcboardModeNodeUnavailable {
     return Intl.message(

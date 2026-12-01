@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+ "runtime"
 )
 
 type Action struct {
@@ -190,7 +191,15 @@ func handleAction(action *Action, result ActionResult) {
 		result.success(handleDrainLogs())
 		return
 	case startListenerMethod:
-		result.success(handleStartListener())
+        if runtime.GOOS == "windows" {
+            if err := startListenersChecked(); err != nil {
+                result.error(err.Error())
+                return
+            }
+            result.success(true)
+            return
+        }
+        result.success(handleStartListener())
 		return
 	case stopListenerMethod:
 		result.success(handleStopListener())
