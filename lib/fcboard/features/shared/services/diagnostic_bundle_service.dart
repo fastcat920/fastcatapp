@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:fl_clash/services/desktop_tun.dart';
+import 'package:fl_clash/services/mac_tun_service.dart';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:fl_clash/common/common.dart';
@@ -127,13 +128,17 @@ class DiagnosticBundleService {
     final desktopTun = system.isDesktop && patchConfig.tun.enable;
     final needsAuthorization =
         desktopTun && ref.read(desktopTunNeedsAuthorizationProvider);
-    final route = desktopTun && coreRunning
+    final inspectMacRelease = Platform.isMacOS && macTunService.hasObservedTun;
+    final route = (desktopTun || inspectMacRelease) && coreRunning
         ? await inspectDesktopTunRoute(patchConfig.tun.device)
         : null;
-    final tunPending = patchConfig.tun.enable &&
-        (!realTunEnable ||
-            (desktopTun && !coreRunning) ||
-            route == DesktopTunRoute.adapterDown);
+    final tunApplied = realTunEnable &&
+        (!system.isDesktop || coreRunning) &&
+        (!Platform.isMacOS || route == DesktopTunRoute.selected);
+    final tunPending = (patchConfig.tun.enable &&
+            (!tunApplied || route == DesktopTunRoute.adapterDown)) ||
+        (inspectMacRelease && !patchConfig.tun.enable &&
+            route != DesktopTunRoute.adapterDown);
     final actualProxy = system.isDesktop && proxy != null
         ? await proxy!.getSystemProxyStatus()
         : null;
@@ -143,12 +148,12 @@ class DiagnosticBundleService {
     final actualProxyMatches =
         actualProxy?.matches('127.0.0.1', proxyState.port) == true;
     final systemProxyHealthy = !system.isDesktop ||
-        realTunEnable ||
+        tunApplied ||
         (coreRunning &&
             networkProps.systemProxy &&
             localProxyListening &&
             actualProxyMatches);
-    final systemProxyValue = realTunEnable
+    final systemProxyValue = tunApplied
         ? l10n.fcboardProxyStatusTunActive
         : !coreRunning
             ? l10n.fcboardHealthDisabled
@@ -334,12 +339,13 @@ class DiagnosticBundleService {
         !tunPending,
         l10n.action_tun,
         needsAuthorization
-            ? l10n.windowsTunAuthorization
+            ? desktopTunAuthorizationLabel(
+                ref.read(desktopTunAuthorizationResultProvider), l10n)
             : route == DesktopTunRoute.adapterDown
                 ? l10n.windowsTunAdapterDown
-                : realTunEnable && (!desktopTun || coreRunning)
+                : tunApplied
                     ? l10n.fcboardHealthTunApplied
-                    : patchConfig.tun.enable
+                    : patchConfig.tun.enable || tunPending
                         ? l10n.fcboardHealthTunPending
                         : l10n.fcboardHealthDisabled,
         warning: tunPending,
@@ -397,12 +403,16 @@ class DiagnosticBundleService {
             ? _networkSuggestion(snapshot!, l10n)
             : problems.isNotEmpty
                 ? l10n.fcboardDiagnosticSuggestionRepair
-                : tunPending
-                    ? l10n.fcboardDiagnosticSuggestionTun
-                    : snapshot == null
-                        ? l10n.fcboardDiagnosticSuggestionRunNetwork
-                        : l10n.fcboardDiagnosticSuggestionNone,
+                : needsAuthorization
+                    ? desktopTunAuthorizationLabel(
+                        ref.read(desktopTunAuthorizationResultProvider), l10n)
+                    : tunPending
+                        ? l10n.fcboardDiagnosticSuggestionTun
+                        : snapshot == null
+                            ? l10n.fcboardDiagnosticSuggestionRunNetwork
+                            : l10n.fcboardDiagnosticSuggestionNone,
       );
+    if (needsAuthorization) buffer.writeln(l10n.desktopTunAuthorizeHint);
     return buffer.toString();
   }
 

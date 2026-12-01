@@ -14,8 +14,14 @@ executable_name="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app_
 required_binaries=(
   "$app_path/Contents/MacOS/$executable_name"
   "$app_path/Contents/MacOS/fastcatCore"
+  "$app_path/Contents/MacOS/fastcatTunHelper"
   "$app_path/Contents/Frameworks/FlutterMacOS.framework/Versions/A/FlutterMacOS"
 )
+
+daemon_plist="$app_path/Contents/Library/LaunchDaemons/com.fastcat.app.tun-helper.plist"
+[[ "$(plutil -extract Label raw -o - "$daemon_plist")" == com.fastcat.app.tun-helper ]]
+[[ "$(plutil -extract BundleProgram raw -o - "$daemon_plist")" == Contents/MacOS/fastcatTunHelper ]]
+[[ ! -e "$app_path/Contents/Library/SystemExtensions/com.fastcat.app.PacketTunnel.systemextension" ]]
 
 verify_macos_minimum_version() {
   local binary="$1"

@@ -433,14 +433,18 @@ class MessageLookup extends MessageLookupByLibrary {
     "deleteMultipTip": m3,
     "deleteTip": m4,
     "desc": MessageLookupByLibrary.simpleMessage("基于ClashMeta的多平台代理客户端"),
+    "desktopTunAuthorize": MessageLookupByLibrary.simpleMessage("授权启用"),
+    "desktopTunAuthorizeHint": MessageLookupByLibrary.simpleMessage(
+      "请打开首页的虚拟网卡开关菜单，点击「授权启用」。",
+    ),
     "desktopTunRouteOther": MessageLookupByLibrary.simpleMessage(
-      "系统到 1.1.1.1 的路由经过其他网卡",
+      "系统测试路由经过其他网卡",
     ),
     "desktopTunRouteSelected": MessageLookupByLibrary.simpleMessage(
-      "系统到 1.1.1.1 的路由经过 TUN 网卡",
+      "系统测试路由经过 TUN 网卡",
     ),
     "desktopTunRouteUnknown": MessageLookupByLibrary.simpleMessage(
-      "未能确认系统到 1.1.1.1 的路由",
+      "未能确认系统测试路由",
     ),
     "detectionTip": MessageLookupByLibrary.simpleMessage("依赖第三方api，仅供参考"),
     "developerMode": MessageLookupByLibrary.simpleMessage("开发者模式"),
@@ -2494,7 +2498,22 @@ class MessageLookup extends MessageLookupByLibrary {
     "trayDisconnect": MessageLookupByLibrary.simpleMessage("断开连接"),
     "trayStartConnection": MessageLookupByLibrary.simpleMessage("启动连接"),
     "tun": MessageLookupByLibrary.simpleMessage("虚拟网卡（TUN）"),
+    "tunAuthorizationCancelled": MessageLookupByLibrary.simpleMessage(
+      "已取消 TUN 授权",
+    ),
     "tunDesc": MessageLookupByLibrary.simpleMessage("仅在管理员模式生效"),
+    "tunPrivilegesIneffective": MessageLookupByLibrary.simpleMessage(
+      "内核重启后仍无 TUN 权限。",
+    ),
+    "tunReadOnly": MessageLookupByLibrary.simpleMessage(
+      "内核位于只读文件系统，无法设置 TUN 权限。",
+    ),
+    "macTunAllowBackgroundService": MessageLookupByLibrary.simpleMessage("请在系统设置的「登录项与扩展」中允许快猫在后台运行。"),
+    "tunSetupFailed": MessageLookupByLibrary.simpleMessage("设置 TUN 权限失败。"),
+    "tunSystemDenied": MessageLookupByLibrary.simpleMessage("系统策略阻止设置 TUN 权限。"),
+    "tunToolsMissing": MessageLookupByLibrary.simpleMessage(
+      "缺少 TUN 授权工具，请安装 sudo 和 libcap 工具。",
+    ),
     "twoColumns": MessageLookupByLibrary.simpleMessage("两列"),
     "unableToUpdateCurrentProfileDesc": MessageLookupByLibrary.simpleMessage(
       "无法更新当前配置文件",

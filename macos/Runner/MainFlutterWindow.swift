@@ -76,6 +76,7 @@ class MainFlutterWindow: NSWindow, UNUserNotificationCenterDelegate {
             rendererInfo["metalDevice"] as? String ?? "unavailable"
         )
         let flutterViewController = FlutterViewController()
+        MacTunService.shared.attach(flutterViewController.engine.binaryMessenger)
         supportNotificationChannel = FlutterMethodChannel(name: "fastcat/support_desktop",
             binaryMessenger: flutterViewController.engine.binaryMessenger)
         UNUserNotificationCenter.current().delegate = self

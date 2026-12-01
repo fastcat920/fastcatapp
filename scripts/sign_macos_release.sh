@@ -36,7 +36,10 @@ notarize() {
 case "$mode" in
   prepare-app)
     entitlements="${3:?Expected the Release entitlements path}"
-    test -f "$artifact/Contents/MacOS/fastcatCore"
+    contents="$artifact/Contents"
+    test -f "$contents/MacOS/fastcatCore"
+    test -f "$contents/MacOS/fastcatTunHelper"
+    test -f "$contents/Library/LaunchDaemons/com.fastcat.app.tun-helper.plist"
     test -f "$entitlements"
 
     # Sign Mach-O leaves and seal nested bundles as the traversal unwinds.
@@ -49,13 +52,22 @@ case "$mode" in
       elif [[ "$(file -b "$item")" != *Mach-O* ]]; then
         continue
       fi
-      codesign --force --sign "$identity" --timestamp --options runtime \
-        --preserve-metadata=entitlements "$item"
+      case "$item" in
+        "$contents/MacOS/fastcatCore") metadata=(--identifier com.fastcat.app.core) ;;
+        "$contents/MacOS/fastcatTunHelper") metadata=(--identifier com.fastcat.app.tun-helper) ;;
+        *) metadata=(--preserve-metadata=entitlements) ;;
+      esac
+      codesign --force --sign "$identity" --timestamp --options runtime "${metadata[@]}" "$item"
     done < <(find "$artifact/Contents" -depth \( -type f -o -type d \) -print0)
 
     codesign --force --sign "$identity" --timestamp --options runtime \
       --entitlements "$entitlements" "$artifact"
     codesign --verify --deep --strict --verbose=2 "$artifact"
+    # Match the broker's runtime access checks before submitting the app.
+    trusted='anchor apple generic and certificate leaf[subject.OU] = "995AQ265K2" and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and !(entitlement["com.apple.security.get-task-allow"] exists)'
+    for entry in "$artifact:com.fastcat.app" "$contents/MacOS/fastcatCore:com.fastcat.app.core" "$contents/MacOS/fastcatTunHelper:com.fastcat.app.tun-helper"; do
+      codesign --verify --strict -R="$trusted and identifier \"${entry##*:}\"" "${entry%:*}"
+    done
     # Apple accepts the ZIP for submission. Staple to the app before making the DMG.
     archive="$work_dir/$(basename "${artifact%.app}").zip"
     ditto -c -k --sequesterRsrc --keepParent "$artifact" "$archive"

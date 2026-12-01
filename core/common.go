@@ -143,7 +143,9 @@ func updateListeners() error {
 	listener.ReCreateSocks(general.SocksPort, tunnel.Tunnel)
 	listener.ReCreateRedir(general.RedirPort, tunnel.Tunnel)
 	listener.ReCreateTProxy(general.TProxyPort, tunnel.Tunnel)
-	listener.ReCreateMixed(general.MixedPort, tunnel.Tunnel)
+	if err := listener.ReCreateMixed(general.MixedPort, tunnel.Tunnel); err != nil {
+		return err
+	}
 	listener.ReCreateShadowSocks(general.ShadowSocksConfig, tunnel.Tunnel)
 	listener.ReCreateVmess(general.VmessConfig, tunnel.Tunnel)
 	listener.ReCreateTuic(general.TuicServer, tunnel.Tunnel)
@@ -350,6 +352,11 @@ func runtimeConfigForApply(requested *config.Config) *config.Config {
 	quiet := *requested
 	general := *requested.General
 	general.Tun.Enable = false
+	general.Port, general.SocksPort, general.MixedPort = 0, 0, 0
+	general.RedirPort, general.TProxyPort = 0, 0
+	general.ShadowSocksConfig, general.VmessConfig = "", ""
+	general.TuicServer = LC.TuicServer{}
+	quiet.Listeners = nil
 	quiet.General = &general
 	return &quiet
 }

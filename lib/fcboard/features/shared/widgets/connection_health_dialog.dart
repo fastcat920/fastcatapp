@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 import 'package:fl_clash/services/desktop_tun.dart';
+import 'package:fl_clash/services/mac_tun_service.dart';
 
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/common/single_flight.dart';
@@ -29,7 +30,11 @@ final _desktopTunRouteProvider =
   final connected =
       ref.watch(proxyStateProvider.select((state) => state.isStart));
   ref.watch(realTunEnableProvider);
-  if (!system.isDesktop || !connected || !tun.enable) return null;
+  if (!system.isDesktop ||
+      !connected ||
+      (!tun.enable && !(Platform.isMacOS && macTunService.hasObservedTun))) {
+    return null;
+  }
   return inspectDesktopTunRoute(tun.device);
 });
 
@@ -42,7 +47,9 @@ final _windowsHelperStatusProvider =
 final _systemProxyHealthProvider =
     FutureProvider.autoDispose<_SystemProxyHealth>((ref) async {
   final proxyState = ref.watch(proxyStateProvider);
-  final tunActive = ref.watch(realTunEnableProvider);
+  final applied = ref.watch(realTunEnableProvider);
+  final tunActive = applied && (!Platform.isMacOS ||
+      ref.watch(_desktopTunRouteProvider).asData?.value == DesktopTunRoute.selected);
   if (!system.isDesktop || proxy == null) {
     return _SystemProxyHealth.notRequired(
       expectedPort: proxyState.port,
@@ -123,6 +130,10 @@ class _ConnectionHealthViewState extends ConsumerState<ConnectionHealthView> {
     final patchConfig = ref.watch(patchClashConfigProvider);
     final realTunEnable = ref.watch(realTunEnableProvider);
     final route = ref.watch(_desktopTunRouteProvider).asData?.value;
+    final tunApplied = realTunEnable && (!system.isDesktop || globalState.isStart) &&
+        (!Platform.isMacOS || route == DesktopTunRoute.selected);
+    final releasePending = Platform.isMacOS && !patchConfig.tun.enable &&
+        macTunService.hasObservedTun && route != DesktopTunRoute.adapterDown;
     final overrideDns = ref.watch(overrideDnsProvider);
     final systemProxyHealth = ref.watch(_systemProxyHealthProvider);
 
@@ -235,22 +246,20 @@ class _ConnectionHealthViewState extends ConsumerState<ConnectionHealthView> {
           title: l10n.action_tun,
           value: patchConfig.tun.enable &&
                   ref.watch(desktopTunNeedsAuthorizationProvider)
-              ? l10n.windowsTunAuthorization
+              ? desktopTunAuthorizationLabel(
+                  ref.watch(desktopTunAuthorizationResultProvider), l10n)
               : route == DesktopTunRoute.adapterDown
                   ? l10n.windowsTunAdapterDown
-                  : patchConfig.tun.enable
-                      ? (realTunEnable &&
-                              (!system.isDesktop || globalState.isStart)
+                  : (patchConfig.tun.enable || releasePending)
+                      ? (tunApplied
                           ? l10n.fcboardHealthTunApplied
                           : l10n.fcboardHealthTunPending)
                       : l10n.fcboardHealthDisabled,
           detail: route != null
               ? desktopTunRouteLabel(route, l10n)
               : 'stack=${patchConfig.tun.stack.name}, route=${networkProps.routeMode.name}',
-          healthy: !patchConfig.tun.enable ||
-              (realTunEnable &&
-                  route != DesktopTunRoute.adapterDown &&
-                  (!system.isDesktop || globalState.isStart)),
+          healthy: (!patchConfig.tun.enable && !releasePending) ||
+              (tunApplied && route != DesktopTunRoute.adapterDown),
         ),
         _HealthRow(
           icon: Icons.dns_outlined,
@@ -397,7 +406,7 @@ Future<void> showConnectionRepair(
           !container.read(realTunEnableProvider)) {
         return Platform.isWindows
             ? l10n.fcboardProxyRepairHelperFailed
-            : l10n.windowsTunAuthorization;
+            : desktopTunAuthorizationLabel(null, l10n);
       }
     }
 

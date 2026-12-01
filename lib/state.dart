@@ -1,3 +1,4 @@
+import 'package:fl_clash/services/mac_tun_service.dart';
 import 'security/local_test_profile_scope.dart';
 import 'dart:async';
 import 'package:fl_clash/services/runtime_task_runner.dart';
@@ -189,10 +190,12 @@ class GlobalState {
     var vpnStartAttempted = false;
     final vpnService = service;
     try {
+      if (Platform.isMacOS) await macTunService.prepareForConnection();
       if (!Platform.isIOS) {
         var listenerResult = await clashCore.startListener();
         if (!listenerResult && repairListener != null) {
-          commonPrint.log('VPN listener rejected start, reapplying local profile');
+          commonPrint
+              .log('VPN listener rejected start, reapplying local profile');
           await repairListener();
           listenerResult = await clashCore.startListener();
         }

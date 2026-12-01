@@ -1017,7 +1017,7 @@ jobs:
         run: dart run setup.dart macos --arch universal --out app --env stable
 
       - name: Verify macOS bundle
-        run: bash scripts/verify_macos_bundle.sh
+        run: bash scripts/verify_macos_bundle.sh dist/dmg-root/*.app
 
       - name: Generate update integrity metadata
         run: python3 scripts/update_manifest.py --directory dist

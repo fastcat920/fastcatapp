@@ -49,8 +49,12 @@ func TestOfflineDesktopConfigDoesNotInstallTunOrForgetUserIntent(t *testing.T) {
 	defer func() { isRunning = previous }()
 	requested := &config.Config{General: &config.General{}}
 	requested.General.Tun.Enable = true
+	requested.General.MixedPort = 7890
 	isRunning = false
 	applied := runtimeConfigForApply(requested)
+	if applied.General.MixedPort != 0 || requested.General.MixedPort != 7890 {
+		t.Fatal("offline apply must reserve no proxy port and preserve the configured port for connect")
+	}
 	if applied.General.Tun.Enable {
 		t.Fatal("offline profile would install TUN routes")
 	}

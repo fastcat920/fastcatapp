@@ -16,13 +16,13 @@ func desktopTunState() map[string]any {
 		status, _ := os.ReadFile("/proc/self/status")
 		privileged = hasNetAdminCapability(string(status))
 	}
-	device := listener.ActiveTunDevice()
+	device, probe := listener.ActiveTunRoute()
 	up := false
 	if device != "" {
 		iface, err := net.InterfaceByName(device)
 		up = err == nil && iface.Flags&net.FlagUp != 0
 	}
-	return map[string]any{"privileged": privileged, "device": device, "up": up}
+	return map[string]any{"privileged": privileged, "device": device, "up": up, "routeProbe": probe}
 }
 
 func hasNetAdminCapability(status string) bool {

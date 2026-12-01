@@ -55,6 +55,90 @@ class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations);
   }
 
+  /// `TUN authorization was cancelled.`
+  String get tunAuthorizationCancelled {
+    return Intl.message(
+      'TUN authorization was cancelled.',
+      name: 'tunAuthorizationCancelled',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `TUN requires sudo and the libcap tools.`
+  String get tunToolsMissing {
+    return Intl.message(
+      'TUN requires sudo and the libcap tools.',
+      name: 'tunToolsMissing',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The core is on a read-only filesystem. TUN permissions could not be applied.`
+  String get tunReadOnly {
+    return Intl.message(
+      'The core is on a read-only filesystem. TUN permissions could not be applied.',
+      name: 'tunReadOnly',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `System policy blocked TUN authorization.`
+  String get tunSystemDenied {
+    return Intl.message(
+      'System policy blocked TUN authorization.',
+      name: 'tunSystemDenied',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The restarted core still lacks TUN privileges.`
+  String get tunPrivilegesIneffective {
+    return Intl.message(
+      'The restarted core still lacks TUN privileges.',
+      name: 'tunPrivilegesIneffective',
+      desc: '',
+      args: [],
+    );
+  }
+
+  String get macTunAllowBackgroundService => Intl.message(
+      "Allow FastCat to run in the background in System Settings.",
+      name: "macTunAllowBackgroundService");
+
+  /// `TUN permission setup failed.`
+  String get tunSetupFailed {
+    return Intl.message(
+      'TUN permission setup failed.',
+      name: 'tunSetupFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Authorize TUN`
+  String get desktopTunAuthorize {
+    return Intl.message(
+      'Authorize TUN',
+      name: 'desktopTunAuthorize',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Open the TUN switch on the home screen and select “Authorize TUN”.`
+  String get desktopTunAuthorizeHint {
+    return Intl.message(
+      'Open the TUN switch on the home screen and select “Authorize TUN”.',
+      name: 'desktopTunAuthorizeHint',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `TUN requires administrator authorization`
   String get windowsTunAuthorization {
     return Intl.message(
@@ -65,20 +149,20 @@ class AppLocalizations {
     );
   }
 
-  /// `The system routes 1.1.1.1 through the TUN adapter`
+  /// `The test route uses the TUN interface`
   String get desktopTunRouteSelected {
     return Intl.message(
-      'The system routes 1.1.1.1 through the TUN adapter',
+      'The test route uses the TUN interface',
       name: 'desktopTunRouteSelected',
       desc: '',
       args: [],
     );
   }
 
-  /// `The system routes 1.1.1.1 through another interface`
+  /// `The test route uses another interface`
   String get desktopTunRouteOther {
     return Intl.message(
-      'The system routes 1.1.1.1 through another interface',
+      'The test route uses another interface',
       name: 'desktopTunRouteOther',
       desc: '',
       args: [],
@@ -95,10 +179,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Could not verify the system route to 1.1.1.1`
+  /// `Could not verify the test route`
   String get desktopTunRouteUnknown {
     return Intl.message(
-      'Could not verify the system route to 1.1.1.1',
+      'Could not verify the test route',
       name: 'desktopTunRouteUnknown',
       desc: '',
       args: [],

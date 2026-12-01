@@ -5,6 +5,9 @@ import (
 	"net"
 	"net/netip"
 	"os"
+	"os/exec"
+	"strconv"
+	"strings"
 	"syscall"
 	"unsafe"
 
@@ -14,7 +17,6 @@ import (
 	"github.com/metacubex/sing/common"
 	"github.com/metacubex/sing/common/buf"
 	E "github.com/metacubex/sing/common/exceptions"
-	"github.com/metacubex/sing/common/shell"
 
 	"golang.org/x/net/route"
 	"golang.org/x/sys/unix"
@@ -78,24 +80,33 @@ func (b *iovecBuffer) nextIovecsOutput(buffer *buf.Buffer) []unix.Iovec {
 	return b.iovecs
 }
 
+// An ordinary desktop core can obtain the configured descriptor from the
+// signed launch daemon. Packet Tunnel extensions continue supplying their fd.
+var acquireDarwinTun = openDarwinTun
+
+func openDarwinTun(options Options) (int, error) {
+	index, err := strconv.Atoi(strings.TrimPrefix(options.Name, "utun"))
+	if err != nil || index < 0 || index > 65535 || options.Name != fmt.Sprintf("utun%d", index) {
+		return -1, E.New("invalid utun name: ", options.Name)
+	}
+	fd, err := openCloseOnExecSocket(unix.AF_SYSTEM, unix.SOCK_DGRAM, 2)
+	if err != nil {
+		return -1, err
+	}
+	if err := create(fd, index, options.Name, options); err != nil {
+		unix.Close(fd)
+		return -1, err
+	}
+	return fd, nil
+}
+
 func New(options Options) (Tun, error) {
 	var tunFd int
 	batchSize := ((512 * 1024) / int(options.MTU)) + 1
 	if options.FileDescriptor == 0 {
-		ifIndex := -1
-		_, err := fmt.Sscanf(options.Name, "utun%d", &ifIndex)
+		var err error
+		tunFd, err = acquireDarwinTun(options)
 		if err != nil {
-			return nil, E.New("bad tun name: ", options.Name)
-		}
-
-		tunFd, err = unix.Socket(unix.AF_SYSTEM, unix.SOCK_DGRAM, 2)
-		if err != nil {
-			return nil, err
-		}
-
-		err = create(tunFd, ifIndex, options.Name, options)
-		if err != nil {
-			unix.Close(tunFd)
 			return nil, err
 		}
 		err = configure(tunFd, options.EXP_RecvMsgX, batchSize)
@@ -405,8 +416,24 @@ func (t *NativeTun) TXChecksumOffload() bool {
 	return false
 }
 
+func openCloseOnExecSocket(domain, typ, proto int) (int, error) {
+	// Darwin has no SOCK_CLOEXEC. A child inheriting the control socket
+	// keeps the utun interface and its routes alive after NativeTun.Close.
+	syscall.ForkLock.RLock()
+	defer syscall.ForkLock.RUnlock()
+	fd, err := unix.Socket(domain, typ, proto)
+	if err != nil {
+		return -1, err
+	}
+	if _, err := unix.FcntlInt(uintptr(fd), unix.F_SETFD, unix.FD_CLOEXEC); err != nil {
+		unix.Close(fd)
+		return -1, err
+	}
+	return fd, nil
+}
+
 func useSocket(domain, typ, proto int, block func(socketFd int) error) error {
-	socketFd, err := unix.Socket(domain, typ, proto)
+	socketFd, err := openCloseOnExecSocket(domain, typ, proto)
 	if err != nil {
 		return err
 	}
@@ -444,5 +471,8 @@ func addRoute(destination netip.Prefix, gateway netip.Addr) error {
 }
 
 func flushDNSCache() {
-	shell.Exec("dscacheutil", "-flushcache").Start()
+	cmd := exec.Command("/usr/bin/dscacheutil", "-flushcache")
+	if err := cmd.Start(); err == nil {
+		go func() { _ = cmd.Wait() }()
+	}
 }

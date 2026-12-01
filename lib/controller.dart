@@ -1,3 +1,4 @@
+import 'package:fl_clash/services/mac_tun_service.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -25,6 +26,7 @@ import 'package:fl_clash/fcboard/features/auth/providers/session_epoch_provider.
 import 'package:fl_clash/fcboard/features/auth/utils/customer_service_helper.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:yaml/yaml.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -202,7 +204,12 @@ class AppController {
       await updateClashConfig();
     } catch (error) {
       commonPrint.log('[Configuration] update failed: $error');
-      FCboardNotification.showError(appLocalizations.fcboardConfigurationError);
+      final nativeMessage =
+          error is PlatformException && error.code.startsWith('MAC_TUN_')
+              ? error.message
+              : null;
+      FCboardNotification.showError(
+          nativeMessage ?? appLocalizations.fcboardConfigurationError);
     }
   }
 
@@ -468,6 +475,7 @@ class AppController {
         _ref.read(totalTrafficProvider.notifier).value = Traffic();
         await tray.updateTrayTitle();
         _ref.read(runTimeProvider.notifier).value = null;
+        if (Platform.isMacOS) await _publishAppliedTun(false, connected: true);
         addCheckIpNumDebounce();
         return true;
       }
@@ -491,6 +499,11 @@ class AppController {
   }
 
   Future<void> _verifyStartedConnection() async {
+    if (Platform.isMacOS) {
+      final enabled = _ref.read(patchClashConfigProvider).tun.enable &&
+          !_ref.read(desktopTunNeedsAuthorizationProvider);
+      await _publishAppliedTun(enabled, connected: true);
+    }
     if (Platform.isIOS) {
       globalState.updateCoreSwitchStatus(CoreSwitchStage.coreConnecting,
           message: appLocalizations.fcboardCoreVerifying);
@@ -507,7 +520,9 @@ class AppController {
         (!_ref.read(realTunEnableProvider) || proxyState.systemProxy)) {
       throw StateError('Core proxy listener port is disabled');
     }
-    if (port > 0) {
+    if (Platform.isMacOS && port > 0) {
+      await verifyMixedProxyGreeting(port);
+    } else if (port > 0) {
       Socket? socket;
       try {
         socket = await Socket.connect(InternetAddress.loopbackIPv4, port,
@@ -797,7 +812,7 @@ class AppController {
         _ref.read(patchClashConfigProvider),
         adminResult.enableTun,
       );
-      _ref.read(realTunEnableProvider.notifier).value = adminResult.enableTun;
+      await _publishAppliedTun(adminResult.enableTun, connected: false);
       await updateGroups();
       await updateProviders();
       if (wasStart) {
@@ -812,15 +827,52 @@ class AppController {
       ),
     );
     await _checkCoreConfigurationResult(message);
-    _ref.read(realTunEnableProvider.notifier).value = adminResult.enableTun;
+    if (Platform.isMacOS &&
+        wasStart &&
+        updateParams.mixedPort > 0 &&
+        adminResult.enableTun != _ref.read(realTunEnableProvider)) {
+      await verifyMixedProxyGreeting(updateParams.mixedPort);
+    }
+    await _publishAppliedTun(adminResult.enableTun, connected: wasStart);
+  }
+
+  Future<void> _publishAppliedTun(bool enabled,
+      {required bool connected}) async {
+    if (Platform.isMacOS &&
+        connected &&
+        (enabled || macTunService.hasObservedTun)) {
+      try {
+        await macTunService.confirm(enabled: enabled);
+      } catch (_) {
+        if (enabled) _ref.read(realTunEnableProvider.notifier).value = false;
+        rethrow;
+      }
+    }
+    _ref.read(realTunEnableProvider.notifier).value =
+        enabled && (!Platform.isMacOS || connected);
   }
 
   Future<Result<_TunAdminResult>> _requestAdmin(bool enableTun) async {
+    if (Platform.isMacOS) {
+      final explicit = _desktopTunAuthorizationRequested;
+      _desktopTunAuthorizationRequested = false;
+      var ready = false;
+      try {
+        ready = enableTun && await macTunService.prepare(explicit: explicit);
+      } finally {
+        _ref.read(desktopTunAuthorizationResultProvider.notifier).state = null;
+        _ref.read(desktopTunNeedsAuthorizationProvider.notifier).state =
+            enableTun && !ready;
+      }
+      return Result.success(
+          _TunAdminResult(enableTun: ready, didRestartCore: false));
+    }
     if (system.isDesktop) {
       final explicit = _desktopTunAuthorizationRequested;
       _desktopTunAuthorizationRequested = false;
       _ref.read(desktopTunNeedsAuthorizationProvider.notifier).state = false;
       if (!enableTun) {
+        _ref.read(desktopTunAuthorizationResultProvider.notifier).state = null;
         _lastUnprivilegedRestart = null;
         return Result.success(
             const _TunAdminResult(enableTun: false, didRestartCore: false));
@@ -839,8 +891,13 @@ class AppController {
           }
           return system.checkIsAdmin();
         },
-        authorize: () async =>
-            await system.authorizeCore() != AuthorizeCode.error,
+        authorize: () async {
+          final result = await system.authorizeCore();
+          _ref.read(desktopTunAuthorizationResultProvider.notifier).state =
+              result;
+          return result == AuthorizeCode.none ||
+              result == AuthorizeCode.success;
+        },
       );
       var blocked = preparation == DesktopTunPreparation.needsAuthorization;
       final restart = preparation == DesktopTunPreparation.restartAuthorized;
@@ -851,14 +908,23 @@ class AppController {
             requireHelper: Platform.isWindows);
         if (!Platform.isWindows) {
           blocked = (await readUnixTunState())?['privileged'] != true;
+          if (blocked) {
+            _ref.read(desktopTunAuthorizationResultProvider.notifier).state =
+                AuthorizeCode.ineffective;
+          }
           _lastUnprivilegedRestart = blocked ? clashService?.process : null;
         }
       }
       _ref.read(desktopTunNeedsAuthorizationProvider.notifier).state = blocked;
       commonPrint.log(
           '[DesktopTUN] preparation=${preparation.name} authorized=${!blocked}');
+      if (!blocked) {
+        _ref.read(desktopTunAuthorizationResultProvider.notifier).state = null;
+      }
       if (blocked && explicit) {
-        globalState.showNotifier(appLocalizations.windowsTunAuthorization);
+        globalState.showNotifier(desktopTunAuthorizationLabel(
+            _ref.read(desktopTunAuthorizationResultProvider),
+            appLocalizations));
       }
       return Result.success(
           _TunAdminResult(enableTun: !blocked, didRestartCore: restart));
@@ -890,7 +956,7 @@ class AppController {
     }
     final adminResult = res.data!;
     await _setupClashConfigWithTun(patchConfig, adminResult.enableTun);
-    _ref.read(realTunEnableProvider.notifier).value = adminResult.enableTun;
+    await _publishAppliedTun(adminResult.enableTun, connected: wasStart);
     if (adminResult.didRestartCore && wasStart) {
       globalState.startTime = null;
       await _restoreVerifiedConnection();
@@ -1762,6 +1828,11 @@ class AppController {
     final enabled = selected ?? !_ref.read(patchClashConfigProvider).tun.enable;
     if (system.isDesktop) _desktopTunAuthorizationRequested = enabled;
     unawaited(FCboardDeviceHeartbeatService.markActive(reason: 'toggle_tun'));
+    if (Platform.isMacOS &&
+        enabled == _ref.read(patchClashConfigProvider).tun.enable) {
+      unawaited(_updateConfigurationFromSettings());
+      return;
+    }
     _ref.read(patchClashConfigProvider.notifier).updateState(
           (state) => state.copyWith.tun(enable: enabled),
         );

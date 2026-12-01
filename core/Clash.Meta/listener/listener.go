@@ -82,14 +82,14 @@ func TunListenerReady() bool {
 	return tunLister != nil
 }
 
-// ActiveTunDevice returns the name selected by this core instance.
-func ActiveTunDevice() string {
+// ActiveTunRoute returns the current adapter and its diagnostic destination atomically.
+func ActiveTunRoute() (string, string) {
 	tunMux.Lock()
 	defer tunMux.Unlock()
 	if tunLister == nil {
-		return ""
+		return "", ""
 	}
-	return tunLister.Config().Device
+	return tunLister.Config().Device, tunLister.RouteProbe()
 }
 
 func GetTunConf() LC.Tun {
@@ -458,11 +458,10 @@ func ReCreateTProxy(port int, tunnel C.Tunnel) {
 	log.Infoln("TProxy server listening at: %s", tproxyListener.Address())
 }
 
-func ReCreateMixed(port int, tunnel C.Tunnel) {
+func ReCreateMixed(port int, tunnel C.Tunnel) (err error) {
 	mixedMux.Lock()
 	defer mixedMux.Unlock()
 
-	var err error
 	defer func() {
 		if err != nil {
 			log.Errorln("Start Mixed(http+socks) server error: %s", err.Error())
@@ -499,18 +498,22 @@ func ReCreateMixed(port int, tunnel C.Tunnel) {
 		return
 	}
 
-	mixedListener, err = mixed.New(addr, tunnel)
-	if err != nil {
-		return
+	if !shouldTCPIgnore {
+		mixedListener, err = mixed.New(addr, tunnel)
+		if err != nil {
+			return err
+		}
 	}
-
-	mixedUDPLister, err = socks.NewUDP(addr, tunnel)
-	if err != nil {
-		mixedListener.Close()
-		return
+	if !shouldUDPIgnore {
+		mixedUDPLister, err = socks.NewUDP(addr, tunnel)
+		if err != nil {
+			mixedListener.Close()
+			mixedListener = nil
+			return err
+		}
 	}
-
 	log.Infoln("Mixed(http+socks) proxy listening at: %s", mixedListener.Address())
+	return nil
 }
 
 func ReCreateTun(tunConf LC.Tun, tunnel C.Tunnel) (err error) {

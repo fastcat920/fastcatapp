@@ -220,13 +220,6 @@ class ClashService extends ClashHandlerInterface {
     globalState.updateCoreSwitchStatus(
       CoreSwitchStage.coreConnecting,
     );
-    // macOS: 移除 Gatekeeper quarantine 属性，防止下载的 DMG 安装后核心被阻止执行
-    if (Platform.isMacOS) {
-      try {
-        await Process.run(
-            'xattr', ['-rd', 'com.apple.quarantine', appPath.corePath]);
-      } catch (_) {}
-    }
     final startedProcess = await Process.start(
       appPath.corePath,
       [

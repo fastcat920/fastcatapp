@@ -15,6 +15,8 @@ part 'generated/app.g.dart';
 
 // ── Toggle ────────────────────────────────────────────────────────────────
 
+final desktopTunAuthorizationResultProvider = StateProvider<AuthorizeCode?>((ref) => null);
+
 final desktopTunNeedsAuthorizationProvider = StateProvider<bool>((ref) => false);
 
 @riverpod

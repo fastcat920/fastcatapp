@@ -298,7 +298,7 @@ enum ActionMethod {
   getCurrentProfileName,
 }
 
-enum AuthorizeCode { none, success, error }
+enum AuthorizeCode { none, success, cancelled, toolsMissing, readOnly, policyDenied, helperFailed, ineffective, error }
 
 enum WindowsHelperServiceStatus {
   none,

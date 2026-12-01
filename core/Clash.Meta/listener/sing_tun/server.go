@@ -40,11 +40,12 @@ var InterfaceName = "Meta"
 var EnforceBindInterface = false
 
 type Listener struct {
-	closed  bool
-	options LC.Tun
-	handler *ListenerHandler
-	tunName string
-	addrStr string
+	closed     bool
+	options    LC.Tun
+	handler    *ListenerHandler
+	tunName    string
+	addrStr    string
+	routeProbe string
 
 	tunIf    tun.Tun
 	tunStack tun.Stack
@@ -500,6 +501,11 @@ func New(options LC.Tun, tunnel C.Tunnel, additions ...inbound.Addition) (l *Lis
 		EnforceBindInterface:   EnforceBindInterface,
 	}
 	l.tunIf = tunIf
+	if runtime.GOOS == "darwin" && tunOptions.AutoRoute {
+		if ranges, rangeErr := tunOptions.BuildAutoRouteRanges(false); rangeErr == nil {
+			l.routeProbe = routeProbeAddress(ranges)
+		}
+	}
 
 	tunStack, err := tun.NewStack(strings.ToLower(options.Stack.String()), stackOptions)
 	if err != nil {
@@ -689,6 +695,30 @@ func (l *Listener) Close() error {
 func (l *Listener) Config() LC.Tun {
 	return l.options
 }
+
+// Choose a destination covered by the actual route ranges, including exclusions.
+func routeProbeAddress(routes []netip.Prefix) string {
+	for _, preferred := range []string{"1.1.1.1", "8.8.8.8", "2606:4700:4700::1111"} {
+		address := netip.MustParseAddr(preferred)
+		for _, prefix := range routes {
+			if prefix.Contains(address) {
+				return preferred
+			}
+		}
+	}
+	for _, prefix := range routes {
+		address := prefix.Masked().Addr()
+		if prefix.Bits() < address.BitLen() {
+			address = address.Next()
+		}
+		if address.IsGlobalUnicast() {
+			return address.String()
+		}
+	}
+	return ""
+}
+
+func (l *Listener) RouteProbe() string { return l.routeProbe }
 
 func (l *Listener) Address() string {
 	return l.addrStr

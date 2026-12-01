@@ -556,14 +556,20 @@ class MessageLookup extends MessageLookupByLibrary {
     "desc": MessageLookupByLibrary.simpleMessage(
       "A multi-platform proxy client based on ClashMeta",
     ),
+    "desktopTunAuthorize": MessageLookupByLibrary.simpleMessage(
+      "Authorize TUN",
+    ),
+    "desktopTunAuthorizeHint": MessageLookupByLibrary.simpleMessage(
+      "Open the TUN switch on the home screen and select “Authorize TUN”.",
+    ),
     "desktopTunRouteOther": MessageLookupByLibrary.simpleMessage(
-      "The system routes 1.1.1.1 through another interface",
+      "The test route uses another interface",
     ),
     "desktopTunRouteSelected": MessageLookupByLibrary.simpleMessage(
-      "The system routes 1.1.1.1 through the TUN adapter",
+      "The test route uses the TUN interface",
     ),
     "desktopTunRouteUnknown": MessageLookupByLibrary.simpleMessage(
-      "Could not verify the system route to 1.1.1.1",
+      "Could not verify the test route",
     ),
     "detectionTip": MessageLookupByLibrary.simpleMessage(
       "Relying on third-party api is for reference only",
@@ -3400,8 +3406,27 @@ class MessageLookup extends MessageLookupByLibrary {
     "tun": MessageLookupByLibrary.simpleMessage(
       "Virtual network adapter (TUN)",
     ),
+    "tunAuthorizationCancelled": MessageLookupByLibrary.simpleMessage(
+      "TUN authorization was cancelled.",
+    ),
     "tunDesc": MessageLookupByLibrary.simpleMessage(
       "only effective in administrator mode",
+    ),
+    "tunPrivilegesIneffective": MessageLookupByLibrary.simpleMessage(
+      "The restarted core still lacks TUN privileges.",
+    ),
+    "tunReadOnly": MessageLookupByLibrary.simpleMessage(
+      "The core is on a read-only filesystem. TUN permissions could not be applied.",
+    ),
+    "macTunAllowBackgroundService": MessageLookupByLibrary.simpleMessage("Allow FastCat to run in the background in System Settings."),
+    "tunSetupFailed": MessageLookupByLibrary.simpleMessage(
+      "TUN permission setup failed.",
+    ),
+    "tunSystemDenied": MessageLookupByLibrary.simpleMessage(
+      "System policy blocked TUN authorization.",
+    ),
+    "tunToolsMissing": MessageLookupByLibrary.simpleMessage(
+      "TUN requires sudo and the libcap tools.",
     ),
     "twoColumns": MessageLookupByLibrary.simpleMessage("Two columns"),
     "unableToUpdateCurrentProfileDesc": MessageLookupByLibrary.simpleMessage(

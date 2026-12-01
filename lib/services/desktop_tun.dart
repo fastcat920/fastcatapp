@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'mac_tun_service.dart';
 
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/clash/service.dart';
@@ -21,7 +22,22 @@ Future<DesktopTunPreparation> prepareDesktopTun({
   return DesktopTunPreparation.needsAuthorization;
 }
 
-enum DesktopTunRoute { selected, other, adapterDown, unknown }
+String desktopTunAuthorizationLabel(
+        AuthorizeCode? result, AppLocalizations l10n) =>
+    switch (result) {
+      AuthorizeCode.cancelled => l10n.tunAuthorizationCancelled,
+      AuthorizeCode.toolsMissing => l10n.tunToolsMissing,
+      AuthorizeCode.readOnly => l10n.tunReadOnly,
+      AuthorizeCode.policyDenied => l10n.tunSystemDenied,
+      AuthorizeCode.helperFailed => l10n.fcboardProxyRepairHelperFailed,
+      AuthorizeCode.ineffective => l10n.tunPrivilegesIneffective,
+      AuthorizeCode.error => l10n.tunSetupFailed,
+      _ => Platform.isMacOS
+          ? l10n.macTunAllowBackgroundService
+          : l10n.windowsTunAuthorization,
+    };
+
+enum DesktopTunRoute { selected, other, adapterDown, unknown, lingering }
 
 Future<Map?> readUnixTunState() async {
   if (clashService?.isConnected != true) return null;
@@ -45,19 +61,38 @@ String? unixRouteInterface(String output, {required bool macOS}) {
   return RegExp(r'(?:^|\s)dev\s+(\S+)').firstMatch(output)?.group(1);
 }
 
+Future<String?> macRouteInterface(String target) async {
+  final address = InternetAddress.tryParse(target);
+  if (address == null) return null;
+  try {
+    final result = await Process.run('/sbin/route', [
+      '-n',
+      'get',
+      if (address.type == InternetAddressType.IPv6) '-inet6',
+      address.address,
+    ], environment: {'LC_ALL': 'C'}).timeout(const Duration(seconds: 2));
+    if (result.exitCode == 0) {
+      return unixRouteInterface(result.stdout.toString(), macOS: true);
+    }
+    // An IPv6-only test destination may have no route at all once TUN is off.
+    // Preserve null for unknown lookup errors such as permission failures.
+    if (result.stderr.toString().contains('not in table')) return '';
+  } on Exception {
+    return null;
+  }
+  return null;
+}
+
 Future<DesktopTunRoute> inspectDesktopTunRoute(String device) async {
-  if (Platform.isMacOS || Platform.isLinux) {
+  if (Platform.isMacOS) return macTunService.inspect();
+  if (Platform.isLinux) {
     try {
       final state = await readUnixTunState();
       if (state == null) return DesktopTunRoute.unknown;
       if (state['up'] != true) return DesktopTunRoute.adapterDown;
-      final result = Platform.isMacOS
-          ? await Process.run('/sbin/route', ['-n', 'get', '1.1.1.1'])
-              .timeout(const Duration(seconds: 4))
-          : await Process.run('ip', ['-4', 'route', 'get', '1.1.1.1'])
-              .timeout(const Duration(seconds: 4));
-      final name =
-          unixRouteInterface(result.stdout.toString(), macOS: Platform.isMacOS);
+      final result = await Process.run('ip', ['-4', 'route', 'get', '1.1.1.1'])
+          .timeout(const Duration(seconds: 4));
+      final name = unixRouteInterface(result.stdout.toString(), macOS: false);
       if (result.exitCode != 0 || name == null) return DesktopTunRoute.unknown;
       return state['device'] == name
           ? DesktopTunRoute.selected
@@ -98,7 +133,9 @@ if (!$route) { 'unknown' } elseif ($route.InterfaceIndex -contains $adapter.ifIn
 
 String desktopTunRouteLabel(DesktopTunRoute route, AppLocalizations l10n) =>
     switch (route) {
-      DesktopTunRoute.selected => l10n.desktopTunRouteSelected,
+      DesktopTunRoute.selected ||
+      DesktopTunRoute.lingering =>
+        l10n.desktopTunRouteSelected,
       DesktopTunRoute.other => l10n.desktopTunRouteOther,
       DesktopTunRoute.adapterDown => l10n.windowsTunAdapterDown,
       DesktopTunRoute.unknown => l10n.desktopTunRouteUnknown,

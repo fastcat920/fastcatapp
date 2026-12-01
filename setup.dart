@@ -1020,63 +1020,7 @@ class BuildCommand extends Command {
     }
   }
 
-  /// 从 CI 环境变量构造 --build-dart-define 参数串
-  ///
-  /// XOR_KEY / OSS_URL_1..4 由 build.yaml 在 Build 步骤中
-  /// 通过 env: 注入，setup.dart 读取后转为 dart-define 传给 flutter build。
-  String get _dartDefinesArgs {
-    _validateRemoteConfigPublicKey();
-    const keys = [
-      'FASTCAT_BUILD_COMMIT',
-      'FASTCAT_BUILD_CHANNEL',
-      'XOR_KEY',
-      'REMOTE_CONFIG_PUBLIC_KEY',
-      'FASTCAT_KEY_CURRENT_ID',
-      'FASTCAT_KEY_CURRENT',
-      'FASTCAT_KEY_NEXT_ID',
-      'FASTCAT_KEY_NEXT',
-      'FASTCAT_SUBSCRIPTION_FLAG',
-      'FASTCAT_REQUIRE_ENCRYPTION',
-      'OSS_URL_1',
-      'OSS_URL_2',
-      'OSS_URL_3',
-      'OSS_URL_4',
-      'API_PREFIX',
-      'APP_NAME',
-      'APP_NAME_EN',
-    ];
-    final sb = StringBuffer();
-    for (final key in keys) {
-      var val = _dartDefineValueForKey(key);
-      if (val != null && val.isNotEmpty) {
-        // 修正 MSYS/Git Bash 路径转换：/api/v1 → C:/Program Files/Git/api/v1
-        if (key == 'API_PREFIX' && RegExp(r'^[A-Z]:[/\\]').hasMatch(val)) {
-          final original = val;
-          val = val
-              .replaceFirst(
-                  RegExp(r'^[A-Z]:[/\\](?:Program Files[/\\]Git)?'), '')
-              .replaceAll('\\', '/');
-          if (!val.startsWith('/')) val = '/$val';
-          print('[setup.dart] ⚠️ $key 被 MSYS 路径转换: $original → 已修正为: $val');
-        }
-        sb.write(' --build-dart-define=$key=$val');
-        // 打印已注入的 key（隐藏敏感值）
-        final masked = key == 'XOR_KEY' ||
-                key == 'FASTCAT_KEY_CURRENT' ||
-                key == 'FASTCAT_KEY_NEXT'
-            ? '***${val.length}chars***'
-            : (val.length > 20 ? '${val.substring(0, 20)}...' : val);
-        print('[setup.dart] dart-define: $key=$masked');
-      } else {
-        print('[setup.dart] dart-define: $key=(未设置)');
-      }
-    }
-    return sb.toString();
-  }
-
-  /// Get dart-define flags as a string list for direct `flutter build` calls.
-  /// Unlike [_dartDefinesArgs] (for flutter_distributor), this returns
-  /// `--dart-define=KEY=VAL` format suitable for `flutter build apk` etc.
+  /// Get dart-define flags for direct Flutter builds.
   List<String> _dartDefineList(String env) {
     _validateRemoteConfigPublicKey();
     const keys = [
@@ -1573,6 +1517,7 @@ end tell
           ..._dartDefineList(env),
         ],
         name: "build macos app",
+        environment: {'FASTCAT_MIHOMO_VERSION': Build.mihomoVersion},
       );
     } finally {
       if (releaseConfigBackup != null) {
@@ -1925,6 +1870,15 @@ end tell
       throw "Invalid arch parameter";
     }
 
+    // Xcode builds both the desktop core and the TUN helper for its target architectures.
+    if (target == Target.macos && out == "app") {
+      _validateRemoteConfigPublicKey();
+      _applyDartConstant();
+      _applyMacosAppName();
+      await _buildMacosDmg(archName: archName, env: env);
+      return;
+    }
+
     // macOS universal: build both arm64 & amd64 cores, then lipo merge
     if (target == Target.macos && arch == Arch.universal) {
       final arm64Paths = await Build.buildCore(
@@ -1965,12 +1919,6 @@ end tell
       );
       print("Universal binary created at: $universalPath");
 
-      if (out != "app") return;
-
-      _dartDefinesArgs;
-      _applyDartConstant();
-      _applyMacosAppName();
-      await _buildMacosDmg(archName: archName, env: env);
       return;
     }
 
@@ -2123,14 +2071,6 @@ end tell
         }
         return;
       case Target.macos:
-        // Copy core binary to the path Xcode expects (libclash/macos/)
-        final macosCoreDest = join(Build.outDir, target.name,
-            "${Build.coreName}${target.executableExtensionName}");
-        Build.copyFile(corePaths.first, macosCoreDest);
-        // 用 APP_NAME 环境变量替换应用名称
-        _applyDartConstant();
-        _applyMacosAppName();
-        await _buildMacosDmg(archName: archName, env: env);
         return;
     }
   }

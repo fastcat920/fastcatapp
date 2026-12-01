@@ -70,11 +70,6 @@ class System {
       final result = await windows?.checkService();
       return result == WindowsHelperServiceStatus.running;
     } else if (Platform.isMacOS) {
-      final result = await Process.run('stat', ['-f', '%Su:%Sg %Sp', corePath]);
-      final output = result.stdout.trim();
-      if (output.startsWith('root:admin') && output.contains('rws')) {
-        return true;
-      }
       return false;
     } else if (Platform.isLinux) {
       final getcap = ['/usr/sbin/getcap', '/sbin/getcap']
@@ -117,27 +112,16 @@ class System {
       if (result == true) {
         return AuthorizeCode.success;
       }
-      return AuthorizeCode.error;
+      return AuthorizeCode.helperFailed;
     }
 
-    if (Platform.isMacOS) {
-      const script = '''
-on run argv
-  set coreFile to quoted form of (item 1 of argv)
-  do shell script "/usr/sbin/chown root:admin " & coreFile & " && /bin/chmod 4755 " & coreFile with administrator privileges
-end run
-''';
-      final result =
-          await Process.run('/usr/bin/osascript', ['-e', script, corePath]);
-      if (result.exitCode != 0) {
-        return AuthorizeCode.error;
-      }
-      return AuthorizeCode.success;
-    } else if (Platform.isLinux) {
+    if (Platform.isLinux) {
       final setcap = ['/usr/sbin/setcap', '/sbin/setcap']
           .where((path) => File(path).existsSync())
           .firstOrNull;
-      if (setcap == null) return AuthorizeCode.error;
+      if (setcap == null || !File('/usr/bin/sudo').existsSync()) {
+        return AuthorizeCode.toolsMissing;
+      }
       final password = await globalState.showCommonDialog<String>(
         child: InputDialog(
           title: appLocalizations.pleaseInputAdminPassword,
@@ -146,7 +130,7 @@ end run
           value: '',
         ),
       );
-      if (password == null || password.isEmpty) return AuthorizeCode.error;
+      if (password == null || password.isEmpty) return AuthorizeCode.cancelled;
       final process = await Process.start('/usr/bin/sudo', [
         '-S',
         '-p',
@@ -156,16 +140,24 @@ end run
         'cap_net_admin,cap_net_raw=ep',
         corePath
       ]);
-      final drained = Future.wait(
-          [process.stdout.drain<void>(), process.stderr.drain<void>()]);
+      final stdout = process.stdout.drain<void>();
+      final stderr =
+          process.stderr.transform(const SystemEncoding().decoder).join();
       try {
         process.stdin.writeln(password);
         await process.stdin.close();
       } on IOException {
         // sudo can exit before reading stdin.
       }
-      await drained;
-      if (await process.exitCode != 0) return AuthorizeCode.error;
+      await stdout;
+      final reason = (await stderr).toLowerCase();
+      if (await process.exitCode != 0) {
+        if (reason.contains('read-only file system'))
+          return AuthorizeCode.readOnly;
+        if (reason.contains('operation not permitted'))
+          return AuthorizeCode.policyDenied;
+        return AuthorizeCode.error;
+      }
       return AuthorizeCode.success;
     }
     return AuthorizeCode.error;
