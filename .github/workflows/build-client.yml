@@ -521,30 +521,9 @@ jobs:
             -OutFile "vc_redist.x64.exe"
           Write-Host "vc_redist arm64 downloaded as vc_redist.x64.exe for the shared installer template"
 
-          Write-Host "Copying ARM64 VC++ runtime DLLs from VS installation..."
-          $vsPath = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -requires Microsoft.VisualStudio.Component.VC.Tools.ARM64 -property installationPath 2>$null
-          if (-not $vsPath) {
-            Write-Host "WARNING: vswhere returned no ARM64 VS path, trying fallback dirs..."
-            $fallback = Get-ChildItem "C:\Program Files*\Microsoft Visual Studio\*\*\VC\Redist\MSVC\*\arm64\Microsoft.VC143.CRT\*.dll" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 3
-            if ($fallback) {
-              New-Item -Force -ItemType Directory windows\vc_redist | Out-Null
-              Copy-Item $fallback windows\vc_redist\ -Force
-              Write-Host "DLLs copied via fallback"
-            }
-          } else {
-            $dllDir = Get-ChildItem "$vsPath\VC\Redist\MSVC\*\arm64\Microsoft.VC143.CRT" -Directory | Sort-Object -Descending | Select-Object -First 1
-            if ($dllDir) {
-              New-Item -Force -ItemType Directory windows\vc_redist | Out-Null
-              Copy-Item "$($dllDir.FullName)\msvcp140.dll" windows\vc_redist\ -Force -ErrorAction SilentlyContinue
-              Copy-Item "$($dllDir.FullName)\vcruntime140.dll" windows\vc_redist\ -Force -ErrorAction SilentlyContinue
-              Copy-Item "$($dllDir.FullName)\vcruntime140_1.dll" windows\vc_redist\ -Force -ErrorAction SilentlyContinue
-              Write-Host "DLLs copied from $($dllDir.FullName)"
-            } else {
-              Write-Host "WARNING: ARM64 CRT DLL directory not found under $vsPath"
-            }
-          }
-          Write-Host "=== windows/vc_redist/ contents ==="
-          if (Test-Path windows\vc_redist) { Get-ChildItem windows\vc_redist } else { Write-Host "(empty)" }
+          # The universal installer installs the complete, signed Microsoft ARM64
+          # redistributable. Its CRT directory also contains x64 compatibility
+          # DLLs, so do not copy these alongside the native ARM64 application.
 
       - name: Enable Windows desktop
         run: flutter config --enable-windows-desktop
