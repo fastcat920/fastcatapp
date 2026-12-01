@@ -44,7 +44,7 @@ def main():
     if args.architecture:
         for record in records:
             record['architecture'] = args.architecture
-    match = re.search(r'^version:\s*(\S+)', Path('pubspec.yaml').read_text(), re.M)
+    match = re.search(r'^version:\s*(\S+)', Path('pubspec.yaml').read_text(encoding='utf-8'), re.M)
     version, _, build = match.group(1).partition('+') if match else ('', '', '')
     (root / 'update-manifest.json').write_text(
         json.dumps(dict(version=version, build=int(build) if build.isdigit() else None, artifacts=records), indent=2, ensure_ascii=False) + '\n', encoding='utf-8')

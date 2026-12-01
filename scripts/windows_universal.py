@@ -14,7 +14,7 @@ MACHINES = {'x64': 0x8664, 'arm64': 0xaa64}
 
 
 def version_info(root=ROOT):
-    match = re.search(r'^version:\s*(\d+\.\d+\.\d+)\+(\d+)\s*$', (root / 'pubspec.yaml').read_text(), re.M)
+    match = re.search(r'^version:\s*(\d+\.\d+\.\d+)\+(\d+)\s*$', (root / 'pubspec.yaml').read_text(encoding='utf-8'), re.M)
     if not match:
         raise ValueError('pubspec version/build is missing')
     return match[1], int(match[2])
@@ -22,7 +22,7 @@ def version_info(root=ROOT):
 
 def config(root=ROOT):
     result = {}
-    for line in (root / 'windows/packaging/exe/make_config.yaml').read_text().splitlines():
+    for line in (root / 'windows/packaging/exe/make_config.yaml').read_text(encoding='utf-8').splitlines():
         match = re.match(r'^([a-z_]+):\s*(.+)$', line)
         if match:
             result[match[1]] = match[2].strip().strip('"\'')
@@ -87,7 +87,7 @@ def record(folder, architecture, commit, root=ROOT):
 
 
 def validate(folder, architecture, commit=None, root=ROOT):
-    receipt = json.loads((folder / 'payload-info.json').read_text())
+    receipt = json.loads((folder / 'payload-info.json').read_text(encoding='utf-8'))
     version, build = version_info(root)
     if receipt.get('architecture') != architecture or receipt.get('version') != version or receipt.get('build') != build:
         raise ValueError('Payload architecture/version/build mismatch')
@@ -121,7 +121,7 @@ def render(x64, arm64, output, runtimes, root=ROOT, commit=None):
     version, _ = version_info(root)
     output.mkdir(parents=True, exist_ok=True)
     installer_name = f'{Path(cfg["executable_name"]).stem}-Windows-{version}-Setup'
-    text = (root / 'windows/packaging/exe/inno_setup_universal.iss').read_text()
+    text = (root / 'windows/packaging/exe/inno_setup_universal.iss').read_text(encoding='utf-8')
     values = {
         'APP_ID': cfg['app_id'], 'APP_VERSION': version, 'DISPLAY_NAME': cfg.get('display_name', cfg['app_name']),
         'PUBLISHER_NAME': cfg['publisher'], 'PUBLISHER_URL': cfg['publisher_url'],
