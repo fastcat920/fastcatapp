@@ -1,7 +1,15 @@
-import 'package:fl_clash/services/windows_tun.dart';
+import 'package:fl_clash/services/desktop_tun.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('reads the selected interface from macOS and Linux route lookups', () {
+    expect(unixRouteInterface('  interface: utun7\n', macOS: true), 'utun7');
+    expect(unixRouteInterface('1.1.1.1 dev tun0 table 2022', macOS: false),
+        'tun0');
+    expect(unixRouteInterface('1.1.1.1 via 10.0.0.1 dev eth0', macOS: false),
+        'eth0');
+    expect(unixRouteInterface('unreachable', macOS: false), isNull);
+  });
   for (final owns in [false, true]) {
     for (final ready in [false, true]) {
       for (final explicit in [false, true]) {
@@ -10,10 +18,10 @@ void main() {
               () async {
             var checks = 0;
             var prompts = 0;
-            final result = await prepareWindowsTun(
-              helperOwnsCore: owns,
+            final result = await prepareDesktopTun(
+              coreAuthorized: owns,
               userRequestedAuthorization: explicit,
-              helperReady: () async {
+              canStartAuthorized: () async {
                 checks++;
                 return ready;
               },
@@ -27,10 +35,10 @@ void main() {
             expect(
                 result,
                 owns
-                    ? WindowsTunPreparation.ready
+                    ? DesktopTunPreparation.ready
                     : ready || (explicit && granted)
-                        ? WindowsTunPreparation.restartWithHelper
-                        : WindowsTunPreparation.needsAuthorization);
+                        ? DesktopTunPreparation.restartAuthorized
+                        : DesktopTunPreparation.needsAuthorization);
           });
         }
       }

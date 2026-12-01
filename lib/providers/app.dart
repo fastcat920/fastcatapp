@@ -15,7 +15,7 @@ part 'generated/app.g.dart';
 
 // ── Toggle ────────────────────────────────────────────────────────────────
 
-final windowsTunNeedsAuthorizationProvider = StateProvider<bool>((ref) => false);
+final desktopTunNeedsAuthorizationProvider = StateProvider<bool>((ref) => false);
 
 @riverpod
 class RealTunEnable extends _$RealTunEnable with AutoDisposeNotifierMixin {

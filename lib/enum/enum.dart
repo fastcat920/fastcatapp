@@ -251,6 +251,7 @@ enum ActionMethod {
   message,
   initClash,
   getIsInit,
+  getDesktopTunState,
   forceGc,
   shutdown,
   validateConfig,

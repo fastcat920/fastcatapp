@@ -304,6 +304,7 @@ const _$ActionMethodEnumMap = {
   ActionMethod.message: 'message',
   ActionMethod.initClash: 'initClash',
   ActionMethod.getIsInit: 'getIsInit',
+  ActionMethod.getDesktopTunState: 'getDesktopTunState',
   ActionMethod.forceGc: 'forceGc',
   ActionMethod.shutdown: 'shutdown',
   ActionMethod.validateConfig: 'validateConfig',

@@ -82,6 +82,16 @@ func TunListenerReady() bool {
 	return tunLister != nil
 }
 
+// ActiveTunDevice returns the name selected by this core instance.
+func ActiveTunDevice() string {
+	tunMux.Lock()
+	defer tunMux.Unlock()
+	if tunLister == nil {
+		return ""
+	}
+	return tunLister.Config().Device
+}
+
 func GetTunConf() LC.Tun {
 	if tunLister == nil {
 		return LastTunConf

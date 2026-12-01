@@ -556,6 +556,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "desc": MessageLookupByLibrary.simpleMessage(
       "A multi-platform proxy client based on ClashMeta",
     ),
+    "desktopTunRouteOther": MessageLookupByLibrary.simpleMessage(
+      "The system routes 1.1.1.1 through another interface",
+    ),
+    "desktopTunRouteSelected": MessageLookupByLibrary.simpleMessage(
+      "The system routes 1.1.1.1 through the TUN adapter",
+    ),
+    "desktopTunRouteUnknown": MessageLookupByLibrary.simpleMessage(
+      "Could not verify the system route to 1.1.1.1",
+    ),
     "detectionTip": MessageLookupByLibrary.simpleMessage(
       "Relying on third-party api is for reference only",
     ),
@@ -3485,15 +3494,6 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "windowsTunAuthorization": MessageLookupByLibrary.simpleMessage(
       "TUN requires administrator authorization",
-    ),
-    "windowsTunRouteOther": MessageLookupByLibrary.simpleMessage(
-      "Windows routes 1.1.1.1 through another interface",
-    ),
-    "windowsTunRouteSelected": MessageLookupByLibrary.simpleMessage(
-      "Windows routes 1.1.1.1 through the TUN adapter",
-    ),
-    "windowsTunRouteUnknown": MessageLookupByLibrary.simpleMessage(
-      "Could not verify the Windows route to 1.1.1.1",
     ),
     "withdraw": MessageLookupByLibrary.simpleMessage("Withdraw"),
     "withdrawAccount": MessageLookupByLibrary.simpleMessage("Account"),

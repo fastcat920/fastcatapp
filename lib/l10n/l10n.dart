@@ -65,21 +65,21 @@ class AppLocalizations {
     );
   }
 
-  /// `Windows routes 1.1.1.1 through the TUN adapter`
-  String get windowsTunRouteSelected {
+  /// `The system routes 1.1.1.1 through the TUN adapter`
+  String get desktopTunRouteSelected {
     return Intl.message(
-      'Windows routes 1.1.1.1 through the TUN adapter',
-      name: 'windowsTunRouteSelected',
+      'The system routes 1.1.1.1 through the TUN adapter',
+      name: 'desktopTunRouteSelected',
       desc: '',
       args: [],
     );
   }
 
-  /// `Windows routes 1.1.1.1 through another interface`
-  String get windowsTunRouteOther {
+  /// `The system routes 1.1.1.1 through another interface`
+  String get desktopTunRouteOther {
     return Intl.message(
-      'Windows routes 1.1.1.1 through another interface',
-      name: 'windowsTunRouteOther',
+      'The system routes 1.1.1.1 through another interface',
+      name: 'desktopTunRouteOther',
       desc: '',
       args: [],
     );
@@ -95,11 +95,11 @@ class AppLocalizations {
     );
   }
 
-  /// `Could not verify the Windows route to 1.1.1.1`
-  String get windowsTunRouteUnknown {
+  /// `Could not verify the system route to 1.1.1.1`
+  String get desktopTunRouteUnknown {
     return Intl.message(
-      'Could not verify the Windows route to 1.1.1.1',
-      name: 'windowsTunRouteUnknown',
+      'Could not verify the system route to 1.1.1.1',
+      name: 'desktopTunRouteUnknown',
       desc: '',
       args: [],
     );

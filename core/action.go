@@ -43,6 +43,9 @@ func handleAction(action *Action, result ActionResult) {
 		paramsString := action.Data.(string)
 		result.success(handleInitClash(paramsString))
 		return
+	case "getDesktopTunState":
+		result.success(desktopTunState())
+		return
 	case getIsInitMethod:
 		result.success(handleGetIsInit())
 		return
@@ -191,7 +194,7 @@ func handleAction(action *Action, result ActionResult) {
 		result.success(handleDrainLogs())
 		return
 	case startListenerMethod:
-        if runtime.GOOS == "windows" {
+		if runtime.GOOS == "windows" || runtime.GOOS == "darwin" || runtime.GOOS == "linux" {
             if err := startListenersChecked(); err != nil {
                 result.error(err.Error())
                 return

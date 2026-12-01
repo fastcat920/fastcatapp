@@ -433,6 +433,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "deleteMultipTip": m3,
     "deleteTip": m4,
     "desc": MessageLookupByLibrary.simpleMessage("基于ClashMeta的多平台代理客户端"),
+    "desktopTunRouteOther": MessageLookupByLibrary.simpleMessage(
+      "系统到 1.1.1.1 的路由经过其他网卡",
+    ),
+    "desktopTunRouteSelected": MessageLookupByLibrary.simpleMessage(
+      "系统到 1.1.1.1 的路由经过 TUN 网卡",
+    ),
+    "desktopTunRouteUnknown": MessageLookupByLibrary.simpleMessage(
+      "未能确认系统到 1.1.1.1 的路由",
+    ),
     "detectionTip": MessageLookupByLibrary.simpleMessage("依赖第三方api，仅供参考"),
     "developerMode": MessageLookupByLibrary.simpleMessage("开发者模式"),
     "developerModeEnableTip": MessageLookupByLibrary.simpleMessage("开发者模式已启用。"),
@@ -2553,15 +2562,6 @@ class MessageLookup extends MessageLookupByLibrary {
     "windowsTunAdapterDown": MessageLookupByLibrary.simpleMessage("TUN 网卡未启动"),
     "windowsTunAuthorization": MessageLookupByLibrary.simpleMessage(
       "TUN 需要管理员授权",
-    ),
-    "windowsTunRouteOther": MessageLookupByLibrary.simpleMessage(
-      "Windows 到 1.1.1.1 的路由经过其他网卡",
-    ),
-    "windowsTunRouteSelected": MessageLookupByLibrary.simpleMessage(
-      "Windows 到 1.1.1.1 的路由经过 TUN 网卡",
-    ),
-    "windowsTunRouteUnknown": MessageLookupByLibrary.simpleMessage(
-      "未能确认 Windows 到 1.1.1.1 的路由",
     ),
     "withdraw": MessageLookupByLibrary.simpleMessage("提现"),
     "withdrawAccount": MessageLookupByLibrary.simpleMessage("提现账号"),

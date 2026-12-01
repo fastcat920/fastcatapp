@@ -1,5 +1,5 @@
 import 'dart:io';
-import 'package:fl_clash/services/windows_tun.dart';
+import 'package:fl_clash/services/desktop_tun.dart';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:fl_clash/common/common.dart';
@@ -124,16 +124,16 @@ class DiagnosticBundleService {
     final serverOk = activeBusinessHealth?.healthy ?? initState.isReady;
     final nodeCount = _countNodes(groups);
     final nodesOk = currentProxy != null && !importState.isImporting;
-    final windowsTun = Platform.isWindows && patchConfig.tun.enable;
+    final desktopTun = system.isDesktop && patchConfig.tun.enable;
     final needsAuthorization =
-        windowsTun && ref.read(windowsTunNeedsAuthorizationProvider);
-    final route = windowsTun && coreRunning
-        ? await inspectWindowsTunRoute(patchConfig.tun.device)
+        desktopTun && ref.read(desktopTunNeedsAuthorizationProvider);
+    final route = desktopTun && coreRunning
+        ? await inspectDesktopTunRoute(patchConfig.tun.device)
         : null;
     final tunPending = patchConfig.tun.enable &&
         (!realTunEnable ||
-            (windowsTun && !coreRunning) ||
-            route == WindowsTunRoute.adapterDown);
+            (desktopTun && !coreRunning) ||
+            route == DesktopTunRoute.adapterDown);
     final actualProxy = system.isDesktop && proxy != null
         ? await proxy!.getSystemProxyStatus()
         : null;
@@ -335,16 +335,16 @@ class DiagnosticBundleService {
         l10n.action_tun,
         needsAuthorization
             ? l10n.windowsTunAuthorization
-            : route == WindowsTunRoute.adapterDown
+            : route == DesktopTunRoute.adapterDown
                 ? l10n.windowsTunAdapterDown
-                : realTunEnable && (!windowsTun || coreRunning)
+                : realTunEnable && (!desktopTun || coreRunning)
                     ? l10n.fcboardHealthTunApplied
                     : patchConfig.tun.enable
                         ? l10n.fcboardHealthTunPending
                         : l10n.fcboardHealthDisabled,
         warning: tunPending,
         details: [
-          if (route != null) windowsTunRouteLabel(route, l10n),
+          if (route != null) desktopTunRouteLabel(route, l10n),
           'stack=${patchConfig.tun.stack.name}, '
               'route=${networkProps.routeMode.name}',
         ],
