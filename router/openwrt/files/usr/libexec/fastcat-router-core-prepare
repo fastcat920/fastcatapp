@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+umask 077
+config_dir=/etc/fastcat-router
+assets=/usr/share/fastcat-router
+runtime=/tmp/fastcat-router
+core=$runtime/core
+mkdir -p "$runtime"
+chmod 700 "$runtime"
+archive="$assets/core.gz"
+[ ! -s "$config_dir/core.gz" ] || archive="$config_dir/core.gz"
+if [ ! -x "$core" ] || [ "$archive" -nt "$core" ]; then
+	gzip -dc "$archive" >"$core.new"
+	chmod 700 "$core.new"
+	mv -f "$core.new" "$core"
+fi
+for resource in GeoIP.dat GeoSite.dat geoip.metadb; do
+	data="$assets/$resource"
+	[ ! -s "$config_dir/$resource" ] || data="$config_dir/$resource"
+	ln -sf "$data" "$runtime/$resource"
+done

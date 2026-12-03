@@ -1,0 +1,103 @@
+#!/bin/sh
+set -eu
+umask 077
+
+config_dir=/etc/fastcat-router
+runtime=/tmp/fastcat-router
+core=$runtime/core
+include=/etc/nftables.d/0-mihomo-auto-redirect.nft
+pid=
+dropin=
+
+cleanup() {
+	rm -f "$runtime/core.pid" "$runtime/control.sock" "$runtime/core.ready"
+	if [ -n "$pid" ]; then
+		kill "$pid" 2>/dev/null || true
+		wait "$pid" 2>/dev/null || true
+	fi
+	if [ -e "$runtime/owns-routing" ] && [ ! -e /sys/class/net/fc-tun ]; then
+		nft delete table inet mihomo 2>/dev/null || true
+		for family in -4 -6; do
+			for preference in $(seq 9000 9010); do
+				while ip "$family" rule del pref "$preference" 2>/dev/null; do :; done
+			done
+			ip "$family" route flush table 2022 2>/dev/null || true
+		done
+		if [ -f "$include" ] && grep -q '"fc-tun"' "$include"; then
+			rm -f "$include"
+		fi
+		rm -f "$runtime/owns-routing"
+	fi
+	if [ -n "$dropin" ] && [ -e "$dropin" ]; then
+		rm -f "$dropin"
+		/etc/init.d/dnsmasq restart >/dev/null 2>&1 || true
+	fi
+}
+trap cleanup EXIT
+trap 'exit 0' INT TERM HUP
+
+mkdir -p "$runtime"
+chmod 700 "$runtime"
+dns_config=
+for attempt in 1 2 3 4 5 6 7 8 9 10; do
+	set -- /tmp/etc/dnsmasq.conf.*
+	if [ "$#" -eq 1 ] && [ -f "$1" ]; then
+		dns_config=$1
+		break
+	fi
+	sleep 1
+done
+if [ -z "$dns_config" ]; then
+	echo "FastCat requires one running dnsmasq instance" >&2
+	exit 1
+fi
+dns_dir=$(sed -n 's/^conf-dir=\(\/tmp\/dnsmasq[^,]*\).*$/\1/p' "$dns_config")
+test -d "$dns_dir"
+dropin=$dns_dir/fastcat-router.conf
+test -c /dev/net/tun
+if [ -e "$config_dir/device-blocked" ]; then
+	echo "FastCat device requires a new login" >&2
+	exit 1
+fi
+
+/usr/libexec/fastcat-router-core-prepare
+
+# The Router-generated config reserves sing-tun's default rule range and table.
+# Refuse to start if another program already uses either one.
+if [ -e /sys/class/net/fc-tun ] || nft list table inet mihomo >/dev/null 2>&1 ||
+   ip -4 rule show | grep -Eq '^90(0[0-9]|10):|lookup 2022' ||
+   ip -6 rule show | grep -Eq '^90(0[0-9]|10):|lookup 2022'; then
+	echo "FastCat routing resources are already in use" >&2
+	exit 1
+fi
+"$core" -d "$runtime" -t -f "$config_dir/runtime.yaml" >"$runtime/check.log" 2>&1
+touch "$runtime/owns-routing"
+"$core" -d "$runtime" -ext-ctl-unix "$runtime/control.sock" -f "$config_dir/runtime.yaml" >"$runtime/core.log" 2>&1 &
+pid=$!
+printf '%s\n' "$pid" >"$runtime/core.pid"
+ready=
+for attempt in 1 2 3 4 5 6 7 8 9 10; do
+	kill -0 "$pid" 2>/dev/null || exit 1
+	if [ -e /sys/class/net/fc-tun ] &&
+	   nft list table inet mihomo >/dev/null 2>&1 &&
+	   grep -q 'DNS server(UDP) listening' "$runtime/core.log"; then
+		ready=1
+		break
+	fi
+	sleep 1
+done
+test "$ready" = 1
+if [ -s "$config_dir/node-selections.json" ]; then
+	printf '%s' '{"action":"restore"}' |
+		/usr/bin/fastcat-router -dir "$config_dir" -runtime-home "$runtime" control ||
+			echo 'FastCat could not restore the saved node' >&2
+fi
+printf 'no-resolv\nserver=127.0.0.1#1053\n' >"$dropin"
+chmod 644 "$dropin"
+/etc/init.d/dnsmasq restart >/dev/null 2>&1
+touch "$runtime/core.ready"
+echo "FastCat LAN proxy started"
+status=0
+wait "$pid" || status=$?
+pid=
+exit "$status"

@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+state=/etc/fastcat-router
+iteration=0
+while :; do
+	if [ -s "$state/session.json" ]; then
+		status=0
+		/usr/bin/fastcat-router -dir "$state" heartbeat || status=$?
+		if [ "$status" -eq 3 ]; then
+			/etc/init.d/fastcat-router stop
+		elif [ "$status" -ne 0 ]; then
+			echo 'FastCat device heartbeat failed' >&2
+		fi
+		if [ "$iteration" -eq 0 ] && [ -e /sys/class/net/fc-tun ]; then
+			/usr/libexec/fastcat-router-sync || echo 'FastCat scheduled sync failed' >&2
+		fi
+	fi
+	iteration=$(( (iteration + 1) % 12 ))
+	sleep 300
+done

@@ -11,6 +11,14 @@ import (
 // Stage atomically publishes an authenticated, validated candidate. Runtime
 // activation and health-check rollback are handled separately.
 func Stage(ctx context.Context, binary, directory string, config []byte) error {
+	return validate(ctx, binary, directory, config, true)
+}
+
+func Validate(ctx context.Context, binary, directory string, config []byte) error {
+	return validate(ctx, binary, directory, config, false)
+}
+
+func validate(ctx context.Context, binary, directory string, config []byte, publish bool) error {
 	if err := os.MkdirAll(directory, 0700); err != nil {
 		return err
 	}
@@ -33,6 +41,9 @@ func Stage(ctx context.Context, binary, directory string, config []byte) error {
 	if err := check.Run(); err != nil {
 		// Mihomo can print subscription details when parsing fails.
 		return errors.New("FastCat core could not validate the configuration")
+	}
+	if !publish {
+		return nil
 	}
 	return os.Rename(file.Name(), filepath.Join(directory, "candidate.yaml"))
 }

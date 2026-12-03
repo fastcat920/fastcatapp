@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+umask 077
+run=/tmp/fastcat-router
+mkdir -p "$run"
+chmod 700 "$run"
+result=$run/web-login.state
+if [ ! -s /etc/fastcat-router/keys.json ]; then
+	printf '%s\n' keys >"$result"
+	exit 1
+fi
+if /usr/bin/fastcat-router-setup --web; then
+	rm -f "$run/platform.json"
+	/etc/init.d/fastcat-router-sync enable
+	/etc/init.d/fastcat-router-sync start
+	printf '%s\n' ok >"$result"
+else
+	printf '%s\n' failed >"$result"
+	exit 1
+fi

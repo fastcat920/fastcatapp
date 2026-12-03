@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+umask 077
+state=/etc/fastcat-router
+run=/tmp/fastcat-router
+service=/etc/init.d/fastcat-router
+app=/usr/bin/fastcat-router
+lock=/var/lock/fastcat-router-sync.lock
+test -s "$state/session.json" && test -s "$state/keys.json"
+test -x "$run/core"
+lock -n "$lock" || exit 0
+trap 'lock -u "$lock"' EXIT
+status=0
+"$app" -dir "$state" -keys "$state/keys.json" -core "$run/core" -runtime-home "$run" sync || status=$?
+if [ "$status" -eq 3 ]; then
+ "$service" stop
+fi
+[ "$status" -eq 0 ] || exit "$status"
+/usr/libexec/fastcat-router-apply

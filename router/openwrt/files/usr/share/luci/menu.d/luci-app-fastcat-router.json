@@ -1,0 +1,8 @@
+{
+  "admin/services/fastcat-router": {
+    "title": "FastCat Router",
+    "order": 65,
+    "action": { "type": "view", "path": "fastcat/router" },
+    "depends": { "acl": ["luci-app-fastcat-router"] }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "luci-app-fastcat-router": {
+    "description": "Manage FastCat Router",
+    "read": { "ubus": { "fastcat-router": ["status", "nodes", "devices", "delay", "platform"] } },
+    "write": { "ubus": { "fastcat-router": ["start", "stop", "sync", "select", "device", "login"] } }
+  }
+}

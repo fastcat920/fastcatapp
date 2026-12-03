@@ -22,7 +22,7 @@ case "$arch" in
   arm64) export GOARM64=v8.0 ;;
 esac
 cd "$router_dir"
-go build -trimpath -ldflags="-s -w" -o "$stage/$bundle/fastcat-router" .
+./scripts/build-router.sh "$target" "$stage/$bundle/fastcat-router"
 ./scripts/build-core.sh "$stage/$bundle"
 cp "$router_dir/../core/Clash.Meta/LICENSE" "$stage/$bundle/Mihomo-LICENSE"
 cp "$router_dir/OPENWRT.md" "$stage/$bundle/README.md"

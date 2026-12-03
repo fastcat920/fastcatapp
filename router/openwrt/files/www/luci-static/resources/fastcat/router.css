@@ -1,0 +1,357 @@
+.fc-router {
+	--fc-page: #fafbfd;
+	--fc-surface: #fff;
+	--fc-border: #e5eaf2;
+	--fc-text: #142342;
+	--fc-muted: #4f5d73;
+	--fc-primary: #214f9e;
+	--fc-primary-hover: #193e7c;
+	--fc-on-primary: #fff;
+	--fc-hero: #edf3ff;
+	--fc-focus: #326bcc;
+	--fc-track: #e4ecfb;
+	--fc-online: #155938;
+	--fc-online-bg: #d9f2e4;
+	--fc-neutral-bg: #e1e8f4;
+	--fc-error: #9b2626;
+	--fc-radius: 20px;
+	--fc-gap: 16px;
+	color: var(--fc-text);
+	background: var(--fc-page);
+	border-radius: var(--fc-radius);
+	padding: clamp(12px, 3vw, 28px);
+	max-width: 64rem;
+	margin-inline: auto;
+}
+
+@media (prefers-color-scheme: dark) {
+	.fc-router {
+		--fc-page: #151b26;
+		--fc-surface: #1c2432;
+		--fc-border: #3c475d;
+		--fc-text: #eef3ff;
+		--fc-muted: #b9c7de;
+		--fc-primary: #abc7ff;
+		--fc-primary-hover: #cfdeff;
+		--fc-on-primary: #10274f;
+		--fc-hero: #202e48;
+		--fc-focus: #d1e1ff;
+		--fc-track: #3a4b69;
+		--fc-online: #a8ebc5;
+		--fc-online-bg: #22483a;
+		--fc-neutral-bg: #34445d;
+		--fc-error: #ffb3b3;
+	}
+}
+
+.fc-router .fc-header,
+.fc-router .fc-card-heading,
+.fc-router .fc-actions,
+.fc-router .fc-quota {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+}
+
+.fc-router .fc-header {
+	margin-bottom: 22px;
+}
+
+.fc-router .fc-header img {
+	flex: 0 0 48px;
+	object-fit: contain;
+}
+
+.fc-router h2,
+.fc-router h3,
+.fc-router dl,
+.fc-router dd,
+.fc-router p {
+	margin: 0;
+	color: inherit;
+}
+
+.fc-router h2 {
+	font-size: clamp(1.45rem, 4vw, 2rem);
+	font-weight: 750;
+	line-height: 1.15;
+}
+
+.fc-router h3 {
+	font-size: 1.05rem;
+	font-weight: 700;
+	line-height: 1.3;
+}
+
+.fc-router .fc-hero,
+.fc-router .fc-card {
+	padding: clamp(16px, 3vw, 26px);
+	border: 1px solid var(--fc-border);
+	border-radius: var(--fc-radius);
+	min-width: 0;
+}
+
+.fc-router .fc-hero {
+	background: var(--fc-hero);
+}
+
+.fc-router .fc-card {
+	background: var(--fc-surface);
+}
+
+.fc-router .fc-card-heading,
+.fc-router .fc-quota {
+	justify-content: space-between;
+	flex-wrap: wrap;
+}
+
+.fc-router .fc-state {
+	display: inline-flex;
+	align-items: center;
+	gap: 7px;
+	padding: 5px 11px;
+	border-radius: 999px;
+	background: var(--fc-neutral-bg);
+	color: var(--fc-text);
+	font-size: .85rem;
+	font-weight: 650;
+}
+
+.fc-router .fc-state::before {
+	content: '';
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: currentColor;
+}
+
+.fc-router .fc-state.fc-online {
+	background: var(--fc-online-bg);
+	color: var(--fc-online);
+}
+
+.fc-router .fc-description,
+.fc-router .fc-empty,
+.fc-router .fc-label,
+.fc-router dt {
+	color: var(--fc-muted);
+}
+
+.fc-router .fc-description,
+.fc-router .fc-empty {
+	margin-top: 10px;
+	line-height: 1.55;
+}
+
+.fc-router .fc-actions {
+	flex-wrap: wrap;
+	margin-top: 20px;
+}
+
+.fc-router .fc-button {
+	box-sizing: border-box;
+	font: inherit;
+	font-weight: 650;
+	min-height: 44px;
+	padding: 8px 16px;
+	border: 1px solid var(--fc-primary);
+	border-radius: 10px;
+	cursor: pointer;
+}
+
+.fc-router .fc-primary {
+	background: var(--fc-primary);
+	color: var(--fc-on-primary);
+}
+
+.fc-router .fc-primary:hover:not(:disabled) {
+	background: var(--fc-primary-hover);
+}
+
+.fc-router .fc-secondary {
+	background: var(--fc-surface);
+	color: var(--fc-primary);
+}
+
+.fc-router .fc-secondary:hover:not(:disabled) {
+	background: var(--fc-track);
+}
+
+.fc-router .fc-button:focus-visible {
+	outline: 3px solid var(--fc-focus);
+	outline-offset: 3px;
+}
+
+.fc-router .fc-button:disabled {
+	opacity: .62;
+	cursor: default;
+}
+
+.fc-router .fc-feedback:not(:empty) {
+	margin-top: 12px;
+}
+
+.fc-router .fc-feedback.fc-error {
+	color: var(--fc-error);
+}
+
+.fc-router .fc-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+	gap: var(--fc-gap);
+	margin-top: var(--fc-gap);
+}
+
+.fc-router .fc-quota-content,
+.fc-router .fc-account-state {
+	margin-top: 14px;
+	overflow-wrap: anywhere;
+}
+
+.fc-router .fc-plan-name {
+	font-weight: 650;
+	margin-bottom: 14px;
+}
+
+.fc-router .fc-quota-value {
+	color: var(--fc-primary);
+	font-size: clamp(1.35rem, 3.4vw, 1.85rem);
+	font-variant-numeric: tabular-nums;
+}
+
+.fc-router .fc-progress {
+	display: block;
+	width: 100%;
+	height: 9px;
+	margin: 10px 0 16px;
+	accent-color: var(--fc-primary);
+	border: 0;
+	border-radius: 99px;
+	overflow: hidden;
+	background: var(--fc-track);
+}
+
+.fc-router progress::-webkit-progress-bar {
+	background: var(--fc-track);
+}
+
+.fc-router progress::-webkit-progress-value {
+	background: var(--fc-primary);
+}
+
+.fc-router progress::-moz-progress-bar {
+	background: var(--fc-primary);
+}
+
+.fc-router .fc-usage-meta {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 12px;
+}
+
+.fc-router .fc-usage-meta dd,
+.fc-router .fc-account-meta dd {
+	margin-top: 4px;
+	font-weight: 650;
+	overflow-wrap: anywhere;
+}
+
+.fc-router .fc-account-state {
+	display: block;
+	font-size: 1.15rem;
+}
+
+.fc-router .fc-account-meta {
+	margin-top: 16px;
+}
+
+@media (max-width: 720px) {
+	.fc-router .fc-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+@media (max-width: 420px) {
+	.fc-router .fc-actions .fc-button {
+		flex: 1 1 100%;
+	}
+}
+
+.fc-router .fc-header {
+	flex-wrap: wrap;
+}
+
+.fc-router .fc-network {
+	margin-inline-start: auto;
+}
+
+.fc-router .fc-feature {
+	margin-top: 16px;
+}
+
+.fc-router .fc-form {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+	gap: 12px;
+	margin-top: 14px;
+}
+
+.fc-router [hidden] {
+	display: none;
+}
+
+.fc-router .fc-form .fc-actions,
+.fc-router .fc-form .fc-feedback {
+	grid-column: 1 / -1;
+	margin-top: 0;
+}
+
+.fc-router .fc-field {
+	display: grid;
+	gap: 5px;
+	min-width: 0;
+}
+
+.fc-router .fc-input {
+	box-sizing: border-box;
+	width: 100%;
+	min-height: 44px;
+	border: 1px solid var(--fc-border);
+	border-radius: 10px;
+	padding: 7px 10px;
+	background: var(--fc-surface);
+	color: var(--fc-text);
+}
+
+.fc-router .fc-login {
+	margin-top: 16px;
+}
+
+.fc-router .fc-login summary {
+	color: var(--fc-primary);
+	cursor: pointer;
+	padding-block: 8px;
+	font-weight: 650;
+}
+
+.fc-router .fc-input:focus-visible,
+.fc-router .fc-login summary:focus-visible {
+	outline: 2px solid var(--fc-primary);
+	outline-offset: 2px;
+}
+
+@media (max-width: 500px) {
+	.fc-router .fc-network {
+		margin-inline-start: 0;
+	}
+}
+
+.fc-router .fc-network-warning {
+	color: var(--fc-error);
+}
+
+.fc-router .fc-version {
+	color: var(--fc-muted);
+	font-size: .85rem;
+	white-space: nowrap;
+}

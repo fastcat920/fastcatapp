@@ -1,0 +1,35 @@
+#!/bin/sh
+set -eu
+umask 077
+state=/etc/fastcat-router
+run=/tmp/fastcat-router
+service=/etc/init.d/fastcat-router
+app=/usr/bin/fastcat-router
+if cmp -s "$state/runtime.next.yaml" "$state/runtime.yaml"; then
+	rm -f "$state/runtime.next.yaml"
+	exit 0
+fi
+# A successful refresh must not turn on a service that the operator stopped.
+if ! test -e /sys/class/net/fc-tun; then
+	mv "$state/runtime.next.yaml" "$state/runtime.yaml"
+	exit 0
+fi
+cp "$state/runtime.yaml" "$state/runtime.previous.yaml"
+mv "$state/runtime.next.yaml" "$state/runtime.yaml"
+if "$service" restart; then
+	for attempt in $(seq 1 12); do
+		if test -e /sys/class/net/fc-tun && test -f "$run/core.ready"; then
+			[ "${1:-}" != device ] || exit 0
+			lan=$(ubus call network.interface.lan status | jsonfilter -e '@["ipv4-address"][0].address')
+			if test -n "$lan" && "$app" -health-proxy "http://$lan:7890" health; then
+				exit 0
+			fi
+			break
+		fi
+		sleep 1
+	done
+fi
+mv "$state/runtime.previous.yaml" "$state/runtime.yaml"
+"$service" restart
+echo 'New profile failed the proxy connectivity check; restored the previous profile' >&2
+exit 1

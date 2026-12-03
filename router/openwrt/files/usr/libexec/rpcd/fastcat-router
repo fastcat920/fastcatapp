@@ -1,0 +1,124 @@
+#!/bin/sh
+run=/tmp/fastcat-router
+state=/etc/fastcat-router
+app=/usr/bin/fastcat-router
+lockfile=/var/lock/fastcat-router-sync.lock
+
+case "$1:$2" in
+	list:)
+		echo '{"status":{},"start":{},"stop":{},"sync":{},"nodes":{},"devices":{},"platform":{},"select":{"group":"","node":""},"delay":{"group":"","node":""},"device":{"ip":"","policy":""},"login":{"api":"","email":"","password":"","origin":""}}'
+		;;
+	call:status)
+		. /usr/share/libubox/jshn.sh
+		json_init
+		version=$(cat /usr/share/fastcat-router/version 2>/dev/null)
+		[ -z "$version" ] || json_add_string version "$version"
+		if ip -4 route show default | grep -q '^default ' ||
+		   ip -6 route show default | grep -q '^default '; then
+			json_add_boolean wan 1
+		else
+			json_add_boolean wan 0
+		fi
+		json_add_boolean controller "$([ -S "$run/control.sock" ] && echo 1 || echo 0)"
+		case "$(cat "$run/web-login.state" 2>/dev/null)" in
+			pending|ok|keys|failed) json_add_string loginState "$(cat "$run/web-login.state")" ;;
+		esac
+		if [ -e /sys/class/net/fc-tun ]; then
+			json_add_boolean running 1
+		else
+			json_add_boolean running 0
+		fi
+		if [ -s /etc/fastcat-router/session.json ]; then
+			json_add_boolean configured 1
+		else
+			json_add_boolean configured 0
+		fi
+		if [ -e /etc/fastcat-router/device-blocked ]; then
+			json_add_boolean blocked 1
+		else
+			json_add_boolean blocked 0
+		fi
+		if [ -s /etc/fastcat-router/runtime.yaml ]; then
+			json_add_boolean ready 1
+		else
+			json_add_boolean ready 0
+		fi
+		updated=$(date -r /etc/fastcat-router/plan.json +%s 2>/dev/null)
+		case "$updated" in ''|*[!0-9]*) ;; *) json_add_int planUpdated "$updated" ;; esac
+		json_add_string plan "$(cat /etc/fastcat-router/plan.json 2>/dev/null)"
+		json_dump
+		;;
+	call:start|call:stop)
+		if ! lock -n "$lockfile"; then echo '{"ok":false}'; exit 0; fi
+		trap 'lock -u "$lockfile"' EXIT
+		if /etc/init.d/fastcat-router "$2" >/dev/null 2>&1; then
+			echo '{"ok":true}'
+		else
+			echo '{"ok":false}'
+		fi
+		;;
+	call:sync)
+		if [ -s /etc/fastcat-router/session.json ] && [ -x /tmp/fastcat-router/core ]; then
+			setsid /usr/libexec/fastcat-router-sync </dev/null >/dev/null 2>&1 &
+			echo '{"ok":true}'
+		else
+			echo '{"ok":false}'
+		fi
+		;;
+	call:platform)
+		if [ ! -s "$state/session.json" ]; then echo '{}'; exit 0; fi
+		umask 077
+		mkdir -p "$run" && chmod 700 "$run" || { echo '{}'; exit 0; }
+		if ! lock -n /var/lock/fastcat-router-platform.lock; then echo '{}'; exit 0; fi
+		trap 'lock -u /var/lock/fastcat-router-platform.lock' EXIT
+		now=$(date +%s)
+		checked=$(date -r "$run/platform.json" +%s 2>/dev/null || echo 0)
+		if [ "$checked" -gt "$now" ] || [ "$((now - checked))" -ge 60 ]; then
+			if "$app" -dir "$state" platform-status >/dev/null 2>&1; then
+				printf '%s\n' '{"available":true}' >"$run/platform.json"
+			else
+				printf '%s\n' '{"available":false}' >"$run/platform.json"
+			fi
+		fi
+		cat "$run/platform.json"
+		;;
+	call:nodes|call:devices)
+		printf '{"action":"%s"}' "$2" |
+			"$app" -dir "$state" -runtime-home "$run" control 2>/dev/null || echo '{}'
+		;;
+	call:select|call:delay|call:device)
+		. /usr/share/libubox/jshn.sh
+		IFS= read -r request || [ -n "$request" ]
+		json_load "$request" || { echo '{"ok":false}'; exit 0; }
+		json_add_string action "$2"
+		if [ "$2" != delay ]; then
+			if ! lock -n "$lockfile"; then echo '{"ok":false}'; exit 0; fi
+			trap 'lock -u "$lockfile"' EXIT
+		fi
+		if [ "$2" = delay ]; then
+			json_dump | "$app" -dir "$state" -runtime-home "$run" control 2>/dev/null || echo '{}'
+		elif { [ "$2" != device ] || /usr/libexec/fastcat-router-core-prepare >/dev/null 2>&1; } &&
+		     json_dump | "$app" -dir "$state" -core "$run/core" -runtime-home "$run" control 2>/dev/null &&
+		     { [ "$2" != device ] || /usr/libexec/fastcat-router-apply device >/dev/null 2>&1; }; then
+			echo '{"ok":true}'
+		else
+			echo '{"ok":false}'
+		fi
+		;;
+	call:login)
+		IFS= read -r request || [ -n "$request" ]
+		if ! lock -n "$lockfile"; then echo '{"ok":false}'; exit 0; fi
+		umask 077
+		if ! mkdir -p "$run" || ! chmod 700 "$run" || ! printf '%s\n' pending >"$run/web-login.state"; then
+			lock -u "$lockfile"
+			echo '{"ok":false}'
+			exit 0
+		fi
+		(
+			trap 'lock -u "$lockfile"' EXIT
+			printf '%s' "$request" | /usr/libexec/fastcat-router-web-login
+		) </dev/null >/dev/null 2>&1 &
+		echo '{"ok":true}'
+		;;
+	*) exit 1 ;;
+esac
