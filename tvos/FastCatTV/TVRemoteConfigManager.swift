@@ -20,6 +20,23 @@ struct TVConfigSource: Sendable {
   init(_ url: URL, emergency: Bool = false) { self.url = url; self.emergency = emergency }
 }
 
+enum TVLatencyDisplaySettings {
+  static let displayNumberKey = "fastcat.latency.displayNumber"
+  static let discountPercentKey = "fastcat.latency.displayDiscountPercent"
+
+  static func apply(from json: [String: Any]) {
+    let latency = json["latency"] as? [String: Any]
+    let displayNumber = latency?["display_number"] as? Bool ?? false
+    let rawDiscount = latency?["display_discount_percent"]
+    let discount: Int
+    if let value = rawDiscount as? NSNumber { discount = min(max(value.intValue, 0), 90) }
+    else if let value = rawDiscount as? String, let parsed = Int(value.trimmingCharacters(in: .whitespacesAndNewlines)) { discount = min(max(parsed, 0), 90) }
+    else { discount = 0 }
+    UserDefaults.standard.set(displayNumber, forKey: displayNumberKey)
+    UserDefaults.standard.set(discount, forKey: discountPercentKey)
+  }
+}
+
 struct TVRemoteSelection: Codable, Sendable {
   let raw: Data
   let verifiedAt: Date
@@ -217,6 +234,7 @@ actor TVRemoteConfigManager {
       let record = try await task.value
       let json = try decode(record.raw)
       guard id == refreshID else { return resolvedConfig ?? json }
+      TVLatencyDisplaySettings.apply(from: json)
       resolvedSelection = record; resolvedConfig = json; checkedAt = now()
       remoteConfirmed = !record.cached
       usingStaleCache = record.cached && now().timeIntervalSince(record.verifiedAt) > Self.freshAge

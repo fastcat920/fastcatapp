@@ -5,6 +5,10 @@
   "domains": [
     "https://panel.example.com"
   ],
+  "latency": {
+    "display_number": false,
+    "display_discount_percent": 0
+  },
   "contact": {
     "fastcat_support": {
       "enabled": false,

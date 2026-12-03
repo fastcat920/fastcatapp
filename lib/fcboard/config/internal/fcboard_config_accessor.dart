@@ -65,6 +65,9 @@ class FCboardConfigAccessor {
   // 设备网关地址列表（远程配置 gateway_urls/gateway_url，OSS 可远程切换）
   List<String> _gatewayUrls = [];
 
+  bool _latencyDisplayNumber = false;
+  int _latencyDisplayDiscountPercent = 0;
+
   // 事件流
   final StreamController<ParsedConfiguration> _configStreamController =
       StreamController<ParsedConfiguration>.broadcast();
@@ -83,6 +86,10 @@ class FCboardConfigAccessor {
 
   /// 当前状态
   ConfigAccessorState get state => _state;
+
+  bool get latencyDisplayNumber => _latencyDisplayNumber;
+
+  int get latencyDisplayDiscountPercent => _latencyDisplayDiscountPercent;
 
   /// 是否正在加载
   bool get isLoading => _state == ConfigAccessorState.loading;
@@ -164,7 +171,8 @@ class FCboardConfigAccessor {
 
   bool _hasCompleteRuntimeRoute(Map<String, dynamic> config) {
     final hasBusinessRoute = PanelConfiguration.rawEntries(config['panels'])
-        .any((item) => _isHttpEndpoint(item is Map ? item['url']?.toString() : null));
+        .any((item) =>
+            _isHttpEndpoint(item is Map ? item['url']?.toString() : null));
 
     final gatewayValues = <dynamic>[];
     final gatewayUrls = config['gateway_urls'];
@@ -401,6 +409,23 @@ class FCboardConfigAccessor {
           (contact['telegram_group'] as String?)?.isNotEmpty == true
               ? contact['telegram_group'] as String
               : contact['telegram'] as String? ?? '';
+
+      _latencyDisplayNumber = false;
+      _latencyDisplayDiscountPercent = 0;
+      final latency = configData['latency'];
+      if (latency is Map) {
+        final rawDisplayNumber = latency['display_number'];
+        _latencyDisplayNumber = rawDisplayNumber is bool
+            ? rawDisplayNumber
+            : rawDisplayNumber?.toString().toLowerCase() == 'true';
+        final rawDiscount = latency['display_discount_percent'];
+        final parsedDiscount = rawDiscount is num
+            ? rawDiscount.toInt()
+            : int.tryParse(rawDiscount?.toString().trim() ?? '');
+        if (parsedDiscount != null) {
+          _latencyDisplayDiscountPercent = parsedDiscount.clamp(0, 90).toInt();
+        }
+      }
 
       // 提取 api_prefix（可选，默认 /api/v1）
       final rawApiPrefix = configData['api_prefix'] as String?;

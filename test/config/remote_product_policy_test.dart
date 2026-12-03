@@ -18,7 +18,7 @@ void main() {
       'ticket': {'imgbb_api_key': 'obsolete'},
     })!;
     expect(normalized.containsKey('features'), false);
-    expect(normalized.containsKey('latency'), false);
+    expect(normalized['latency'], {'display_discount_percent': 90});
     expect(normalized.containsKey('ticket'), false);
     expect(FCboardConfig.isJoinGroupEnabled, false);
     expect(FCboardConfig.isTicketsEnabled, false);
@@ -29,15 +29,33 @@ void main() {
     expect(FCboardConfig.isDevicesEnabled, true);
     expect(FCboardConfig.isBalanceEnabled, true);
   });
+
+  test('latency display settings accept numeric mode and discount', () {
+    final normalized = ConfigurationParser().extractConfigFromRemoteResult({
+      'domains': ['https://panel.example.com'],
+      'latency': {
+        'display_number': true,
+        'display_discount_percent': 20,
+      },
+    })!;
+    expect(normalized['latency'], {
+      'display_number': true,
+      'display_discount_percent': 20,
+    });
+  });
   test(
       'complete OSS template has independent modern configuration for every client',
       () {
     final json = jsonDecode(
         File('docs/updating/remote-config-plaintext.example.json')
             .readAsStringSync()) as Map<String, dynamic>;
-    for (final key in ['features', 'ticket', 'latency']) {
+    for (final key in ['features', 'ticket']) {
       expect(json.containsKey(key), false);
     }
+    expect(json['latency'], {
+      'display_number': false,
+      'display_discount_percent': 0,
+    });
     expect((json['contact'] as Map).containsKey('crisp_website_id'), false);
     final update =
         UpdateRichConfig.fromJson(Map<String, dynamic>.from(json['update']));

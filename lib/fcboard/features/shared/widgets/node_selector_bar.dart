@@ -145,13 +145,16 @@ class _NodeSelectorBarState extends ConsumerState<NodeSelectorBar> {
       }
       return _buildEmptyState(context);
     }
-    final preferred = ref.watch(currentProfileProvider.select((p) => p?.currentGroupName));
+    final preferred =
+        ref.watch(currentProfileProvider.select((p) => p?.currentGroupName));
     final visible = groups.where((g) => mode == Mode.global
         ? g.name == GroupName.GLOBAL.name
         : g.hidden != true && g.name != GroupName.GLOBAL.name);
-    final group = visible.where((g) => g.name == preferred).firstOrNull ?? visible.firstOrNull;
+    final group = visible.where((g) => g.name == preferred).firstOrNull ??
+        visible.firstOrNull;
     if (group == null) return _buildEmptyState(context);
-    final selected = ref.watch(getSelectedProxyNameProvider(group.name)) ?? group.now;
+    final selected =
+        ref.watch(getSelectedProxyNameProvider(group.name)) ?? group.now;
     final proxy = group.all.where((p) => p.name == selected).firstOrNull;
     if (proxy == null) return _buildEmptyState(context);
     _checkNodeChange(proxy);
@@ -453,7 +456,7 @@ class _DelayBadge extends ConsumerWidget {
     final delay = ref.watch(getDelayResultProvider(proxyName: proxyName));
     return Padding(
       padding: const EdgeInsets.only(right: 6),
-      child: LatencyIndicator(
+      child: ConfiguredLatencyIndicator(
         delayValue: delay?.value,
         timedOut: delay?.effectiveFailureKind == DelayFailureKind.timeout,
       ),

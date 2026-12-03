@@ -34,6 +34,7 @@ type controlRequest struct {
 	Node   string `json:"node"`
 	IP     string `json:"ip"`
 	Policy string `json:"policy"`
+	Mode   string `json:"mode"`
 }
 
 func control(directory, core, runtimeHome string) error {
@@ -42,6 +43,25 @@ func control(directory, core, runtimeHome string) error {
 		return errors.New("invalid control request")
 	}
 	profile := filepath.Join(directory, "runtime.yaml")
+	if request.Action == "settings" {
+		active, err := os.ReadFile(profile)
+		if err != nil {
+			return err
+		}
+		next, err := coreconfig.SetMode(active, request.Mode)
+		if err != nil {
+			return err
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
+		if err := coreconfig.Validate(ctx, core, runtimeHome, next); err != nil {
+			return err
+		}
+		if err := writePrivate(directory, "runtime.next.yaml", next); err != nil {
+			return err
+		}
+		return json.NewEncoder(os.Stdout).Encode(map[string]any{"ok": true, "mode": request.Mode})
+	}
 	switch request.Action {
 	case "devices", "device":
 		active, err := os.ReadFile(profile)

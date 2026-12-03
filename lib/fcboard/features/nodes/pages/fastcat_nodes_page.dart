@@ -33,6 +33,7 @@ class _FastCatNodesPageState extends ConsumerState<FastCatNodesPage> {
     final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
     return scale <= 1 ? 74 : 88 * scale;
   }
+
   static const Duration _minimumTestingIndicatorDuration =
       Duration(milliseconds: 200);
   final ScrollController _scrollController = ScrollController();
@@ -748,7 +749,7 @@ class _DelayBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _LatencyTapTarget(
-      content: LatencyIndicator(
+      content: ConfiguredLatencyIndicator(
         delayValue: testing ? 0 : (node.delayMs == 0 ? null : node.delayMs),
         timedOut: node.timedOut,
       ),

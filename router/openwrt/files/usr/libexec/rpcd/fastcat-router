@@ -6,12 +6,12 @@ lockfile=/var/lock/fastcat-router-sync.lock
 
 case "$1:$2" in
 	list:)
-		echo '{"status":{},"start":{},"stop":{},"sync":{},"nodes":{},"devices":{},"platform":{},"select":{"group":"","node":""},"delay":{"group":"","node":""},"device":{"ip":"","policy":""},"login":{"api":"","email":"","password":"","origin":""}}'
+		echo '{"status":{},"start":{},"stop":{},"sync":{},"settings":{"mode":""},"autostart":{"enabled":false},"nodes":{},"devices":{},"platform":{},"select":{"group":"","node":""},"delay":{"group":"","node":""},"device":{"ip":"","policy":""},"login":{"api":"","email":"","password":"","origin":""}}'
 		;;
 	call:status)
 		. /usr/share/libubox/jshn.sh
 		json_init
-		version=$(cat /usr/share/fastcat-router/version 2>/dev/null)
+		version=$(tr -d '\r\n' </usr/share/fastcat-router/version 2>/dev/null)
 		[ -z "$version" ] || json_add_string version "$version"
 		if ip -4 route show default | grep -q '^default ' ||
 		   ip -6 route show default | grep -q '^default '; then
@@ -46,7 +46,25 @@ case "$1:$2" in
 		updated=$(date -r /etc/fastcat-router/plan.json +%s 2>/dev/null)
 		case "$updated" in ''|*[!0-9]*) ;; *) json_add_int planUpdated "$updated" ;; esac
 		json_add_string plan "$(cat /etc/fastcat-router/plan.json 2>/dev/null)"
+		mode=$(sed -n 's/^mode:[[:space:]]*//p' /etc/fastcat-router/runtime.yaml 2>/dev/null | head -n 1)
+		[ -z "$mode" ] || json_add_string routingMode "$mode"
+		if /etc/init.d/fastcat-router enabled >/dev/null 2>&1; then
+			json_add_boolean autoStart 1
+		else
+			json_add_boolean autoStart 0
+		fi
 		json_dump
+		;;
+	call:autostart)
+		. /usr/share/libubox/jshn.sh
+		IFS= read -r request || [ -n "$request" ]
+		json_load "$request" || { echo '{"ok":false}'; exit 0; }
+		json_get_var enabled enabled
+		case "$enabled" in
+			1|true) /etc/init.d/fastcat-router enable && echo '{"ok":true}' ;;
+			0|false) /etc/init.d/fastcat-router disable && echo '{"ok":true}' ;;
+			*) echo '{"ok":false}' ;;
+		esac
 		;;
 	call:start|call:stop)
 		if ! lock -n "$lockfile"; then echo '{"ok":false}'; exit 0; fi
@@ -81,6 +99,24 @@ case "$1:$2" in
 			fi
 		fi
 		cat "$run/platform.json"
+		;;
+	call:settings)
+		if ! lock -n "$lockfile"; then echo '{"ok":false}'; exit 0; fi
+		trap 'lock -u "$lockfile"' EXIT
+		if [ ! -x "$run/core" ]; then
+			/usr/libexec/fastcat-router-core-prepare >/dev/null 2>&1 || { echo '{"ok":false}'; exit 0; }
+		fi
+		. /usr/share/libubox/jshn.sh
+		IFS= read -r request || [ -n "$request" ]
+		json_load "$request" || { echo '{"ok":false}'; exit 0; }
+		json_add_string action settings
+		json_dump | "$app" -dir "$state" -core "$run/core" -runtime-home "$run" control 2>/dev/null |
+			grep -q '"ok":true' || { echo '{"ok":false}'; exit 0; }
+		if /usr/libexec/fastcat-router-apply >/dev/null 2>&1; then
+			echo '{"ok":true}'
+		else
+			echo '{"ok":false}'
+		fi
 		;;
 	call:nodes|call:devices)
 		printf '{"action":"%s"}' "$2" |

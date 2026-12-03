@@ -113,6 +113,20 @@ func SetDevicePolicy(runtime []byte, ip, policy string) ([]byte, error) {
 	return withDeviceRules(config, policies)
 }
 
+// SetMode changes Mihomo's global routing mode while preserving the panel
+// subscription and Router-owned device policy rules.
+func SetMode(runtime []byte, mode string) ([]byte, error) {
+	if mode != "rule" && mode != "global" && mode != "direct" {
+		return nil, errors.New("invalid routing mode")
+	}
+	var config map[string]any
+	if yaml.Unmarshal(runtime, &config) != nil || config == nil {
+		return nil, errors.New("invalid Router YAML")
+	}
+	config["mode"] = mode
+	return yaml.Marshal(config)
+}
+
 func withDeviceRules(config map[string]any, policies map[string]string) ([]byte, error) {
 	if len(policies) == 0 {
 		delete(config, devicePolicyField)

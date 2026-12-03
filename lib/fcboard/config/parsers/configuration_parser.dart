@@ -66,7 +66,8 @@ class ConfigValidator {
         !json.containsKey('subscription')) {
       errors.add(ValidationError(
         field: 'root',
-        message: 'Configuration must contain at least one of: domains, panels, proxy, ws, update, onlineSupport, subscription',
+        message:
+            'Configuration must contain at least one of: domains, panels, proxy, ws, update, onlineSupport, subscription',
         type: ValidationErrorType.missingField,
       ));
       return errors;
@@ -151,7 +152,8 @@ class ConfigValidator {
           ));
         }
 
-        if (!itemMap.containsKey('description') || itemMap['description'] is! String) {
+        if (!itemMap.containsKey('description') ||
+            itemMap['description'] is! String) {
           errors.add(ValidationError(
             field: 'panels.$provider[$i].description',
             message: 'Panel item must have a valid description field',
@@ -165,7 +167,8 @@ class ConfigValidator {
   }
 
   /// 验证服务列表
-  List<ValidationError> _validateServiceList(dynamic serviceList, String serviceType) {
+  List<ValidationError> _validateServiceList(
+      dynamic serviceList, String serviceType) {
     final errors = <ValidationError>[];
 
     if (serviceList is! List) {
@@ -198,7 +201,8 @@ class ConfigValidator {
         ));
       }
 
-      if (!itemMap.containsKey('description') || itemMap['description'] is! String) {
+      if (!itemMap.containsKey('description') ||
+          itemMap['description'] is! String) {
         errors.add(ValidationError(
           field: '$serviceType[$i].description',
           message: 'Service item must have a valid description field',
@@ -207,8 +211,9 @@ class ConfigValidator {
       }
 
       // 代理服务需要protocol字段
-      if (serviceType == 'proxy' && 
-          (!itemMap.containsKey('protocol') || itemMap['protocol'] is! String)) {
+      if (serviceType == 'proxy' &&
+          (!itemMap.containsKey('protocol') ||
+              itemMap['protocol'] is! String)) {
         errors.add(ValidationError(
           field: '$serviceType[$i].protocol',
           message: 'Proxy item must have a valid protocol field',
@@ -246,7 +251,7 @@ class ConfigValidator {
       }
 
       final itemMap = item;
-      
+
       // 验证必填字段
       if (!itemMap.containsKey('url') || itemMap['url'] is! String) {
         errors.add(ValidationError(
@@ -256,7 +261,8 @@ class ConfigValidator {
         ));
       }
 
-      if (!itemMap.containsKey('description') || itemMap['description'] is! String) {
+      if (!itemMap.containsKey('description') ||
+          itemMap['description'] is! String) {
         errors.add(ValidationError(
           field: 'onlineSupport[$i].description',
           message: 'Online support item must have a valid description field',
@@ -264,7 +270,8 @@ class ConfigValidator {
         ));
       }
 
-      if (!itemMap.containsKey('apiBaseUrl') || itemMap['apiBaseUrl'] is! String) {
+      if (!itemMap.containsKey('apiBaseUrl') ||
+          itemMap['apiBaseUrl'] is! String) {
         errors.add(ValidationError(
           field: 'onlineSupport[$i].apiBaseUrl',
           message: 'Online support item must have a valid apiBaseUrl field',
@@ -272,7 +279,8 @@ class ConfigValidator {
         ));
       }
 
-      if (!itemMap.containsKey('wsBaseUrl') || itemMap['wsBaseUrl'] is! String) {
+      if (!itemMap.containsKey('wsBaseUrl') ||
+          itemMap['wsBaseUrl'] is! String) {
         errors.add(ValidationError(
           field: 'onlineSupport[$i].wsBaseUrl',
           message: 'Online support item must have a valid wsBaseUrl field',
@@ -281,7 +289,8 @@ class ConfigValidator {
       }
 
       // 验证URL格式
-      if (itemMap.containsKey('apiBaseUrl') && itemMap['apiBaseUrl'] is String) {
+      if (itemMap.containsKey('apiBaseUrl') &&
+          itemMap['apiBaseUrl'] is String) {
         final apiUrl = itemMap['apiBaseUrl'] as String;
         if (!_isValidHttpUrl(apiUrl)) {
           errors.add(ValidationError(
@@ -311,7 +320,8 @@ class ConfigValidator {
   bool _isValidHttpUrl(String url) {
     try {
       final uri = Uri.parse(url);
-      return (uri.scheme == 'http' || uri.scheme == 'https') && uri.host.isNotEmpty;
+      return (uri.scheme == 'http' || uri.scheme == 'https') &&
+          uri.host.isNotEmpty;
     } catch (e) {
       return false;
     }
@@ -329,25 +339,24 @@ class ConfigValidator {
 }
 
 /// 配置解析器
-/// 
+///
 /// 负责解析JSON配置数据并转换为结构化的配置对象
 class ConfigurationParser {
   final ConfigValidator _validator;
 
-  ConfigurationParser({ConfigValidator? validator}) 
+  ConfigurationParser({ConfigValidator? validator})
       : _validator = validator ?? ConfigValidator();
 
   /// 从JSON数据解析配置
   ParsedConfiguration parseFromJson(
-    Map<String, dynamic> json, 
+    Map<String, dynamic> json,
   ) {
     try {
       // 验证配置格式
       if (!_validator.validateConfiguration(json)) {
         final errors = _validator.getValidationErrors(json);
         throw ConfigurationParseException(
-          'Configuration validation failed: ${errors.map((e) => e.toString()).join(', ')}'
-        );
+            'Configuration validation failed: ${errors.map((e) => e.toString()).join(', ')}');
       }
 
       return ParsedConfiguration.fromJson(json);
@@ -381,7 +390,8 @@ class ConfigurationParser {
   /// 支持两种格式：
   ///   新格式（Flux 风格）：{"domains": ["https://..."]}
   ///   旧格式：{"panels": {"fcboard": [{"url": "...", "description": "..."}]}}
-  Map<String, dynamic>? extractConfigFromRemoteResult(Map<String, dynamic> remoteResult) {
+  Map<String, dynamic>? extractConfigFromRemoteResult(
+      Map<String, dynamic> remoteResult) {
     // 新格式（Flux 风格）：domains 数组
     if (remoteResult.containsKey('domains')) {
       final domains = remoteResult['domains'] as List<dynamic>? ?? [];
@@ -389,13 +399,26 @@ class ConfigurationParser {
       final normalized = <String, dynamic>{
         'panels': {
           PanelConfiguration.configKey: domains
-              .map((url) => {'url': url.toString(), 'description': url.toString()})
+              .map((url) =>
+                  {'url': url.toString(), 'description': url.toString()})
               .toList(),
         },
       };
 
       // 保留当前支持的远程字段（announcement、contact 等）
-      for (final key in ['announcement', 'maintenance', 'update', 'contact', 'config_version', 'gateway_urls', 'gateway_url', 'subscription', 'api_prefix', 'legal']) {
+      for (final key in [
+        'announcement',
+        'maintenance',
+        'update',
+        'contact',
+        'config_version',
+        'gateway_urls',
+        'gateway_url',
+        'subscription',
+        'api_prefix',
+        'legal',
+        'latency'
+      ]) {
         if (remoteResult.containsKey(key)) {
           normalized[key] = remoteResult[key];
         }
@@ -421,7 +444,8 @@ class ConfigurationParser {
           if (remoteResult.containsKey('legal')) 'legal': remoteResult['legal'],
           'panels': {
             PanelConfiguration.configKey: panelUrls
-                .map((url) => {'url': url.toString(), 'description': url.toString()})
+                .map((url) =>
+                    {'url': url.toString(), 'description': url.toString()})
                 .toList(),
           },
         };
@@ -432,25 +456,27 @@ class ConfigurationParser {
   }
 
   /// 合并多个配置数据
-  Map<String, dynamic> _mergeConfigurations(List<Map<String, dynamic>> configs) {
+  Map<String, dynamic> _mergeConfigurations(
+      List<Map<String, dynamic>> configs) {
     final merged = <String, dynamic>{};
-    
+
     for (final config in configs) {
       if (!_validator.validateConfiguration(config)) {
         continue; // 跳过无效配置
       }
-      
+
       // 合并panels
       if (config.containsKey('panels')) {
         final panels = config['panels'] as Map<String, dynamic>;
-        final existingPanels = (merged['panels'] as Map<String, dynamic>?) ?? {};
-        
+        final existingPanels =
+            (merged['panels'] as Map<String, dynamic>?) ?? {};
+
         panels.forEach((provider, panelList) {
           final existingList = (existingPanels[provider] as List?) ?? [];
           final newList = panelList as List;
           existingPanels[provider] = [...existingList, ...newList];
         });
-        
+
         merged['panels'] = existingPanels;
       }
 
@@ -477,29 +503,31 @@ class ConfigurationParser {
 
       // 合并订阅配置
       if (config.containsKey('subscription')) {
-        final existingSubscription = (merged['subscription'] as Map<String, dynamic>?) ?? {};
+        final existingSubscription =
+            (merged['subscription'] as Map<String, dynamic>?) ?? {};
         final newSubscription = config['subscription'] as Map<String, dynamic>;
-        
+
         // 合并urls数组
         if (newSubscription.containsKey('urls')) {
           final existingUrls = (existingSubscription['urls'] as List?) ?? [];
           final newUrls = newSubscription['urls'] as List;
           existingSubscription['urls'] = [...existingUrls, ...newUrls];
         }
-        
+
         // 合并其他字段
         newSubscription.forEach((key, value) {
           if (key != 'urls') {
             existingSubscription[key] = value;
           }
         });
-        
+
         merged['subscription'] = existingSubscription;
       }
 
       // 合并元数据
       if (config.containsKey('metadata')) {
-        final existingMetadata = (merged['metadata'] as Map<String, dynamic>?) ?? {};
+        final existingMetadata =
+            (merged['metadata'] as Map<String, dynamic>?) ?? {};
         final newMetadata = config['metadata'] as Map<String, dynamic>;
         merged['metadata'] = {...existingMetadata, ...newMetadata};
       }
@@ -507,5 +535,4 @@ class ConfigurationParser {
 
     return merged;
   }
-
 }

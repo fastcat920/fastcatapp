@@ -81,8 +81,10 @@ The current clients consume one publishing format only: signed `fastcat-config-v
    `REMOTE_CONFIG_PUBLIC_KEY`; keep the private key only in the backend/publisher.
 4. Verify online loading and offline signed cache restoration before release.
 
-Current business configuration no longer uses `features`, `ticket`, latency display
-discounts, Crisp or Salesmartly. FastCat Support is the only integrated support
+Current business configuration no longer uses `features`, `ticket`, Crisp or
+Salesmartly. Latency display is controlled by the optional `latency` object:
+`display_number` selects the numeric style, and `display_discount_percent` only
+adjusts the displayed numeric text. FastCat Support is the only integrated support
 platform. Update settings are independent under `update.platforms`, including `tvos`; Android phones and Android TV share `android`; old `update.latest` and global release notes/minimum
 versions are not consumed.
 

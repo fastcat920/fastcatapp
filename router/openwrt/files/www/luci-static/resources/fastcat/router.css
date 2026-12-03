@@ -296,6 +296,78 @@
 	margin-top: 14px;
 }
 
+.fc-router .fc-node-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+	gap: 12px;
+	grid-column: 1 / -1;
+}
+
+.fc-router .fc-node-card {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-width: 0;
+	min-height: 76px;
+	padding: 13px 15px;
+	text-align: start;
+	font: inherit;
+	color: var(--fc-text);
+	background: var(--fc-surface);
+	border: 1px solid var(--fc-border);
+	border-radius: 15px;
+	cursor: pointer;
+}
+
+.fc-router .fc-node-card:hover,
+.fc-router .fc-node-card.fc-selected {
+	border-color: var(--fc-primary);
+	box-shadow: 0 0 0 2px color-mix(in srgb, var(--fc-primary) 25%, transparent);
+}
+
+.fc-router .fc-node-radio {
+	flex: 0 0 20px;
+	width: 20px;
+	height: 20px;
+	border: 2px solid var(--fc-muted);
+	border-radius: 50%;
+}
+
+.fc-router .fc-node-card.fc-selected .fc-node-radio {
+	border: 6px solid var(--fc-primary);
+}
+
+.fc-router .fc-node-card-body {
+	display: grid;
+	gap: 5px;
+	min-width: 0;
+}
+
+.fc-router .fc-node-card-body strong {
+	overflow-wrap: anywhere;
+}
+
+.fc-router .fc-node-card-meta {
+	color: var(--fc-muted);
+	font-size: .84rem;
+}
+
+.fc-router .fc-check-field {
+	display: flex;
+	align-items: center;
+	gap: 9px;
+	min-height: 44px;
+	padding: 7px 10px;
+	border: 1px solid var(--fc-border);
+	border-radius: 10px;
+}
+
+.fc-router .fc-check-field input {
+	width: 18px;
+	height: 18px;
+	accent-color: var(--fc-primary);
+}
+
 .fc-router [hidden] {
 	display: none;
 }

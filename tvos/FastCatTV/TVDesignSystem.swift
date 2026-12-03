@@ -460,10 +460,24 @@ struct TVLatencyIndicator: View {
   private var failed: Bool { (delay ?? 1) < 0 }
   private var active: Int { failed ? 1 : ((delay ?? 0) >= 500 ? 2 : 3) }
   private var color: Color { failed ? TVTheme.danger : (active == 2 ? TVTheme.warning : TVTheme.success) }
+  private var displayNumber: Bool { UserDefaults.standard.bool(forKey: TVLatencyDisplaySettings.displayNumberKey) }
+  private var displayDelay: Int? {
+    guard let delay, delay > 0 else { return delay }
+    let discount = min(max(UserDefaults.standard.integer(forKey: TVLatencyDisplaySettings.discountPercentKey), 0), 90)
+    return max(1, delay * (100 - discount) / 100)
+  }
   var body: some View {
     Group {
       if testing { TVLatencySpinner() }
       else if delay == nil || delay == 0 { Image(systemName: "bolt.fill").font(.system(size: tv(22))).foregroundStyle(TVTheme.primary) }
+      else if displayNumber {
+        Text(failed ? "Timeout" : "\(displayDelay ?? delay!)ms")
+          .font(TVFont.medium(12))
+          .foregroundStyle(color)
+          .padding(.horizontal, tv(5)).padding(.vertical, tv(3))
+          .background(color.opacity(0.1))
+          .clipShape(RoundedRectangle(cornerRadius: tv(4), style: .continuous))
+      }
       else {
         Canvas { context, size in
           let w = size.width * 0.21

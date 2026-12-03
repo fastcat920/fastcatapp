@@ -59,7 +59,6 @@ class _FCboardConfigProvider implements ConfigProviderInterface {
   _FCboardConfigProvider(this.accessor);
 
   @override
-
   @override
   String getApiPrefix() => accessor.getApiPrefix();
 
@@ -444,7 +443,8 @@ class FCboardConfig {
     }
     // 候选列表已耗尽，触发后台重新竞速（供下次使用）
     // ignore: avoid_print
-    print('[FCboardConfig] ⚠️ 所有 ${_orderedCandidates.length} 个候选均已失败，触发后台重新竞速');
+    print(
+        '[FCboardConfig] ⚠️ 所有 ${_orderedCandidates.length} 个候选均已失败，触发后台重新竞速');
     _refreshRacingInBackground();
     return null;
   }
@@ -685,6 +685,12 @@ class FCboardConfig {
   /// 为空字符串表示未配置，回退到 API /api/v1/user/comm/config 的 telegram_discuss_link
   static LegalLinks get legalLinks =>
       _instance?.legalLinks ?? const LegalLinks();
+
+  static bool get latencyDisplayNumber =>
+      _instance?.latencyDisplayNumber ?? false;
+
+  static int get latencyDisplayDiscountPercent =>
+      _instance?.latencyDisplayDiscountPercent ?? 0;
 
   static String get telegramGroupUrl => _instance?.telegramGroupUrl ?? '';
 

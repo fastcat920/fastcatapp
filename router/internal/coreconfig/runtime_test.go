@@ -65,3 +65,21 @@ func TestDevicePolicySurvivesSubscriptionAndCanBeRemoved(t *testing.T) {
 		t.Fatal("accepted subnet in single-device policy")
 	}
 }
+
+func TestSetModePreservesRouterSettings(t *testing.T) {
+	original := []byte("mode: rule\nmixed-port: 7890\nfastcat-device-policies: {192.168.2.4: proxy}\n")
+	updated, err := SetMode(original, "global")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var config map[string]any
+	if err := yaml.Unmarshal(updated, &config); err != nil {
+		t.Fatal(err)
+	}
+	if config["mode"] != "global" || config["mixed-port"] != 7890 || config["fastcat-device-policies"] == nil {
+		t.Fatalf("mode update dropped local settings: %#v", config)
+	}
+	if _, err := SetMode(original, "invalid"); err == nil {
+		t.Fatal("accepted invalid routing mode")
+	}
+}

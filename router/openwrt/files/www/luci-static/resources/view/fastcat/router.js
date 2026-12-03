@@ -19,6 +19,8 @@ const selectNode = routerCall('select', ['group', 'node']);
 const testNode = routerCall('delay', ['group', 'node']);
 const saveDevice = routerCall('device', ['ip', 'policy']);
 const login = routerCall('login', ['api', 'email', 'password', 'origin']);
+const saveSettings = routerCall('settings', ['mode']);
+const saveAutoStart = routerCall('autostart', ['enabled']);
 
 const zh = {
 	'LAN proxy': '局域网代理', 'Subscription': '套餐用量', 'Account': '账号',
@@ -54,7 +56,10 @@ const zh = {
 	'Sign-in failed. Check your account, platform URL and subscription.': '登录未完成，请检查账号、平台地址和订阅。',
 	'No subscription data yet': '暂无套餐数据', 'Remaining': '剩余流量',
 	'Used': '已用', 'Total': '总量', 'Expires': '到期时间',
-	'Last synced': '最近同步', 'Once a session is saved, you can refresh the subscription here.': '登录后可在此刷新订阅。'
+	'Last synced': '最近同步', 'Once a session is saved, you can refresh the subscription here.': '登录后可在此刷新订阅。',
+	'Settings': '设置', 'Routing mode': '代理模式', 'Rule mode': '智能分流', 'Global mode': '全局代理',
+	'Direct mode': '直接连接', 'Start at boot': '开机自启', 'Apply settings': '保存设置',
+	'Settings saved': '设置已保存', 'Settings failed': '设置保存失败'
 };
 
 function label(text) {
@@ -129,16 +134,28 @@ return view.extend({
 		const nodeStatus = E('p', { 'class': 'fc-feedback', role: 'status' });
 		const deviceStatus = E('p', { 'class': 'fc-feedback', role: 'status' });
 		const loginStatus = E('p', { 'class': 'fc-feedback', role: 'status' });
-		const nodePicker = E('select', { 'class': 'fc-input' });
+		const nodePicker = E('select', { 'class': 'fc-input', hidden: true });
+		const nodeGrid = E('div', { 'class': 'fc-node-grid' });
 		const useNode = button('Use node', 'fc-primary');
 		const checkDelay = button('Test latency', 'fc-secondary');
 		const currentNode = element('p', 'fc-description');
-		const nodeForm = E('div', { 'class': 'fc-form' }, [field('Node', nodePicker)]);
+		const nodeForm = E('div', { 'class': 'fc-form' }, [nodeGrid, nodePicker]);
 		let nodeGroup = null;
 		let nodesLoading = false;
 		let nextNodesCheck = 0;
 		let nextPlatformCheck = 0;
 		let platformAvailable = null;
+		const routingMode = E('select', { 'class': 'fc-input' }, [
+			['rule', 'Rule mode'], ['global', 'Global mode'], ['direct', 'Direct mode']
+		].map(([value, text]) => E('option', { value }, label(text))));
+		const autoStart = E('input', { type: 'checkbox' });
+		const settingsStatus = E('p', { 'class': 'fc-feedback', role: 'status' });
+		const settingsButton = button('Apply settings', 'fc-primary', 'submit');
+		const settingsForm = E('form', { 'class': 'fc-form fc-settings-form' }, [
+			field('Routing mode', routingMode),
+			E('label', { 'class': 'fc-check-field' }, [autoStart, element('span', 'fc-label', label('Start at boot'))]),
+			E('div', { 'class': 'fc-actions' }, [settingsButton]), settingsStatus
+		]);
 
 		const devicePicker = E('select', { 'class': 'fc-input' });
 		const deviceIP = input('text', { required: '', placeholder: '192.168.1.123' });
@@ -223,6 +240,9 @@ return view.extend({
 			}
 			deviceForm.hidden = !(state && state.ready);
 			applyPolicy.disabled = !loadedDevices;
+			settingsForm.hidden = !(state && state.configured);
+			if (state && state.routingMode && document.activeElement !== routingMode) routingMode.value = state.routingMode;
+			autoStart.checked = !!(state && state.autoStart);
 
 			quota.replaceChildren(...planView(state && state.plan));
 		}
@@ -259,6 +279,18 @@ return view.extend({
 			const group = nodeGroup;
 			nodePicker.replaceChildren(...(group?.all || []).map(value => E('option', { value }, value)));
 			nodePicker.value = group?.all?.includes(preferred) ? preferred : group?.now || group?.all[0] || '';
+			nodeGrid.replaceChildren(...(group?.all || []).map(value => {
+				const card = E('button', { type: 'button', 'class': 'fc-node-card' }, [
+					E('span', { 'class': 'fc-node-radio', 'aria-hidden': 'true' }),
+					E('span', { 'class': 'fc-node-card-body' }, [
+						E('strong', {}, value),
+						E('span', { 'class': 'fc-node-card-meta' }, value === group?.now ? label('Current node') : label('Use node'))
+					])
+				]);
+				card.dataset.node = value;
+				card.classList.toggle('fc-selected', value === nodePicker.value);
+				return card;
+			}));
 			currentNode.textContent = group ? label('Current node') + ' · ' + (group.now || '—')
 				: label('No selectable nodes');
 			useNode.disabled = checkDelay.disabled = !nodePicker.value;
@@ -301,6 +333,13 @@ return view.extend({
 		}
 
 		nodePicker.addEventListener('change', () => notice(nodeStatus, ''));
+		nodeGrid.addEventListener('click', event => {
+			const card = event.target.closest('.fc-node-card');
+			if (!card) return;
+			nodePicker.value = card.dataset.node || '';
+			nodeGrid.querySelectorAll('.fc-node-card').forEach(item => item.classList.toggle('fc-selected', item === card));
+			notice(nodeStatus, '');
+		});
 		useNode.addEventListener('click', async () => {
 			const group = nodeGroup?.name, node = nodePicker.value;
 			if (!group || !node) return;
@@ -338,6 +377,17 @@ return view.extend({
 				await loadDevices();
 			} catch (_) { notice(deviceStatus, 'The operation failed. Check the system log.', true); }
 			finally { applyPolicy.disabled = false; }
+		});
+		settingsForm.addEventListener('submit', async event => {
+			event.preventDefault();
+			settingsButton.disabled = true;
+			try {
+				if (!(await saveSettings(routingMode.value))?.ok) throw new Error();
+				if (!(await saveAutoStart(autoStart.checked))?.ok) throw new Error();
+				notice(settingsStatus, 'Settings saved');
+				await refresh();
+			} catch (_) { notice(settingsStatus, 'Settings failed', true); }
+			finally { settingsButton.disabled = false; }
 		});
 		loginForm.addEventListener('submit', async event => {
 			event.preventDefault();
@@ -421,7 +471,7 @@ return view.extend({
 		void refresh();
 
 		return E('div', { 'class': 'fc-router' }, [
-			E('link', { rel: 'stylesheet', href: L.resource('fastcat/router.css') + '?v=6' }),
+			E('link', { rel: 'stylesheet', href: L.resource('fastcat/router.css') + '?v=7' }),
 			E('div', { 'class': 'fc-header' }, [
 				E('img', { src: L.resource('fastcat/logo.png'), alt: '', width: 48, height: 48 }),
 				E('h2', {}, 'FastCat Router'), version, network
@@ -453,6 +503,9 @@ return view.extend({
 			E('section', { 'class': 'fc-card fc-feature' }, [
 				E('h3', {}, label('Choose node')), currentNode, nodeForm,
 				E('div', { 'class': 'fc-actions' }, [useNode, checkDelay]), nodeStatus
+			]),
+			E('section', { 'class': 'fc-card fc-feature' }, [
+				E('h3', {}, label('Settings')), settingsForm
 			]),
 			E('section', { 'class': 'fc-card fc-feature' }, [
 				E('h3', {}, label('Device routing')),
