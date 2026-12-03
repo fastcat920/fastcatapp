@@ -111,6 +111,21 @@ func handoffDarwinTun(c *net.UnixConn, fd int) error {
 }
 
 func validateDarwinTunSocket(fd int) error {
+	// utun is an AF_SYSTEM socket. SO_RCVBUF is not a portable validity
+	// check for that socket family and can fail even when the descriptor is
+	// ready for packet I/O. The old check caused the client to close the
+	// handoff socket before acknowledging ownership, which made launchd log a
+	// misleading "broken pipe" while sending the ready byte.
+	if _, err := unix.FcntlInt(uintptr(fd), unix.F_GETFD, 0); err != nil {
+		return err
+	}
+	if address, err := unix.Getsockname(fd); err == nil {
+		if _, ok := address.(*unix.SockaddrCtl); ok {
+			return nil
+		}
+	}
+	// Keep the receive-buffer check for ordinary sockets used by the
+	// handoff regression tests and for rejecting a flushed descriptor.
 	size, err := unix.GetsockoptInt(fd, unix.SOL_SOCKET, unix.SO_RCVBUF)
 	if err != nil {
 		return err
