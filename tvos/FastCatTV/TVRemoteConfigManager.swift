@@ -176,7 +176,7 @@ actor TVRemoteConfigManager {
     let minimum = platformMin
     let belowMinimum = !minimum.isEmpty && isNewerVersion(current: current, latest: minimum)
     let minBuild = (platform["min_supported_build"] as? NSNumber)?.intValue ?? Int(cleanString(platform["min_supported_build"])) ?? 0
-    let force = remoteConfirmed && ((platform["force"] as? Bool == true) || belowMinimum || (sameVersion && currentBuild < minBuild))
+    let force = remoteConfirmed && (belowMinimum || (sameVersion && currentBuild < minBuild))
 
     return TVUpdateInfo(
       latestVersion: latest,

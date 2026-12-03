@@ -1,4 +1,4 @@
-//go:build !android && !ios && cgo
+//go:build !android && !ios && !macos_packet_tunnel && cgo
 
 package main
 

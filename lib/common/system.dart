@@ -65,18 +65,28 @@ class System {
   }
 
   Future<bool> checkIsAdmin() async {
-    final corePath = appPath.corePath.replaceAll(' ', '\\\\ ');
+    final corePath = appPath.corePath;
     if (Platform.isWindows) {
       final result = await windows?.checkService();
       return result == WindowsHelperServiceStatus.running;
     } else if (Platform.isMacOS) {
-      final result = await Process.run('stat', ['-f', '%Su:%Sg %Sp', corePath]);
-      final output = result.stdout.trim();
-      if (output.startsWith('root:admin') && output.contains('rws')) {
-        return true;
-      }
       return false;
     } else if (Platform.isLinux) {
+      final getcap = ['/usr/sbin/getcap', '/sbin/getcap']
+          .where((path) => File(path).existsSync())
+          .firstOrNull;
+      if (getcap != null) {
+        final caps = await Process.run(getcap, [corePath]);
+        final spec =
+            caps.stdout.toString().trim().split(RegExp(r'\s+')).last.split('=');
+        if (caps.exitCode == 0 &&
+            spec.length == 2 &&
+            spec.first.split(',').contains('cap_net_admin') &&
+            spec.last.contains('e') &&
+            spec.last.contains('p')) {
+          return true;
+        }
+      }
       final result = await Process.run('stat', ['-c', '%U:%G %A', corePath]);
       final output = result.stdout.trim();
       if (output.startsWith('root:') && output.contains('rws')) {
@@ -91,7 +101,7 @@ class System {
     if (Platform.isAndroid || Platform.isIOS) {
       return AuthorizeCode.error;
     }
-    final corePath = appPath.corePath.replaceAll(' ', '\\\\ ');
+    final corePath = appPath.corePath;
     final isAdmin = await checkIsAdmin();
     if (isAdmin) {
       return AuthorizeCode.none;
@@ -102,36 +112,50 @@ class System {
       if (result == true) {
         return AuthorizeCode.success;
       }
-      return AuthorizeCode.error;
+      return AuthorizeCode.helperFailed;
     }
 
-    if (Platform.isMacOS) {
-      // chown/chmod 会破坏 codesign 签名，必须重新签名，否则 macOS 会 SIGTERM 杀进程
-      final shell =
-          'chown root:admin $corePath && chmod +sx $corePath && codesign --force --sign - $corePath';
-      final arguments = [
-        "-e",
-        'do shell script "$shell" with administrator privileges',
-      ];
-      final result = await Process.run("osascript", arguments);
-      if (result.exitCode != 0) {
-        return AuthorizeCode.error;
+    if (Platform.isLinux) {
+      final setcap = ['/usr/sbin/setcap', '/sbin/setcap']
+          .where((path) => File(path).existsSync())
+          .firstOrNull;
+      if (setcap == null || !File('/usr/bin/sudo').existsSync()) {
+        return AuthorizeCode.toolsMissing;
       }
-      return AuthorizeCode.success;
-    } else if (Platform.isLinux) {
-      final shell = Platform.environment['SHELL'] ?? 'bash';
       final password = await globalState.showCommonDialog<String>(
         child: InputDialog(
           title: appLocalizations.pleaseInputAdminPassword,
+          obscureText: true,
+          keyboardType: TextInputType.visiblePassword,
           value: '',
         ),
       );
-      final arguments = [
-        "-c",
-        'echo "$password" | sudo -S chown root:root "$corePath" && echo "$password" | sudo -S chmod +sx "$corePath"'
-      ];
-      final result = await Process.run(shell, arguments);
-      if (result.exitCode != 0) {
+      if (password == null || password.isEmpty) return AuthorizeCode.cancelled;
+      final process = await Process.start('/usr/bin/sudo', [
+        '-S',
+        '-p',
+        '',
+        '--',
+        setcap,
+        'cap_net_admin,cap_net_raw=ep',
+        corePath
+      ]);
+      final stdout = process.stdout.drain<void>();
+      final stderr =
+          process.stderr.transform(const SystemEncoding().decoder).join();
+      try {
+        process.stdin.writeln(password);
+        await process.stdin.close();
+      } on IOException {
+        // sudo can exit before reading stdin.
+      }
+      await stdout;
+      final reason = (await stderr).toLowerCase();
+      if (await process.exitCode != 0) {
+        if (reason.contains('read-only file system'))
+          return AuthorizeCode.readOnly;
+        if (reason.contains('operation not permitted'))
+          return AuthorizeCode.policyDenied;
         return AuthorizeCode.error;
       }
       return AuthorizeCode.success;

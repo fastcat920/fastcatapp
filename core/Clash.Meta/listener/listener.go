@@ -28,8 +28,10 @@ import (
 
 var (
 	newTunListener = sing_tun.New
-	allowLan       = false
-	bindAddress    = "*"
+	// Set once by the host before starting listeners.
+	OnTunReadFailure func(*sing_tun.Listener)
+	allowLan         = false
+	bindAddress      = "*"
 
 	socksListener       *socks.Listener
 	socksUDPListener    *socks.UDPListener
@@ -79,14 +81,32 @@ type Ports struct {
 func TunListenerReady() bool {
 	tunMux.Lock()
 	defer tunMux.Unlock()
-	return tunLister != nil
+	return tunLister != nil && !tunLister.ReadFailed()
+}
+
+// ActiveTunRoute returns the current adapter and its diagnostic destination atomically.
+func ActiveTunRoute() (string, string) {
+	tunMux.Lock()
+	defer tunMux.Unlock()
+	if tunLister == nil {
+		return "", ""
+	}
+	return tunLister.Config().Device, tunLister.RouteProbe()
 }
 
 func GetTunConf() LC.Tun {
+	tunMux.Lock()
+	defer tunMux.Unlock()
 	if tunLister == nil {
 		return LastTunConf
 	}
 	return tunLister.Config()
+}
+
+func LastTunConfig() LC.Tun {
+	tunMux.Lock()
+	defer tunMux.Unlock()
+	return LastTunConf
 }
 
 func GetTuicConf() LC.TuicServer {
@@ -448,11 +468,10 @@ func ReCreateTProxy(port int, tunnel C.Tunnel) {
 	log.Infoln("TProxy server listening at: %s", tproxyListener.Address())
 }
 
-func ReCreateMixed(port int, tunnel C.Tunnel) {
+func ReCreateMixed(port int, tunnel C.Tunnel) (err error) {
 	mixedMux.Lock()
 	defer mixedMux.Unlock()
 
-	var err error
 	defer func() {
 		if err != nil {
 			log.Errorln("Start Mixed(http+socks) server error: %s", err.Error())
@@ -489,21 +508,25 @@ func ReCreateMixed(port int, tunnel C.Tunnel) {
 		return
 	}
 
-	mixedListener, err = mixed.New(addr, tunnel)
-	if err != nil {
-		return
+	if !shouldTCPIgnore {
+		mixedListener, err = mixed.New(addr, tunnel)
+		if err != nil {
+			return err
+		}
 	}
-
-	mixedUDPLister, err = socks.NewUDP(addr, tunnel)
-	if err != nil {
-		mixedListener.Close()
-		return
+	if !shouldUDPIgnore {
+		mixedUDPLister, err = socks.NewUDP(addr, tunnel)
+		if err != nil {
+			mixedListener.Close()
+			mixedListener = nil
+			return err
+		}
 	}
-
 	log.Infoln("Mixed(http+socks) proxy listening at: %s", mixedListener.Address())
+	return nil
 }
 
-func ReCreateTun(tunConf LC.Tun, tunnel C.Tunnel) {
+func ReCreateTun(tunConf LC.Tun, tunnel C.Tunnel) (err error) {
 	tunConf.Sort()
 
 	tunMux.Lock()
@@ -512,7 +535,6 @@ func ReCreateTun(tunConf LC.Tun, tunnel C.Tunnel) {
 		tunMux.Unlock()
 	}()
 
-	var err error
 	defer func() {
 		if err != nil {
 			log.Errorln("Start TUN listening error: %s", err.Error())
@@ -520,7 +542,7 @@ func ReCreateTun(tunConf LC.Tun, tunnel C.Tunnel) {
 		}
 	}()
 
-	if tunConf.Equal(LastTunConf) {
+	if tunConf.Equal(LastTunConf) && (tunLister == nil || !tunLister.ReadFailed()) {
 		if tunLister != nil { // some default value in dialer maybe changed when config reload, reset at here
 			tunLister.OnReload()
 		}
@@ -538,8 +560,16 @@ func ReCreateTun(tunConf LC.Tun, tunnel C.Tunnel) {
 		return
 	}
 	tunLister = lister
+	if onFailure := OnTunReadFailure; onFailure != nil {
+		go func() {
+			if lister.WaitForPacketReadFailure() != nil {
+				onFailure(lister)
+			}
+		}()
+	}
 
 	log.Infoln("[TUN] Tun adapter listening at: %s", tunLister.Address())
+	return nil
 }
 
 func PatchTunnel(tunnels []LC.Tunnel, tunnel C.Tunnel) {
@@ -727,11 +757,23 @@ func genAddr(host string, port int, allowLan bool) string {
 
 func closeTunListener() {
 	if tunLister != nil {
-		tunLister.Close()
+		if err := tunLister.Close(); err != nil {
+			log.Warnln("[TUN] adapter cleanup failed: %v", err)
+		}
 		tunLister = nil
 	}
 }
 
 func Cleanup() {
+	tunMux.Lock()
+	defer tunMux.Unlock()
 	closeTunListener()
+}
+
+// Called with the host's lifecycle lock held. A fault from a retired adapter
+// must never stop a replacement that has already taken ownership of routing.
+func IsFailedTunCurrent(lister *sing_tun.Listener) bool {
+	tunMux.Lock()
+	defer tunMux.Unlock()
+	return tunLister == lister && lister.ReadFailed()
 }

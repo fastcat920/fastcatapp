@@ -1,4 +1,4 @@
-import 'package:fl_clash/xboard/core/core.dart';
+import 'package:fl_clash/fcboard/core/core.dart';
 import 'dart:io';
 
 import 'package:fl_clash/common/common.dart';

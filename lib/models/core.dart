@@ -15,6 +15,8 @@ abstract mixin class AppMessageListener {
   void onRequest(Connection connection) {}
 
   void onLoaded(String providerName) {}
+
+  void onTunReadFailure() {}
 }
 
 // abstract mixin class ServiceMessageListener {

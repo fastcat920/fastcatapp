@@ -28,6 +28,9 @@ class ClashMessage {
             case AppMessageType.loaded:
               listener.onLoaded(m.data);
               break;
+            case AppMessageType.tunReadFailure:
+              listener.onTunReadFailure();
+              break;
           }
         }
       },

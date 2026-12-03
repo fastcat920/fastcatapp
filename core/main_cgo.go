@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && !fastcat_mac_validation
 
 package main
 

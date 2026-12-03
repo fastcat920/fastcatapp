@@ -1,11 +1,8 @@
-# XBoard-Mihomo 客户端配置示例
+# FCboard-Mihomo 客户端配置示例
 # 复制此文件为 config.yaml 并填写你的信息
 #
 # 快速开始：只需修改 remote_config.sources[0].url，填入你托管的 config.json 地址
 
-# 面板类型：xboard 或 v2board
-# 必须与远程 config.json 中的 panel_type 字段一致
-panel_type: xboard
 
 # 客服平台本地兜底。远程配置 contact.fastcat_support 优先。
 contact_fallback:

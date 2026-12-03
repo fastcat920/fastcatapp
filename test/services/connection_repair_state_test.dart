@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:fl_clash/controller.dart';
 import 'package:fl_clash/providers/providers.dart';
+import 'package:fl_clash/services/connection_timing.dart';
 import 'package:fl_clash/services/core_switch_status.dart';
 import 'package:fl_clash/state.dart';
 import 'package:flutter/material.dart';
@@ -24,7 +25,7 @@ class _SessionExitController extends AppController {
   bool stopSucceeds = true;
 
   @override
-  Future<bool> updateStatus(bool isStart) async {
+  Future<bool> updateStatus(bool isStart, {ConnectionTiming? timing}) async {
     stops.add(isCoreSwitching);
     return stopSucceeds;
   }

@@ -95,6 +95,18 @@ class ClashCore {
     return await clashInterface.updateConfig(updateParams);
   }
 
+  Future<String> updateRoutingMode(Mode mode) {
+    const timeout = Duration(seconds: 10);
+    return clashInterface.invoke<String>(
+      method: ActionMethod.updateConfig,
+      data: json.encode({
+        'mode': mode.name,
+        'deadlineUnixMs': DateTime.now().add(timeout).millisecondsSinceEpoch,
+      }),
+      timeout: timeout,
+    );
+  }
+
   Future<String> updateLogLevel(LogLevel level) =>
       clashInterface.invoke<String>(
         method: ActionMethod.updateConfig,
@@ -380,9 +392,7 @@ class ClashCore {
     return int.parse(value);
   }
 
-  resetTraffic() {
-    clashInterface.resetTraffic();
-  }
+  Future<bool> resetTraffic() => clashInterface.resetTraffic();
 
   startLog() {
     clashInterface.startLog();

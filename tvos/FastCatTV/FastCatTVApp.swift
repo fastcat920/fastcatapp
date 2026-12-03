@@ -52,22 +52,10 @@ private struct TVPrivacyNotice: View {
         TVTheme.background.ignoresSafeArea()
         VStack(alignment: .leading, spacing: tv(20)) {
           Text(tvText("VPN 数据使用说明", "VPN Data Use", language: language)).font(TVFont.medium(26))
-          HStack(alignment: .top, spacing: tv(32)) {
-            ScrollView {
-              Text(tvText(
-                "账号与设备：邮箱、账号标识、设备标识及设备信息用于登录、设备限制和会话管理。\n\n套餐信息：套餐及流量用量用于提供服务。\n\nVPN 流量：客户端与所选节点处理目标地址、DNS 查询和网络流量，以完成转发和分流。\n\n服务检测会联系配置中的业务与网关服务。详细的数据收集、保存、第三方处理和删除规则，请阅读隐私政策。",
-                "Account and devices: Your email, account identifier, device identifier and device information support sign-in, device limits and session management.\n\nPlan information: Plan details and traffic usage support service delivery.\n\nVPN traffic: The client and selected server process destination addresses, DNS queries and network traffic to route your connections.\n\nService checks contact the configured business and gateway services. Read the Privacy Policy for collection, retention, third-party processing and deletion rules.", language: language))
-                .font(TVFont.regular(17)).lineSpacing(tv(5)).frame(maxWidth: .infinity, alignment: .leading)
-            }.focusable()
-            VStack(spacing: tv(12)) {
-              Text(tvText(showTerms ? "服务条款" : "隐私政策", showTerms ? "Terms of Service" : "Privacy Policy", language: language)).font(TVFont.medium(18))
-              TVQRCodeView(payload: policyURL).padding(tv(12)).background(.white).frame(width: tv(200), height: tv(200))
-              Text(tvText("用手机扫描二维码阅读完整内容", "Scan with your phone to read the full document", language: language)).font(TVFont.regular(13))
-                .multilineTextAlignment(.center).frame(width: tv(220))
-
-            }
+          ViewThatFits(in: .vertical) {
+            noticeContent.fixedSize(horizontal: false, vertical: true)
+            ScrollView { noticeContent }.focusable()
           }
-          if declined { Text(tvText("可以退出应用；继续前不会进入登录或连接界面。", "You may leave the app. Sign-in and connection screens remain unavailable until you continue.", language: language)).font(TVFont.regular(14)) }
           HStack(spacing: tv(20)) {
             TVFocusButton(cornerRadius: TVTheme.compactRadius, action: { showTerms = false }) { _ in
               Text(tvText("阅读隐私政策", "Read Privacy Policy", language: language)).font(TVFont.regular(16)).padding(tv(16))
@@ -76,23 +64,43 @@ private struct TVPrivacyNotice: View {
               Text(tvText("阅读服务条款", "Read Terms of Service", language: language)).font(TVFont.regular(16)).padding(tv(16))
             }
           }
+          if declined { Text(tvText("可以退出应用；继续前不会进入登录或连接界面。", "You may leave the app. Sign-in and connection screens remain unavailable until you continue.", language: language)).font(TVFont.regular(14)) }
           HStack(spacing: tv(20)) {
             if !reviewing {
               TVFocusButton(cornerRadius: TVTheme.compactRadius, action: { declined = true }) { _ in
-                Text(tvText("暂不使用", "Not now", language: language)).font(TVFont.regular(16)).foregroundStyle(TVTheme.danger).padding(tv(16))
+                Text(tvText("暂不同意", "Not now", language: language)).font(TVFont.regular(16)).foregroundStyle(TVTheme.danger).padding(tv(16))
               }
             }
             TVFocusButton(cornerRadius: TVTheme.compactRadius, autofocus: true, action: onContinue) { _ in
               Text(tvText(reviewing ? "返回" : "同意并继续", reviewing ? "Back" : "Agree and Continue", language: language))
-                .font(TVFont.medium(16)).padding(tv(16)).background(TVTheme.primary).foregroundStyle(TVTheme.onPrimary)
+                .font(TVFont.medium(16)).padding(tv(16))
+                .background(TVTheme.primary, in: RoundedRectangle(cornerRadius: TVTheme.compactRadius))
+                .foregroundStyle(TVTheme.onPrimary)
             }
           }
-
-        }.padding(tv(44)).foregroundStyle(TVTheme.textPrimary)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .padding(tv(44))
+        .foregroundStyle(TVTheme.textPrimary)
       }
     }
     .task(id: showTerms) { policyURL = await TVRemoteConfigManager.shared.legalURL(terms: showTerms) }
     .onExitCommand { if reviewing { onContinue() } else { declined = true } }
+  }
+
+  private var noticeContent: some View {
+    HStack(alignment: .top, spacing: tv(32)) {
+      Text(tvText(
+        "账号与设备：邮箱、账号标识、设备标识及设备信息用于登录、设备限制和会话管理。\n\n套餐信息：套餐及流量用量用于提供服务。\n\nVPN 流量：客户端与所选节点处理目标地址、DNS 查询和网络流量，以完成转发和分流。\n\n服务检测会联系配置中的业务与网关服务。详细的数据收集、保存、第三方处理和删除规则，请阅读隐私政策。",
+        "Account and devices: Your email, account identifier, device identifier and device information support sign-in, device limits and session management.\n\nPlan information: Plan details and traffic usage support service delivery.\n\nVPN traffic: The client and selected server process destination addresses, DNS queries and network traffic to route your connections.\n\nService checks contact the configured business and gateway services. Read the Privacy Policy for collection, retention, third-party processing and deletion rules.", language: language))
+        .font(TVFont.regular(17)).lineSpacing(tv(5)).frame(maxWidth: .infinity, alignment: .leading)
+      VStack(spacing: tv(12)) {
+        Text(tvText(showTerms ? "服务条款" : "隐私政策", showTerms ? "Terms of Service" : "Privacy Policy", language: language)).font(TVFont.medium(18))
+        TVQRCodeView(payload: policyURL).padding(tv(12)).background(.white).frame(width: tv(200), height: tv(200))
+        Text(tvText("用手机扫描二维码阅读完整内容", "Scan with your phone to read the full document", language: language)).font(TVFont.regular(13))
+          .multilineTextAlignment(.center).frame(width: tv(220))
+      }
+    }
   }
 }
 

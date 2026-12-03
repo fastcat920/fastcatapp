@@ -34,8 +34,12 @@ data object ServicePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         }
 
         "stopVpn" -> {
-            GlobalState.getCurrentVPNPlugin()?.handleStop()
-            result.success(true)
+            val vpn = GlobalState.getCurrentVPNPlugin()
+            if (vpn == null) {
+                result.success(true)
+            } else {
+                vpn.handleStop { stopped -> result.success(stopped) }
+            }
         }
 
         "init" -> {

@@ -5,6 +5,11 @@ import (
 	"net"
 	"net/netip"
 	"os"
+	"os/exec"
+	"strconv"
+	"strings"
+	"sync"
+	"sync/atomic"
 	"syscall"
 	"unsafe"
 
@@ -14,7 +19,6 @@ import (
 	"github.com/metacubex/sing/common"
 	"github.com/metacubex/sing/common/buf"
 	E "github.com/metacubex/sing/common/exceptions"
-	"github.com/metacubex/sing/common/shell"
 
 	"golang.org/x/net/route"
 	"golang.org/x/sys/unix"
@@ -39,6 +43,11 @@ type NativeTun struct {
 	inet6Address  [16]byte
 	routeSet      bool
 	writeMsgX     bool
+	closing       atomic.Bool
+	closeOnce     sync.Once
+	closeErr      error
+	batchReadMu   sync.Mutex
+	batchWriteMu  sync.Mutex
 }
 
 type iovecBuffer struct {
@@ -78,24 +87,33 @@ func (b *iovecBuffer) nextIovecsOutput(buffer *buf.Buffer) []unix.Iovec {
 	return b.iovecs
 }
 
+// An ordinary desktop core can obtain the configured descriptor from the
+// signed launch daemon. Packet Tunnel extensions continue supplying their fd.
+var acquireDarwinTun = openDarwinTun
+
+func openDarwinTun(options Options) (int, error) {
+	index, err := strconv.Atoi(strings.TrimPrefix(options.Name, "utun"))
+	if err != nil || index < 0 || index > 65535 || options.Name != fmt.Sprintf("utun%d", index) {
+		return -1, E.New("invalid utun name: ", options.Name)
+	}
+	fd, err := openCloseOnExecSocket(unix.AF_SYSTEM, unix.SOCK_DGRAM, 2)
+	if err != nil {
+		return -1, err
+	}
+	if err := create(fd, index, options.Name, options); err != nil {
+		unix.Close(fd)
+		return -1, err
+	}
+	return fd, nil
+}
+
 func New(options Options) (Tun, error) {
 	var tunFd int
 	batchSize := ((512 * 1024) / int(options.MTU)) + 1
 	if options.FileDescriptor == 0 {
-		ifIndex := -1
-		_, err := fmt.Sscanf(options.Name, "utun%d", &ifIndex)
+		var err error
+		tunFd, err = acquireDarwinTun(options)
 		if err != nil {
-			return nil, E.New("bad tun name: ", options.Name)
-		}
-
-		tunFd, err = unix.Socket(unix.AF_SYSTEM, unix.SOCK_DGRAM, 2)
-		if err != nil {
-			return nil, err
-		}
-
-		err = create(tunFd, ifIndex, options.Name, options)
-		if err != nil {
-			unix.Close(tunFd)
 			return nil, err
 		}
 		err = configure(tunFd, options.EXP_RecvMsgX, batchSize)
@@ -156,11 +174,25 @@ func init() {
 }
 
 func (t *NativeTun) Close() error {
-	defer flushDNSCache()
-	t.stopFd.Stop()
-	err := t.tunFile.Close()
-	t.stopFd.Close()
-	return err
+	t.closeOnce.Do(func() {
+		defer flushDNSCache()
+		t.closing.Store(true)
+		t.stopFd.Stop()
+		// Wait for raw I/O to leave the kernel before releasing descriptors
+		// which can be reused by the next connection.
+		t.batchReadMu.Lock()
+		defer t.batchReadMu.Unlock()
+		t.batchWriteMu.Lock()
+		defer t.batchWriteMu.Unlock()
+		t.closeErr = E.Errors(t.tunFile.Close(), t.stopFd.Close())
+		for i := range t.iovecs {
+			if buffer := t.iovecs[i].buffer; buffer != nil {
+				buffer.Release()
+				t.iovecs[i].buffer = nil
+			}
+		}
+	})
+	return t.closeErr
 }
 
 const utunControlName = "com.apple.net.utun_control"
@@ -337,6 +369,11 @@ func configure(tunFd int, recvMsgX bool, batchSize int) error {
 }
 
 func (t *NativeTun) BatchRead() ([]*buf.Buffer, error) {
+	t.batchReadMu.Lock()
+	defer t.batchReadMu.Unlock()
+	if t.closing.Load() {
+		return nil, os.ErrClosed
+	}
 	for i := 0; i < t.batchSize; i++ {
 		iovecs := t.iovecs[i].nextIovecs()
 		// Cannot clear only the length field. Older versions of the darwin kernel will check whether other data is empty.
@@ -372,6 +409,11 @@ func (t *NativeTun) BatchRead() ([]*buf.Buffer, error) {
 }
 
 func (t *NativeTun) BatchWrite(buffers []*buf.Buffer) error {
+	t.batchWriteMu.Lock()
+	defer t.batchWriteMu.Unlock()
+	if t.closing.Load() {
+		return os.ErrClosed
+	}
 	if !t.writeMsgX {
 		for i, buffer := range buffers {
 			t.iovecsOutput[i].nextIovecsOutput(buffer)
@@ -405,8 +447,24 @@ func (t *NativeTun) TXChecksumOffload() bool {
 	return false
 }
 
+func openCloseOnExecSocket(domain, typ, proto int) (int, error) {
+	// Darwin has no SOCK_CLOEXEC. A child inheriting the control socket
+	// keeps the utun interface and its routes alive after NativeTun.Close.
+	syscall.ForkLock.RLock()
+	defer syscall.ForkLock.RUnlock()
+	fd, err := unix.Socket(domain, typ, proto)
+	if err != nil {
+		return -1, err
+	}
+	if _, err := unix.FcntlInt(uintptr(fd), unix.F_SETFD, unix.FD_CLOEXEC); err != nil {
+		unix.Close(fd)
+		return -1, err
+	}
+	return fd, nil
+}
+
 func useSocket(domain, typ, proto int, block func(socketFd int) error) error {
-	socketFd, err := unix.Socket(domain, typ, proto)
+	socketFd, err := openCloseOnExecSocket(domain, typ, proto)
 	if err != nil {
 		return err
 	}
@@ -444,5 +502,8 @@ func addRoute(destination netip.Prefix, gateway netip.Addr) error {
 }
 
 func flushDNSCache() {
-	shell.Exec("dscacheutil", "-flushcache").Start()
+	cmd := exec.Command("/usr/bin/dscacheutil", "-flushcache")
+	if err := cmd.Start(); err == nil {
+		go func() { _ = cmd.Wait() }()
+	}
 }

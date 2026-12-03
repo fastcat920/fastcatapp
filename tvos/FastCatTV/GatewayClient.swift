@@ -118,6 +118,24 @@ struct TVNotice: Decodable, Identifiable {
   }
 }
 
+struct TVNewPeriodPreview: Decodable {
+  let eligible: Bool
+  let message: String?
+  let reason: String?
+  let resetAt: Int?
+  let currentExpiresAt: Int?
+  let newExpiresAt: Int?
+  let deductSeconds: Int?
+
+  enum CodingKeys: String, CodingKey {
+    case eligible, message, reason
+    case resetAt = "reset_at"
+    case currentExpiresAt = "current_expires_at"
+    case newExpiresAt = "new_expires_at"
+    case deductSeconds = "deduct_seconds"
+  }
+}
+
 struct TVSubscriptionSummary: Decodable {
   let planID: Int?
   let planName: String?
@@ -126,14 +144,21 @@ struct TVSubscriptionSummary: Decodable {
   let transferLimit: Int64
   let expiredAt: TimeInterval?
   let allowNewPeriod: Bool
+  let newPeriod: TVNewPeriodPreview?
   let nextResetAt: TimeInterval?
   let resetDay: Int?
   private let hasUsageCounters: Bool
 
+  var showNewPeriodAction: Bool {
+    allowNewPeriod && transferLimit > 0 && usedBytes >= transferLimit - transferLimit / 10
+  }
+
   var canStartNewPeriod: Bool {
-    let expiry = expiredAt.map { $0 > 10_000_000_000 ? $0 / 1000 : $0 }
-    return allowNewPeriod && transferLimit > 0 && remainingBytes == 0
-      && (expiry == nil || expiry == 0 || expiry! > Date().timeIntervalSince1970)
+    guard allowNewPeriod, let newPeriod, newPeriod.eligible,
+          let resetAt = newPeriod.resetAt, let expiresAt = newPeriod.currentExpiresAt,
+          newPeriod.newExpiresAt != nil, newPeriod.deductSeconds != nil else { return false }
+    let now = Date().timeIntervalSince1970
+    return Double(resetAt) > now && Double(expiresAt) > now
   }
 
   func hasAdvancedPeriod(since before: TVSubscriptionSummary) -> Bool {
@@ -147,6 +172,9 @@ struct TVSubscriptionSummary: Decodable {
 
   var usedBytes: Int64 { max(0, uploadedBytes + downloadedBytes) }
   var remainingBytes: Int64 { max(0, transferLimit - usedBytes) }
+  var hasVerifiedTraffic: Bool {
+    hasUsageCounters && transferLimit > 0 && uploadedBytes >= 0 && downloadedBytes >= 0
+  }
   var usageFraction: Double {
     guard transferLimit > 0 else { return 0 }
     return min(1, max(0, Double(usedBytes) / Double(transferLimit)))
@@ -165,6 +193,7 @@ struct TVSubscriptionSummary: Decodable {
     case transferLimit = "transfer_enable"
     case expiredAt = "expired_at"
     case allowNewPeriod = "allow_new_period"
+    case newPeriod = "new_period"
     case nextResetAt = "next_reset_at"
     case resetDay = "reset_day"
   }
@@ -177,6 +206,7 @@ struct TVSubscriptionSummary: Decodable {
     self.transferLimit = transferLimit
     self.expiredAt = expiredAt
     self.allowNewPeriod = allowNewPeriod
+    self.newPeriod = nil
     self.nextResetAt = nextResetAt
     self.resetDay = resetDay
     self.hasUsageCounters = true
@@ -192,6 +222,7 @@ struct TVSubscriptionSummary: Decodable {
     transferLimit = Int64(values.flexibleDouble(forKey: .transferLimit) ?? 0)
     expiredAt = values.flexibleDouble(forKey: .expiredAt)
     allowNewPeriod = values.flexibleBool(forKey: .allowNewPeriod) ?? false
+    newPeriod = try? values.decode(TVNewPeriodPreview.self, forKey: .newPeriod)
     nextResetAt = values.flexibleDouble(forKey: .nextResetAt)
     resetDay = values.flexibleInt(forKey: .resetDay)
     hasUsageCounters = values.flexibleDouble(forKey: .uploadedBytes) != nil
@@ -202,14 +233,35 @@ struct TVSubscriptionSummary: Decodable {
 struct GatewayClient {
   static let serviceRequestFailed = Notification.Name("fastcat.service.requestFailed")
   static let serviceRequestSucceeded = Notification.Name("fastcat.service.requestSucceeded")
+  enum SessionRejection: String {
+    case tokenExpired = "TOKEN_EXPIRED"
+    case deviceSessionExpired = "DEVICE_SESSION_EXPIRED"
+    case deviceSessionInvalid = "DEVICE_SESSION_INVALID"
+    case deviceKicked = "DEVICE_KICKED_BY_NEW_LOGIN"
+    case deviceRevoked = "DEVICE_REVOKED"
+
+    func message(language: String) -> String {
+      switch self {
+      case .deviceKicked:
+        return tvText("账号在其他设备登录，请重新登录。", "Your account signed in on another device. Please sign in again.", language: language)
+      case .deviceRevoked:
+        return tvText("此设备已被移除，请重新登录。", "This device was removed. Please sign in again.", language: language)
+      case .tokenExpired, .deviceSessionExpired, .deviceSessionInvalid:
+        return tvText("登录状态已失效，请重新登录。", "Your session has expired. Please sign in again.", language: language)
+      }
+    }
+  }
+
   enum GatewayError: LocalizedError {
-    case missingBaseURL, invalidResponse, unauthorized, server(String), temporarilyUnavailable(Int)
+    case missingBaseURL, invalidResponse, unauthorized, sessionTerminated(SessionRejection),
+      server(String), temporarilyUnavailable(Int)
     var errorDescription: String? {
       let language = UserDefaults.standard.string(forKey: TVLanguage.preferenceKey) ?? "system"
       switch self {
       case .missingBaseURL: return tvText("未配置服务地址", "Service address is not configured", language: language)
       case .invalidResponse: return tvText("服务响应无效", "Invalid server response", language: language)
-      case .unauthorized: return tvText("登录状态已失效，请重新登录", "Your session has expired. Please sign in again.", language: language)
+      case .unauthorized: return tvText("请求未获授权，请重试。", "Request was not authorized. Try again.", language: language)
+      case .sessionTerminated(let reason): return reason.message(language: language)
       case .server(let message): return message
       case .temporarilyUnavailable: return tvText("服务暂时不可用，请稍后重试", "Service temporarily unavailable. Please try again.", language: language)
       }
@@ -372,6 +424,10 @@ struct GatewayClient {
     await TVSubscriptionCache.shared.clearAll()
   }
 
+  static func clearCachedSubscription(token: String) async {
+    await TVSubscriptionCache.shared.clear(token: token)
+  }
+
   /// The panel returns the per-user subscription URL after authorization. The
   /// original authenticated envelope is cached; plaintext remains in memory.
   func downloadSubscription(token: String) async throws -> String {
@@ -384,8 +440,12 @@ struct GatewayClient {
     }
     let buildConfiguration = try TVBuildConfiguration.load()
     var queryItems = components.queryItems ?? []
-    queryItems.removeAll { $0.name == "flag" }
+    queryItems.removeAll { $0.name == "flag" || $0.name == "fc_fcn3" }
     queryItems.append(URLQueryItem(name: "flag", value: buildConfiguration.subscriptionFlag))
+    #if os(tvOS) && !targetEnvironment(simulator)
+    // The tvOS archive builds its packet tunnel core from the same revision.
+    queryItems.append(URLQueryItem(name: "fc_fcn3", value: "1"))
+    #endif
     components.queryItems = queryItems
     guard let url = components.url else { throw GatewayError.server("订阅链接无效") }
     var request = URLRequest(url: url)
@@ -424,10 +484,15 @@ struct GatewayClient {
 
   /// Changes the existing entitlement; does not create an order or checkout.
   /// This POST is deliberately never retried automatically.
-  func startNewPeriod(token: String) async throws {
+  func startNewPeriod(token: String, preview: TVNewPeriodPreview? = nil) async throws {
+    var body = ["operation_id": UUID().uuidString]
+    if let resetAt = preview?.resetAt, let expiresAt = preview?.currentExpiresAt {
+      body["preview_reset_at"] = String(resetAt)
+      body["preview_expires_at"] = String(expiresAt)
+    }
     try await sendVoidRequest(
       path: "/user/newPeriod", method: "POST",
-      body: AnyEncodable([String: String]()), authorization: token,
+      body: AnyEncodable(body), authorization: token,
       requireAcknowledgement: true
     )
   }
@@ -478,7 +543,9 @@ struct GatewayClient {
     }
     let (data, response) = try await performBusinessRequest(request)
     guard let http = response as? HTTPURLResponse else { throw GatewayError.invalidResponse }
-    if http.statusCode == 401 { throw GatewayError.unauthorized }
+    if let failure = Self.authorizationFailure(status: http.statusCode, data: data, authorization: authorization) {
+      throw failure
+    }
     if http.statusCode >= 500 || http.statusCode == 408 || http.statusCode == 429 {
       throw GatewayError.temporarilyUnavailable(http.statusCode)
     }
@@ -530,7 +597,28 @@ struct GatewayClient {
     }
     let (data, response) = try await performBusinessRequest(request)
     guard let http = response as? HTTPURLResponse else { throw GatewayError.invalidResponse }
-    if http.statusCode == 401 { throw GatewayError.unauthorized }
+    if let failure = Self.authorizationFailure(status: http.statusCode, data: data, authorization: authorization) {
+      throw failure
+    }
+    if requireAcknowledgement, path == "/user/newPeriod", [409, 422].contains(http.statusCode),
+       let body = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+       let code = body["error_code"] as? String {
+      let english = contentLanguage.lowercased().hasPrefix("en")
+      let message: String?
+      switch code {
+      case "NEW_PERIOD_PREVIEW_CHANGED":
+        message = english ? "Your subscription changed. Refresh and confirm again." : "套餐状态已变化，请刷新后重新确认。"
+      case "NEW_PERIOD_NOT_ALLOWED":
+        message = english ? "Starting the next period is unavailable." : "当前不可开启下一周期。"
+      case "NEW_PERIOD_INSUFFICIENT_DURATION":
+        message = english ? "Your subscription has insufficient time remaining." : "套餐剩余时长不足，无法开启下一周期。"
+      case "NEW_PERIOD_USAGE_TOO_LOW":
+        message = english ? "Use at least 90% of your plan data before starting the next period." : "已使用至少 90% 的套餐流量后，才能开启下一周期。"
+      default:
+        message = nil
+      }
+      if let message { throw GatewayError.server(message) }
+    }
     // A server error might occur after an irreversible mutation was applied.
     if requireAcknowledgement && (http.statusCode >= 500 || http.statusCode == 408) {
       throw GatewayError.invalidResponse
@@ -559,6 +647,26 @@ struct GatewayClient {
         throw GatewayError.invalidResponse
       }
     }
+  }
+
+  private static func authorizationFailure(status: Int, data: Data, authorization: String?) -> GatewayError? {
+    guard status == 401 || status == 403 else { return nil }
+    if authorization?.isEmpty == false,
+       let body = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+      if let code = body["code"] as? String, let reason = SessionRejection(rawValue: code) {
+        return .sessionTerminated(reason)
+      }
+      let message = (body["message"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
+      switch message {
+      case "You are not signed in or your session has expired",
+           "You are not signed in or your session has expired. Please sign in again.",
+           "未登录或登录已过期，请重新登录",
+           "未登录或登陆已过期":
+        return .sessionTerminated(.tokenExpired)
+      default: break
+      }
+    }
+    return status == 401 ? .unauthorized : nil
   }
 
   /// `URL.appending(path:)` percent-encodes `?`, which turns poll_token into
@@ -640,6 +748,11 @@ private actor TVSubscriptionCache {
   func clearAll() {
     guard let root = try? cacheRoot(), fileManager.fileExists(atPath: root.path) else { return }
     try? fileManager.removeItem(at: root)
+  }
+
+  func clear(token: String) {
+    guard let directory = try? cachePaths(token: token).directory else { return }
+    try? fileManager.removeItem(at: directory)
   }
 
   private func restoreFallback(from fallback: URL, paths: CachePaths) throws {

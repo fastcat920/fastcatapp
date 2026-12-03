@@ -15,6 +15,11 @@ part 'generated/app.g.dart';
 
 // ── Toggle ────────────────────────────────────────────────────────────────
 
+final desktopTunAuthorizationResultProvider = StateProvider<AuthorizeCode?>((ref) => null);
+
+final desktopTunNeedsAuthorizationProvider = StateProvider<bool>((ref) => false);
+final macTunSwitchingProvider = StateProvider<bool>((ref) => false);
+
 @riverpod
 class RealTunEnable extends _$RealTunEnable with AutoDisposeNotifierMixin {
   @override

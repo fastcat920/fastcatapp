@@ -45,6 +45,36 @@ void main() {
     );
   });
 
+  test('both directions carry the source selection over an older target choice',
+      () {
+    final rule = live.last.copyWith(now: 'HK1');
+    final global = live.first.copyWith(now: 'HK2');
+    expect(routeChoice(rule, global, live, {}), 'HK1');
+    expect(routeChoice(global, rule, live, {}), 'HK2');
+    expect(routeChoice(rule.copyWith(now: 'Auto'), global, live, {}), 'Auto');
+  });
+
+  test(
+      'offline GLOBAL uses profile choices and does not change unrelated groups',
+      () {
+    final rule = live.last.copyWith(now: 'HK1');
+    final groups = [rule, live[1]];
+    final global = routeSelector(groups, Mode.global, offline: true)!;
+    expect(global.name, 'GLOBAL');
+    expect(routeChoice(global, rule, groups, {'GLOBAL': 'HK2'}), 'HK2');
+    expect(routeSelector(groups, Mode.global), isNull);
+  });
+
+  test(
+      'delegation to the rule selector preserves its child, missing choices fail',
+      () {
+    final rule = live.last.copyWith(now: 'HK2');
+    final global = live.first.copyWith(now: rule.name);
+    expect(routeChoice(global, rule, [global, rule], {}), 'HK2');
+    expect(() => routeChoice(global.copyWith(now: 'removed'), rule, live, {}),
+        throwsA(isA<RouteNodeUnavailable>()));
+  });
+
   test('GLOBAL DIRECT is changed in the core, not just in display data',
       () async {
     await sync.synchronize(saved: {}, activeGroup: 'GLOBAL');

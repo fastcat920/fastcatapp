@@ -55,171 +55,321 @@ class AppLocalizations {
     return Localizations.of<AppLocalizations>(context, AppLocalizations);
   }
 
+  /// `TUN authorization was cancelled.`
+  String get tunAuthorizationCancelled {
+    return Intl.message(
+      'TUN authorization was cancelled.',
+      name: 'tunAuthorizationCancelled',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `TUN requires sudo and the libcap tools.`
+  String get tunToolsMissing {
+    return Intl.message(
+      'TUN requires sudo and the libcap tools.',
+      name: 'tunToolsMissing',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The core is on a read-only filesystem. TUN permissions could not be applied.`
+  String get tunReadOnly {
+    return Intl.message(
+      'The core is on a read-only filesystem. TUN permissions could not be applied.',
+      name: 'tunReadOnly',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `System policy blocked TUN authorization.`
+  String get tunSystemDenied {
+    return Intl.message(
+      'System policy blocked TUN authorization.',
+      name: 'tunSystemDenied',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The restarted core still lacks TUN privileges.`
+  String get tunPrivilegesIneffective {
+    return Intl.message(
+      'The restarted core still lacks TUN privileges.',
+      name: 'tunPrivilegesIneffective',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Administrator approval is required the first time you enable TUN.`
+  String get macTunFirstAuthorization {
+    return Intl.message(
+      'Administrator approval is required the first time you enable TUN.',
+      name: 'macTunFirstAuthorization',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `TUN permission setup failed.`
+  String get tunSetupFailed {
+    return Intl.message(
+      'TUN permission setup failed.',
+      name: 'tunSetupFailed',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Authorize TUN`
+  String get desktopTunAuthorize {
+    return Intl.message(
+      'Authorize TUN',
+      name: 'desktopTunAuthorize',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Open the TUN switch on the home screen and select “Authorize TUN”.`
+  String get desktopTunAuthorizeHint {
+    return Intl.message(
+      'Open the TUN switch on the home screen and select “Authorize TUN”.',
+      name: 'desktopTunAuthorizeHint',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `TUN requires administrator authorization`
+  String get windowsTunAuthorization {
+    return Intl.message(
+      'TUN requires administrator authorization',
+      name: 'windowsTunAuthorization',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The test route uses the TUN interface`
+  String get desktopTunRouteSelected {
+    return Intl.message(
+      'The test route uses the TUN interface',
+      name: 'desktopTunRouteSelected',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `The test route uses another interface`
+  String get desktopTunRouteOther {
+    return Intl.message(
+      'The test route uses another interface',
+      name: 'desktopTunRouteOther',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `TUN adapter is not up`
+  String get windowsTunAdapterDown {
+    return Intl.message(
+      'TUN adapter is not up',
+      name: 'windowsTunAdapterDown',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Could not verify the test route`
+  String get desktopTunRouteUnknown {
+    return Intl.message(
+      'Could not verify the test route',
+      name: 'desktopTunRouteUnknown',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `This node is unavailable in the requested mode. Select another node and try again.`
+  String get fcboardModeNodeUnavailable {
+    return Intl.message(
+      'This node is unavailable in the requested mode. Select another node and try again.',
+      name: 'fcboardModeNodeUnavailable',
+      desc: '',
+      args: [],
+    );
+  }
+
   /// `Node selection was not applied. Please select the node again.`
-  String get xboardProxySelectionFailed {
+  String get fcboardProxySelectionFailed {
     return Intl.message(
       'Node selection was not applied. Please select the node again.',
-      name: 'xboardProxySelectionFailed',
+      name: 'fcboardProxySelectionFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `TUN repair failed: Helper is unavailable or authorization was denied. Please check permissions and Helper service status.`
-  String get xboardProxyRepairHelperFailed {
+  String get fcboardProxyRepairHelperFailed {
     return Intl.message(
       'TUN repair failed: Helper is unavailable or authorization was denied. Please check permissions and Helper service status.',
-      name: 'xboardProxyRepairHelperFailed',
+      name: 'fcboardProxyRepairHelperFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `Download speed test`
-  String get xboardNetworkDiagnosticsDownloadSpeed {
+  String get fcboardNetworkDiagnosticsDownloadSpeed {
     return Intl.message(
       'Download speed test',
-      name: 'xboardNetworkDiagnosticsDownloadSpeed',
+      name: 'fcboardNetworkDiagnosticsDownloadSpeed',
       desc: '',
       args: [],
     );
   }
 
   /// `Diagnostics include a download speed test through the current node and may use up to 100 MB of data in 10 seconds.`
-  String get xboardNetworkDiagnosticsDownloadTrafficNote {
+  String get fcboardNetworkDiagnosticsDownloadTrafficNote {
     return Intl.message(
       'Diagnostics include a download speed test through the current node and may use up to 100 MB of data in 10 seconds.',
-      name: 'xboardNetworkDiagnosticsDownloadTrafficNote',
+      name: 'fcboardNetworkDiagnosticsDownloadTrafficNote',
       desc: '',
       args: [],
     );
   }
 
   /// `Measuring download speed…`
-  String get xboardNetworkDiagnosticsDownloadRunning {
+  String get fcboardNetworkDiagnosticsDownloadRunning {
     return Intl.message(
       'Measuring download speed…',
-      name: 'xboardNetworkDiagnosticsDownloadRunning',
+      name: 'fcboardNetworkDiagnosticsDownloadRunning',
       desc: '',
       args: [],
     );
   }
 
   /// `Stop speed test`
-  String get xboardNetworkDiagnosticsDownloadCancel {
+  String get fcboardNetworkDiagnosticsDownloadCancel {
     return Intl.message(
       'Stop speed test',
-      name: 'xboardNetworkDiagnosticsDownloadCancel',
+      name: 'fcboardNetworkDiagnosticsDownloadCancel',
       desc: '',
       args: [],
     );
   }
 
   /// `Speed test stopped`
-  String get xboardNetworkDiagnosticsDownloadCancelled {
+  String get fcboardNetworkDiagnosticsDownloadCancelled {
     return Intl.message(
       'Speed test stopped',
-      name: 'xboardNetworkDiagnosticsDownloadCancelled',
+      name: 'fcboardNetworkDiagnosticsDownloadCancelled',
       desc: '',
       args: [],
     );
   }
 
   /// `Skipped · No eligible proxy node`
-  String get xboardNetworkDiagnosticsDownloadNoNode {
+  String get fcboardNetworkDiagnosticsDownloadNoNode {
     return Intl.message(
       'Skipped · No eligible proxy node',
-      name: 'xboardNetworkDiagnosticsDownloadNoNode',
+      name: 'fcboardNetworkDiagnosticsDownloadNoNode',
       desc: '',
       args: [],
     );
   }
 
   /// `Could not measure download speed`
-  String get xboardNetworkDiagnosticsDownloadFailed {
+  String get fcboardNetworkDiagnosticsDownloadFailed {
     return Intl.message(
       'Could not measure download speed',
-      name: 'xboardNetworkDiagnosticsDownloadFailed',
+      name: 'fcboardNetworkDiagnosticsDownloadFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `Tested via system routing. VPN may affect the result.`
-  String get xboardNetworkDiagnosticsNativeRouteNote {
+  String get fcboardNetworkDiagnosticsNativeRouteNote {
     return Intl.message(
       'Tested via system routing. VPN may affect the result.',
-      name: 'xboardNetworkDiagnosticsNativeRouteNote',
+      name: 'fcboardNetworkDiagnosticsNativeRouteNote',
       desc: '',
       args: [],
     );
   }
 
   /// `Average download speed`
-  String get xboardNetworkDiagnosticsDownloadAverageSpeed {
+  String get fcboardNetworkDiagnosticsDownloadAverageSpeed {
     return Intl.message(
       'Average download speed',
-      name: 'xboardNetworkDiagnosticsDownloadAverageSpeed',
+      name: 'fcboardNetworkDiagnosticsDownloadAverageSpeed',
       desc: '',
       args: [],
     );
   }
 
   /// `Sample duration`
-  String get xboardNetworkDiagnosticsDownloadSampleTime {
+  String get fcboardNetworkDiagnosticsDownloadSampleTime {
     return Intl.message(
       'Sample duration',
-      name: 'xboardNetworkDiagnosticsDownloadSampleTime',
+      name: 'fcboardNetworkDiagnosticsDownloadSampleTime',
       desc: '',
       args: [],
     );
   }
 
   /// `Total downloaded`
-  String get xboardNetworkDiagnosticsDownloadTotalBytes {
+  String get fcboardNetworkDiagnosticsDownloadTotalBytes {
     return Intl.message(
       'Total downloaded',
-      name: 'xboardNetworkDiagnosticsDownloadTotalBytes',
+      name: 'fcboardNetworkDiagnosticsDownloadTotalBytes',
       desc: '',
       args: [],
     );
   }
 
   /// `s`
-  String get xboardNetworkDiagnosticsDownloadSecondsUnit {
+  String get fcboardNetworkDiagnosticsDownloadSecondsUnit {
     return Intl.message(
       's',
-      name: 'xboardNetworkDiagnosticsDownloadSecondsUnit',
+      name: 'fcboardNetworkDiagnosticsDownloadSecondsUnit',
       desc: '',
       args: [],
     );
   }
 
   /// `Short sample`
-  String get xboardNetworkDiagnosticsDownloadShort {
+  String get fcboardNetworkDiagnosticsDownloadShort {
     return Intl.message(
       'Short sample',
-      name: 'xboardNetworkDiagnosticsDownloadShort',
+      name: 'fcboardNetworkDiagnosticsDownloadShort',
       desc: '',
       args: [],
     );
   }
 
   /// `Actual proxy route (via local proxy port)`
-  String get xboardNetworkDiagnosticsLocalProxy {
+  String get fcboardNetworkDiagnosticsLocalProxy {
     return Intl.message(
       'Actual proxy route (via local proxy port)',
-      name: 'xboardNetworkDiagnosticsLocalProxy',
+      name: 'fcboardNetworkDiagnosticsLocalProxy',
       desc: '',
       args: [],
     );
   }
 
   /// `The selected node passed, but the actual local proxy route failed. Check the active proxy group selection and try again.`
-  String get xboardNetworkDiagnosticsLocalProxyFailed {
+  String get fcboardNetworkDiagnosticsLocalProxyFailed {
     return Intl.message(
       'The selected node passed, but the actual local proxy route failed. Check the active proxy group selection and try again.',
-      name: 'xboardNetworkDiagnosticsLocalProxyFailed',
+      name: 'fcboardNetworkDiagnosticsLocalProxyFailed',
       desc: '',
       args: [],
     );
@@ -515,10 +665,10 @@ class AppLocalizations {
     );
   }
 
-  /// `only effective in administrator mode`
+  /// `Admin approval required`
   String get tunDesc {
     return Intl.message(
-      'only effective in administrator mode',
+      'Admin approval required',
       name: 'tunDesc',
       desc: '',
       args: [],
@@ -601,25 +751,25 @@ class AppLocalizations {
   }
 
   /// `Startup`
-  String get xboardStartup {
-    return Intl.message('Startup', name: 'xboardStartup', desc: '', args: []);
+  String get fcboardStartup {
+    return Intl.message('Startup', name: 'fcboardStartup', desc: '', args: []);
   }
 
   /// `Launch at startup and connect to the proxy automatically`
-  String get xboardStartupDescription {
+  String get fcboardStartupDescription {
     return Intl.message(
       'Launch at startup and connect to the proxy automatically',
-      name: 'xboardStartupDescription',
+      name: 'fcboardStartupDescription',
       desc: '',
       args: [],
     );
   }
 
   /// `Connect to the proxy automatically when the app opens`
-  String get xboardAutoRunDescription {
+  String get fcboardAutoRunDescription {
     return Intl.message(
       'Connect to the proxy automatically when the app opens',
-      name: 'xboardAutoRunDescription',
+      name: 'fcboardAutoRunDescription',
       desc: '',
       args: [],
     );
@@ -2195,10 +2345,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Override Dns`
+  /// `DNS override`
   String get overrideDns {
     return Intl.message(
-      'Override Dns',
+      'DNS override',
       name: 'overrideDns',
       desc: '',
       args: [],
@@ -3426,2270 +3576,2290 @@ class AppLocalizations {
   }
 
   /// `Login`
-  String get xboardLogin {
-    return Intl.message('Login', name: 'xboardLogin', desc: '', args: []);
+  String get fcboardLogin {
+    return Intl.message('Login', name: 'fcboardLogin', desc: '', args: []);
   }
 
   /// `Register`
-  String get xboardRegister {
-    return Intl.message('Register', name: 'xboardRegister', desc: '', args: []);
+  String get fcboardRegister {
+    return Intl.message(
+      'Register',
+      name: 'fcboardRegister',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Sign out`
-  String get xboardLogout {
-    return Intl.message('Sign out', name: 'xboardLogout', desc: '', args: []);
+  String get fcboardLogout {
+    return Intl.message('Sign out', name: 'fcboardLogout', desc: '', args: []);
   }
 
   /// `Email`
-  String get xboardEmail {
-    return Intl.message('Email', name: 'xboardEmail', desc: '', args: []);
+  String get fcboardEmail {
+    return Intl.message('Email', name: 'fcboardEmail', desc: '', args: []);
   }
 
   /// `Password`
-  String get xboardPassword {
-    return Intl.message('Password', name: 'xboardPassword', desc: '', args: []);
+  String get fcboardPassword {
+    return Intl.message(
+      'Password',
+      name: 'fcboardPassword',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Confirm Password`
-  String get xboardConfirmPassword {
+  String get fcboardConfirmPassword {
     return Intl.message(
       'Confirm Password',
-      name: 'xboardConfirmPassword',
+      name: 'fcboardConfirmPassword',
       desc: '',
       args: [],
     );
   }
 
   /// `Invite Code`
-  String get xboardInviteCode {
+  String get fcboardInviteCode {
     return Intl.message(
       'Invite Code',
-      name: 'xboardInviteCode',
+      name: 'fcboardInviteCode',
       desc: '',
       args: [],
     );
   }
 
   /// `Remember Password`
-  String get xboardRememberPassword {
+  String get fcboardRememberPassword {
     return Intl.message(
       'Remember Password',
-      name: 'xboardRememberPassword',
+      name: 'fcboardRememberPassword',
       desc: '',
       args: [],
     );
   }
 
   /// `Forgot Password`
-  String get xboardForgotPassword {
+  String get fcboardForgotPassword {
     return Intl.message(
       'Forgot Password',
-      name: 'xboardForgotPassword',
+      name: 'fcboardForgotPassword',
       desc: '',
       args: [],
     );
   }
 
   /// `Login successful`
-  String get xboardLoginSuccess {
+  String get fcboardLoginSuccess {
     return Intl.message(
       'Login successful',
-      name: 'xboardLoginSuccess',
+      name: 'fcboardLoginSuccess',
       desc: '',
       args: [],
     );
   }
 
   /// `Login failed`
-  String get xboardLoginFailed {
+  String get fcboardLoginFailed {
     return Intl.message(
       'Login failed',
-      name: 'xboardLoginFailed',
+      name: 'fcboardLoginFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `Registration successful! Redirecting to login page...`
-  String get xboardRegisterSuccess {
+  String get fcboardRegisterSuccess {
     return Intl.message(
       'Registration successful! Redirecting to login page...',
-      name: 'xboardRegisterSuccess',
+      name: 'fcboardRegisterSuccess',
       desc: '',
       args: [],
     );
   }
 
   /// `Registration failed`
-  String get xboardRegisterFailed {
+  String get fcboardRegisterFailed {
     return Intl.message(
       'Registration failed',
-      name: 'xboardRegisterFailed',
+      name: 'fcboardRegisterFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `Confirm sign out`
-  String get xboardLogoutConfirmTitle {
+  String get fcboardLogoutConfirmTitle {
     return Intl.message(
       'Confirm sign out',
-      name: 'xboardLogoutConfirmTitle',
+      name: 'fcboardLogoutConfirmTitle',
       desc: '',
       args: [],
     );
   }
 
   /// `Are you sure you want to sign out? You will need to sign in again.`
-  String get xboardLogoutConfirmContent {
+  String get fcboardLogoutConfirmContent {
     return Intl.message(
       'Are you sure you want to sign out? You will need to sign in again.',
-      name: 'xboardLogoutConfirmContent',
+      name: 'fcboardLogoutConfirmContent',
       desc: '',
       args: [],
     );
   }
 
   /// `Sign-in protection is active`
-  String get xboardLogoutProtectedTitle {
+  String get fcboardLogoutProtectedTitle {
     return Intl.message(
       'Sign-in protection is active',
-      name: 'xboardLogoutProtectedTitle',
+      name: 'fcboardLogoutProtectedTitle',
       desc: '',
       args: [],
     );
   }
 
   /// `The service connection is currently unstable. Signing out may prevent you from signing in again for a while. Keep this session until the service recovers.`
-  String get xboardLogoutProtectedContent {
+  String get fcboardLogoutProtectedContent {
     return Intl.message(
       'The service connection is currently unstable. Signing out may prevent you from signing in again for a while. Keep this session until the service recovers.',
-      name: 'xboardLogoutProtectedContent',
+      name: 'fcboardLogoutProtectedContent',
       desc: '',
       args: [],
     );
   }
 
   /// `Sign out anyway`
-  String get xboardLogoutForceAction {
+  String get fcboardLogoutForceAction {
     return Intl.message(
       'Sign out anyway',
-      name: 'xboardLogoutForceAction',
+      name: 'fcboardLogoutForceAction',
       desc: '',
       args: [],
     );
   }
 
   /// `Confirm forced sign-out`
-  String get xboardLogoutForceConfirmTitle {
+  String get fcboardLogoutForceConfirmTitle {
     return Intl.message(
       'Confirm forced sign-out',
-      name: 'xboardLogoutForceConfirmTitle',
+      name: 'fcboardLogoutForceConfirmTitle',
       desc: '',
       args: [],
     );
   }
 
   /// `Forced sign-out clears the local session and node cache. You may be unable to sign in again until the service recovers. Continue?`
-  String get xboardLogoutForceConfirmContent {
+  String get fcboardLogoutForceConfirmContent {
     return Intl.message(
       'Forced sign-out clears the local session and node cache. You may be unable to sign in again until the service recovers. Continue?',
-      name: 'xboardLogoutForceConfirmContent',
+      name: 'fcboardLogoutForceConfirmContent',
       desc: '',
       args: [],
     );
   }
 
   /// `Signed out`
-  String get xboardLogoutSuccess {
+  String get fcboardLogoutSuccess {
     return Intl.message(
       'Signed out',
-      name: 'xboardLogoutSuccess',
+      name: 'fcboardLogoutSuccess',
       desc: '',
       args: [],
     );
   }
 
   /// `Sign out failed`
-  String get xboardLogoutFailed {
+  String get fcboardLogoutFailed {
     return Intl.message(
       'Sign out failed',
-      name: 'xboardLogoutFailed',
+      name: 'fcboardLogoutFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `Login Expired`
-  String get xboardTokenExpiredTitle {
+  String get fcboardTokenExpiredTitle {
     return Intl.message(
       'Login Expired',
-      name: 'xboardTokenExpiredTitle',
+      name: 'fcboardTokenExpiredTitle',
       desc: '',
       args: [],
     );
   }
 
   /// `Your login session has expired. Please login again to continue.`
-  String get xboardTokenExpiredContent {
+  String get fcboardTokenExpiredContent {
     return Intl.message(
       'Your login session has expired. Please login again to continue.',
-      name: 'xboardTokenExpiredContent',
+      name: 'fcboardTokenExpiredContent',
       desc: '',
       args: [],
     );
   }
 
   /// `Device Signed Out`
-  String get xboardDeviceKickedTitle {
+  String get fcboardDeviceKickedTitle {
     return Intl.message(
       'Device Signed Out',
-      name: 'xboardDeviceKickedTitle',
+      name: 'fcboardDeviceKickedTitle',
       desc: '',
       args: [],
     );
   }
 
   /// `This account signed in on another device, so this device has been disconnected. Sign in again or manage your devices to continue.`
-  String get xboardDeviceKickedContent {
+  String get fcboardDeviceKickedContent {
     return Intl.message(
       'This account signed in on another device, so this device has been disconnected. Sign in again or manage your devices to continue.',
-      name: 'xboardDeviceKickedContent',
+      name: 'fcboardDeviceKickedContent',
       desc: '',
       args: [],
     );
   }
 
   /// `Device Removed`
-  String get xboardDeviceSessionRevokedTitle {
+  String get fcboardDeviceSessionRevokedTitle {
     return Intl.message(
       'Device Removed',
-      name: 'xboardDeviceSessionRevokedTitle',
+      name: 'fcboardDeviceSessionRevokedTitle',
       desc: '',
       args: [],
     );
   }
 
   /// `This device's login access was removed and its connection was stopped. Sign in again to continue.`
-  String get xboardDeviceSessionRevokedContent {
+  String get fcboardDeviceSessionRevokedContent {
     return Intl.message(
       'This device\'s login access was removed and its connection was stopped. Sign in again to continue.',
-      name: 'xboardDeviceSessionRevokedContent',
+      name: 'fcboardDeviceSessionRevokedContent',
       desc: '',
       args: [],
     );
   }
 
   /// `Login Again`
-  String get xboardRelogin {
+  String get fcboardRelogin {
     return Intl.message(
       'Login Again',
-      name: 'xboardRelogin',
+      name: 'fcboardRelogin',
       desc: '',
       args: [],
     );
   }
 
   /// `Cancel`
-  String get xboardCancel {
-    return Intl.message('Cancel', name: 'xboardCancel', desc: '', args: []);
+  String get fcboardCancel {
+    return Intl.message('Cancel', name: 'fcboardCancel', desc: '', args: []);
   }
 
   /// `Confirm`
-  String get xboardConfirm {
-    return Intl.message('Confirm', name: 'xboardConfirm', desc: '', args: []);
+  String get fcboardConfirm {
+    return Intl.message('Confirm', name: 'fcboardConfirm', desc: '', args: []);
   }
 
   /// `Store`
-  String get xboardPlans {
-    return Intl.message('Store', name: 'xboardPlans', desc: '', args: []);
+  String get fcboardPlans {
+    return Intl.message('Store', name: 'fcboardPlans', desc: '', args: []);
   }
 
   /// `Subscription`
-  String get xboardSubscription {
+  String get fcboardSubscription {
     return Intl.message(
       'Subscription',
-      name: 'xboardSubscription',
+      name: 'fcboardSubscription',
       desc: '',
       args: [],
     );
   }
 
   /// `Current node`
-  String get xboardCurrentNode {
+  String get fcboardCurrentNode {
     return Intl.message(
       'Current node',
-      name: 'xboardCurrentNode',
+      name: 'fcboardCurrentNode',
       desc: '',
       args: [],
     );
   }
 
   /// `Node Name`
-  String get xboardNodeName {
+  String get fcboardNodeName {
     return Intl.message(
       'Node Name',
-      name: 'xboardNodeName',
+      name: 'fcboardNodeName',
       desc: '',
       args: [],
     );
   }
 
   /// `Group`
-  String get xboardGroup {
-    return Intl.message('Group', name: 'xboardGroup', desc: '', args: []);
+  String get fcboardGroup {
+    return Intl.message('Group', name: 'fcboardGroup', desc: '', args: []);
   }
 
   /// `Profile`
-  String get xboardProfile {
-    return Intl.message('Profile', name: 'xboardProfile', desc: '', args: []);
+  String get fcboardProfile {
+    return Intl.message('Profile', name: 'fcboardProfile', desc: '', args: []);
   }
 
   /// `Local IP`
-  String get xboardLocalIP {
-    return Intl.message('Local IP', name: 'xboardLocalIP', desc: '', args: []);
+  String get fcboardLocalIP {
+    return Intl.message('Local IP', name: 'fcboardLocalIP', desc: '', args: []);
   }
 
   /// `Getting...`
-  String get xboardGettingIP {
+  String get fcboardGettingIP {
     return Intl.message(
       'Getting...',
-      name: 'xboardGettingIP',
+      name: 'fcboardGettingIP',
       desc: '',
       args: [],
     );
   }
 
   /// `Unknown User`
-  String get xboardUnknownUser {
+  String get fcboardUnknownUser {
     return Intl.message(
       'Unknown User',
-      name: 'xboardUnknownUser',
+      name: 'fcboardUnknownUser',
       desc: '',
       args: [],
     );
   }
 
   /// `Logged In`
-  String get xboardLoggedIn {
+  String get fcboardLoggedIn {
     return Intl.message(
       'Logged In',
-      name: 'xboardLoggedIn',
+      name: 'fcboardLoggedIn',
       desc: '',
       args: [],
     );
   }
 
   /// `Not Logged In`
-  String get xboardNotLoggedIn {
+  String get fcboardNotLoggedIn {
     return Intl.message(
       'Not Logged In',
-      name: 'xboardNotLoggedIn',
+      name: 'fcboardNotLoggedIn',
       desc: '',
       args: [],
     );
   }
 
   /// `Unselected`
-  String get xboardUnselected {
+  String get fcboardUnselected {
     return Intl.message(
       'Unselected',
-      name: 'xboardUnselected',
+      name: 'fcboardUnselected',
       desc: '',
       args: [],
     );
   }
 
   /// `None`
-  String get xboardNone {
-    return Intl.message('None', name: 'xboardNone', desc: '', args: []);
+  String get fcboardNone {
+    return Intl.message('None', name: 'fcboardNone', desc: '', args: []);
   }
 
   /// `Plans`
-  String get xboardPlanInfo {
-    return Intl.message('Plans', name: 'xboardPlanInfo', desc: '', args: []);
+  String get fcboardPlanInfo {
+    return Intl.message('Plans', name: 'fcboardPlanInfo', desc: '', args: []);
   }
 
   /// `Subscription purchase`
-  String get xboardSubscriptionPurchase {
+  String get fcboardSubscriptionPurchase {
     return Intl.message(
       'Subscription purchase',
-      name: 'xboardSubscriptionPurchase',
+      name: 'fcboardSubscriptionPurchase',
       desc: '',
       args: [],
     );
   }
 
   /// `Buy Now`
-  String get xboardBuyNow {
-    return Intl.message('Buy Now', name: 'xboardBuyNow', desc: '', args: []);
+  String get fcboardBuyNow {
+    return Intl.message('Buy Now', name: 'fcboardBuyNow', desc: '', args: []);
   }
 
   /// `Retry`
-  String get xboardRetry {
-    return Intl.message('Retry', name: 'xboardRetry', desc: '', args: []);
+  String get fcboardRetry {
+    return Intl.message('Retry', name: 'fcboardRetry', desc: '', args: []);
   }
 
   /// `Refresh`
-  String get xboardRefresh {
-    return Intl.message('Refresh', name: 'xboardRefresh', desc: '', args: []);
+  String get fcboardRefresh {
+    return Intl.message('Refresh', name: 'fcboardRefresh', desc: '', args: []);
   }
 
   /// `Copy Link`
-  String get xboardCopyLink {
+  String get fcboardCopyLink {
     return Intl.message(
       'Copy Link',
-      name: 'xboardCopyLink',
+      name: 'fcboardCopyLink',
       desc: '',
       args: [],
     );
   }
 
   /// `Subscription link copied to clipboard`
-  String get xboardSubscriptionCopied {
+  String get fcboardSubscriptionCopied {
     return Intl.message(
       'Subscription link copied to clipboard',
-      name: 'xboardSubscriptionCopied',
+      name: 'fcboardSubscriptionCopied',
       desc: '',
       args: [],
     );
   }
 
   /// `Reload`
-  String get xboardReload {
-    return Intl.message('Reload', name: 'xboardReload', desc: '', args: []);
+  String get fcboardReload {
+    return Intl.message('Reload', name: 'fcboardReload', desc: '', args: []);
   }
 
   /// `Processing...`
-  String get xboardProcessing {
+  String get fcboardProcessing {
     return Intl.message(
       'Processing...',
-      name: 'xboardProcessing',
+      name: 'fcboardProcessing',
       desc: '',
       args: [],
     );
   }
 
   /// `Please select purchase period`
-  String get xboardSelectPeriod {
+  String get fcboardSelectPeriod {
     return Intl.message(
       'Please select purchase period',
-      name: 'xboardSelectPeriod',
+      name: 'fcboardSelectPeriod',
       desc: '',
       args: [],
     );
   }
 
   /// `Operation failed`
-  String get xboardOperationFailed {
+  String get fcboardOperationFailed {
     return Intl.message(
       'Operation failed',
-      name: 'xboardOperationFailed',
+      name: 'fcboardOperationFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `Failed to open payment page`
-  String get xboardOpenPaymentFailed {
+  String get fcboardOpenPaymentFailed {
     return Intl.message(
       'Failed to open payment page',
-      name: 'xboardOpenPaymentFailed',
+      name: 'fcboardOpenPaymentFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `1. Payment page has been opened automatically`
-  String get xboardPaymentInstructions1 {
+  String get fcboardPaymentInstructions1 {
     return Intl.message(
       '1. Payment page has been opened automatically',
-      name: 'xboardPaymentInstructions1',
+      name: 'fcboardPaymentInstructions1',
       desc: '',
       args: [],
     );
   }
 
   /// `2. Please complete payment in your browser`
-  String get xboardPaymentInstructions2 {
+  String get fcboardPaymentInstructions2 {
     return Intl.message(
       '2. Please complete payment in your browser',
-      name: 'xboardPaymentInstructions2',
+      name: 'fcboardPaymentInstructions2',
       desc: '',
       args: [],
     );
   }
 
   /// `3. Return to app after payment, system will detect automatically`
-  String get xboardPaymentInstructions3 {
+  String get fcboardPaymentInstructions3 {
     return Intl.message(
       '3. Return to app after payment, system will detect automatically',
-      name: 'xboardPaymentInstructions3',
+      name: 'fcboardPaymentInstructions3',
       desc: '',
       args: [],
     );
   }
 
   /// `Order number`
-  String get xboardOrderNumber {
+  String get fcboardOrderNumber {
     return Intl.message(
       'Order number',
-      name: 'xboardOrderNumber',
+      name: 'fcboardOrderNumber',
       desc: '',
       args: [],
     );
   }
 
   /// `Reopen Payment`
-  String get xboardReopenPayment {
+  String get fcboardReopenPayment {
     return Intl.message(
       'Reopen Payment',
-      name: 'xboardReopenPayment',
+      name: 'fcboardReopenPayment',
       desc: '',
       args: [],
     );
   }
 
   /// `Copy Link`
-  String get xboardCopyPaymentLink {
+  String get fcboardCopyPaymentLink {
     return Intl.message(
       'Copy Link',
-      name: 'xboardCopyPaymentLink',
+      name: 'fcboardCopyPaymentLink',
       desc: '',
       args: [],
     );
   }
 
   /// `Payment Complete`
-  String get xboardPaymentComplete {
+  String get fcboardPaymentComplete {
     return Intl.message(
       'Payment Complete',
-      name: 'xboardPaymentComplete',
+      name: 'fcboardPaymentComplete',
       desc: '',
       args: [],
     );
   }
 
   /// `Cancel payment`
-  String get xboardCancelPayment {
+  String get fcboardCancelPayment {
     return Intl.message(
       'Cancel payment',
-      name: 'xboardCancelPayment',
+      name: 'fcboardCancelPayment',
       desc: '',
       args: [],
     );
   }
 
   /// `Payment successful`
-  String get xboardPaymentSuccess {
+  String get fcboardPaymentSuccess {
     return Intl.message(
       'Payment successful',
-      name: 'xboardPaymentSuccess',
+      name: 'fcboardPaymentSuccess',
       desc: '',
       args: [],
     );
   }
 
   /// `Payment cancelled`
-  String get xboardPaymentCancelled {
+  String get fcboardPaymentCancelled {
     return Intl.message(
       'Payment cancelled',
-      name: 'xboardPaymentCancelled',
+      name: 'fcboardPaymentCancelled',
       desc: '',
       args: [],
     );
   }
 
   /// `Order not found`
-  String get xboardOrderNotFound {
+  String get fcboardOrderNotFound {
     return Intl.message(
       'Order not found',
-      name: 'xboardOrderNotFound',
+      name: 'fcboardOrderNotFound',
       desc: '',
       args: [],
     );
   }
 
   /// `Failed to check payment status`
-  String get xboardCheckPaymentFailed {
+  String get fcboardCheckPaymentFailed {
     return Intl.message(
       'Failed to check payment status',
-      name: 'xboardCheckPaymentFailed',
+      name: 'fcboardCheckPaymentFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `Payment completed!`
-  String get xboardPaymentCompleted {
+  String get fcboardPaymentCompleted {
     return Intl.message(
       'Payment completed!',
-      name: 'xboardPaymentCompleted',
+      name: 'fcboardPaymentCompleted',
       desc: '',
       args: [],
     );
   }
 
   /// `No plans available`
-  String get xboardNoPlansAvailable {
+  String get fcboardNoPlansAvailable {
     return Intl.message(
       'No plans available',
-      name: 'xboardNoPlansAvailable',
+      name: 'fcboardNoPlansAvailable',
       desc: '',
       args: [],
     );
   }
 
   /// `Back`
-  String get xboardBack {
-    return Intl.message('Back', name: 'xboardBack', desc: '', args: []);
+  String get fcboardBack {
+    return Intl.message('Back', name: 'fcboardBack', desc: '', args: []);
   }
 
   /// `Copy failed`
-  String get xboardCopyFailed {
+  String get fcboardCopyFailed {
     return Intl.message(
       'Copy failed',
-      name: 'xboardCopyFailed',
+      name: 'fcboardCopyFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `Payment link copied to clipboard`
-  String get xboardPaymentLinkCopied {
+  String get fcboardPaymentLinkCopied {
     return Intl.message(
       'Payment link copied to clipboard',
-      name: 'xboardPaymentLinkCopied',
+      name: 'fcboardPaymentLinkCopied',
       desc: '',
       args: [],
     );
   }
 
   /// `Failed to open payment link`
-  String get xboardOpenPaymentLinkFailed {
+  String get fcboardOpenPaymentLinkFailed {
     return Intl.message(
       'Failed to open payment link',
-      name: 'xboardOpenPaymentLinkFailed',
+      name: 'fcboardOpenPaymentLinkFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `Send Verification Code`
-  String get xboardSendVerificationCode {
+  String get fcboardSendVerificationCode {
     return Intl.message(
       'Send Verification Code',
-      name: 'xboardSendVerificationCode',
+      name: 'fcboardSendVerificationCode',
       desc: '',
       args: [],
     );
   }
 
   /// `Enable TUN`
-  String get xboardEnableTun {
+  String get fcboardEnableTun {
     return Intl.message(
       'Enable TUN',
-      name: 'xboardEnableTun',
+      name: 'fcboardEnableTun',
       desc: '',
       args: [],
     );
   }
 
   /// `Previous`
-  String get xboardPrevious {
-    return Intl.message('Previous', name: 'xboardPrevious', desc: '', args: []);
+  String get fcboardPrevious {
+    return Intl.message(
+      'Previous',
+      name: 'fcboardPrevious',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Next`
-  String get xboardNext {
-    return Intl.message('Next', name: 'xboardNext', desc: '', args: []);
+  String get fcboardNext {
+    return Intl.message('Next', name: 'fcboardNext', desc: '', args: []);
   }
 
   /// `Later`
-  String get xboardLater {
-    return Intl.message('Later', name: 'xboardLater', desc: '', args: []);
+  String get fcboardLater {
+    return Intl.message('Later', name: 'fcboardLater', desc: '', args: []);
   }
 
   /// `Clear error`
-  String get xboardClearError {
+  String get fcboardClearError {
     return Intl.message(
       'Clear error',
-      name: 'xboardClearError',
+      name: 'fcboardClearError',
       desc: '',
       args: [],
     );
   }
 
   /// `Update Later`
-  String get xboardUpdateLater {
+  String get fcboardUpdateLater {
     return Intl.message(
       'Update Later',
-      name: 'xboardUpdateLater',
+      name: 'fcboardUpdateLater',
       desc: '',
       args: [],
     );
   }
 
   /// `Force update`
-  String get xboardForceUpdate {
+  String get fcboardForceUpdate {
     return Intl.message(
       'Force update',
-      name: 'xboardForceUpdate',
+      name: 'fcboardForceUpdate',
       desc: '',
       args: [],
     );
   }
 
   /// `New version found`
-  String get xboardNewVersionFound {
+  String get fcboardNewVersionFound {
     return Intl.message(
       'New version found',
-      name: 'xboardNewVersionFound',
+      name: 'fcboardNewVersionFound',
       desc: '',
       args: [],
     );
   }
 
   /// `Current version`
-  String get xboardCurrentVersion {
+  String get fcboardCurrentVersion {
     return Intl.message(
       'Current version',
-      name: 'xboardCurrentVersion',
+      name: 'fcboardCurrentVersion',
       desc: '',
       args: [],
     );
   }
 
   /// `Update content:`
-  String get xboardUpdateContent {
+  String get fcboardUpdateContent {
     return Intl.message(
       'Update content:',
-      name: 'xboardUpdateContent',
+      name: 'fcboardUpdateContent',
       desc: '',
       args: [],
     );
   }
 
   /// `Must update`
-  String get xboardMustUpdate {
+  String get fcboardMustUpdate {
     return Intl.message(
       'Must update',
-      name: 'xboardMustUpdate',
+      name: 'fcboardMustUpdate',
       desc: '',
       args: [],
     );
   }
 
   /// `Update Now`
-  String get xboardUpdateNow {
+  String get fcboardUpdateNow {
     return Intl.message(
       'Update Now',
-      name: 'xboardUpdateNow',
+      name: 'fcboardUpdateNow',
       desc: '',
       args: [],
     );
   }
 
   /// `No subscription information`
-  String get xboardNoSubscriptionInfo {
+  String get fcboardNoSubscriptionInfo {
     return Intl.message(
       'No subscription information',
-      name: 'xboardNoSubscriptionInfo',
+      name: 'fcboardNoSubscriptionInfo',
       desc: '',
       args: [],
     );
   }
 
   /// `Please login to view subscription usage`
-  String get xboardLoginToViewSubscription {
+  String get fcboardLoginToViewSubscription {
     return Intl.message(
       'Please login to view subscription usage',
-      name: 'xboardLoginToViewSubscription',
+      name: 'fcboardLoginToViewSubscription',
       desc: '',
       args: [],
     );
   }
 
   /// `No available subscription`
-  String get xboardNoAvailableSubscription {
+  String get fcboardNoAvailableSubscription {
     return Intl.message(
       'No available subscription',
-      name: 'xboardNoAvailableSubscription',
+      name: 'fcboardNoAvailableSubscription',
       desc: '',
       args: [],
     );
   }
 
   /// `Please purchase a subscription to use`
-  String get xboardPurchaseSubscriptionToUse {
+  String get fcboardPurchaseSubscriptionToUse {
     return Intl.message(
       'Please purchase a subscription to use',
-      name: 'xboardPurchaseSubscriptionToUse',
+      name: 'fcboardPurchaseSubscriptionToUse',
       desc: '',
       args: [],
     );
   }
 
   /// `Subscription expired`
-  String get xboardSubscriptionExpired {
+  String get fcboardSubscriptionExpired {
     return Intl.message(
       'Subscription expired',
-      name: 'xboardSubscriptionExpired',
+      name: 'fcboardSubscriptionExpired',
       desc: '',
       args: [],
     );
   }
 
   /// `Please renew to continue using`
-  String get xboardRenewToContinue {
+  String get fcboardRenewToContinue {
     return Intl.message(
       'Please renew to continue using',
-      name: 'xboardRenewToContinue',
+      name: 'fcboardRenewToContinue',
       desc: '',
       args: [],
     );
   }
 
   /// `Traffic exhausted`
-  String get xboardTrafficExhausted {
+  String get fcboardTrafficExhausted {
     return Intl.message(
       'Traffic exhausted',
-      name: 'xboardTrafficExhausted',
+      name: 'fcboardTrafficExhausted',
       desc: '',
       args: [],
     );
   }
 
   /// `Please buy more traffic or upgrade plan`
-  String get xboardBuyMoreTrafficOrUpgrade {
+  String get fcboardBuyMoreTrafficOrUpgrade {
     return Intl.message(
       'Please buy more traffic or upgrade plan',
-      name: 'xboardBuyMoreTrafficOrUpgrade',
+      name: 'fcboardBuyMoreTrafficOrUpgrade',
       desc: '',
       args: [],
     );
   }
 
   /// `Expiry time`
-  String get xboardExpiryTime {
+  String get fcboardExpiryTime {
     return Intl.message(
       'Expiry time',
-      name: 'xboardExpiryTime',
+      name: 'fcboardExpiryTime',
       desc: '',
       args: [],
     );
   }
 
   /// `Used`
-  String get xboardUsed {
-    return Intl.message('Used', name: 'xboardUsed', desc: '', args: []);
+  String get fcboardUsed {
+    return Intl.message('Used', name: 'fcboardUsed', desc: '', args: []);
   }
 
   /// `Used`
-  String get xboardUsedTraffic {
-    return Intl.message('Used', name: 'xboardUsedTraffic', desc: '', args: []);
+  String get fcboardUsedTraffic {
+    return Intl.message('Used', name: 'fcboardUsedTraffic', desc: '', args: []);
   }
 
   /// `Total`
-  String get xboardTotalTraffic {
+  String get fcboardTotalTraffic {
     return Intl.message(
       'Total',
-      name: 'xboardTotalTraffic',
+      name: 'fcboardTotalTraffic',
       desc: '',
       args: [],
     );
   }
 
   /// `Expires`
-  String get xboardValidityPeriod {
+  String get fcboardValidityPeriod {
     return Intl.message(
       'Expires',
-      name: 'xboardValidityPeriod',
+      name: 'fcboardValidityPeriod',
       desc: '',
       args: [],
     );
   }
 
   /// `days`
-  String get xboardDays {
-    return Intl.message('days', name: 'xboardDays', desc: '', args: []);
+  String get fcboardDays {
+    return Intl.message('days', name: 'fcboardDays', desc: '', args: []);
   }
 
   /// `Monthly`
-  String get xboardMonthlyPayment {
+  String get fcboardMonthlyPayment {
     return Intl.message(
       'Monthly',
-      name: 'xboardMonthlyPayment',
+      name: 'fcboardMonthlyPayment',
       desc: '',
       args: [],
     );
   }
 
   /// `Monthly renewal`
-  String get xboardMonthlyRenewal {
+  String get fcboardMonthlyRenewal {
     return Intl.message(
       'Monthly renewal',
-      name: 'xboardMonthlyRenewal',
+      name: 'fcboardMonthlyRenewal',
       desc: '',
       args: [],
     );
   }
 
   /// `Quarterly`
-  String get xboardQuarterlyPayment {
+  String get fcboardQuarterlyPayment {
     return Intl.message(
       'Quarterly',
-      name: 'xboardQuarterlyPayment',
+      name: 'fcboardQuarterlyPayment',
       desc: '',
       args: [],
     );
   }
 
   /// `3-month cycle`
-  String get xboardThreeMonthCycle {
+  String get fcboardThreeMonthCycle {
     return Intl.message(
       '3-month cycle',
-      name: 'xboardThreeMonthCycle',
+      name: 'fcboardThreeMonthCycle',
       desc: '',
       args: [],
     );
   }
 
   /// `Half-yearly`
-  String get xboardHalfYearlyPayment {
+  String get fcboardHalfYearlyPayment {
     return Intl.message(
       'Half-yearly',
-      name: 'xboardHalfYearlyPayment',
+      name: 'fcboardHalfYearlyPayment',
       desc: '',
       args: [],
     );
   }
 
   /// `6-month cycle`
-  String get xboardSixMonthCycle {
+  String get fcboardSixMonthCycle {
     return Intl.message(
       '6-month cycle',
-      name: 'xboardSixMonthCycle',
+      name: 'fcboardSixMonthCycle',
       desc: '',
       args: [],
     );
   }
 
   /// `Yearly`
-  String get xboardYearlyPayment {
+  String get fcboardYearlyPayment {
     return Intl.message(
       'Yearly',
-      name: 'xboardYearlyPayment',
+      name: 'fcboardYearlyPayment',
       desc: '',
       args: [],
     );
   }
 
   /// `12-month cycle`
-  String get xboardTwelveMonthCycle {
+  String get fcboardTwelveMonthCycle {
     return Intl.message(
       '12-month cycle',
-      name: 'xboardTwelveMonthCycle',
+      name: 'fcboardTwelveMonthCycle',
       desc: '',
       args: [],
     );
   }
 
   /// `Two-year`
-  String get xboardTwoYearPayment {
+  String get fcboardTwoYearPayment {
     return Intl.message(
       'Two-year',
-      name: 'xboardTwoYearPayment',
+      name: 'fcboardTwoYearPayment',
       desc: '',
       args: [],
     );
   }
 
   /// `24-month cycle`
-  String get xboardTwentyFourMonthCycle {
+  String get fcboardTwentyFourMonthCycle {
     return Intl.message(
       '24-month cycle',
-      name: 'xboardTwentyFourMonthCycle',
+      name: 'fcboardTwentyFourMonthCycle',
       desc: '',
       args: [],
     );
   }
 
   /// `Three-year`
-  String get xboardThreeYearPayment {
+  String get fcboardThreeYearPayment {
     return Intl.message(
       'Three-year',
-      name: 'xboardThreeYearPayment',
+      name: 'fcboardThreeYearPayment',
       desc: '',
       args: [],
     );
   }
 
   /// `36-month cycle`
-  String get xboardThirtySixMonthCycle {
+  String get fcboardThirtySixMonthCycle {
     return Intl.message(
       '36-month cycle',
-      name: 'xboardThirtySixMonthCycle',
+      name: 'fcboardThirtySixMonthCycle',
       desc: '',
       args: [],
     );
   }
 
   /// `One-time`
-  String get xboardOneTimePayment {
+  String get fcboardOneTimePayment {
     return Intl.message(
       'One-time',
-      name: 'xboardOneTimePayment',
+      name: 'fcboardOneTimePayment',
       desc: '',
       args: [],
     );
   }
 
   /// `Buyout plan`
-  String get xboardBuyoutPlan {
+  String get fcboardBuyoutPlan {
     return Intl.message(
       'Buyout plan',
-      name: 'xboardBuyoutPlan',
+      name: 'fcboardBuyoutPlan',
       desc: '',
       args: [],
     );
   }
 
   /// `Please select payment period`
-  String get xboardPleaseSelectPaymentPeriod {
+  String get fcboardPleaseSelectPaymentPeriod {
     return Intl.message(
       'Please select payment period',
-      name: 'xboardPleaseSelectPaymentPeriod',
+      name: 'fcboardPleaseSelectPaymentPeriod',
       desc: '',
       args: [],
     );
   }
 
   /// `Order creation failed`
-  String get xboardOrderCreationFailed {
+  String get fcboardOrderCreationFailed {
     return Intl.message(
       'Order creation failed',
-      name: 'xboardOrderCreationFailed',
+      name: 'fcboardOrderCreationFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `Failed to open payment page`
-  String get xboardFailedToOpenPaymentPage {
+  String get fcboardFailedToOpenPaymentPage {
     return Intl.message(
       'Failed to open payment page',
-      name: 'xboardFailedToOpenPaymentPage',
+      name: 'fcboardFailedToOpenPaymentPage',
       desc: '',
       args: [],
     );
   }
 
   /// `Select payment period`
-  String get xboardSelectPaymentPeriod {
+  String get fcboardSelectPaymentPeriod {
     return Intl.message(
       'Select payment period',
-      name: 'xboardSelectPaymentPeriod',
+      name: 'fcboardSelectPaymentPeriod',
       desc: '',
       args: [],
     );
   }
 
   /// `Select payment method`
-  String get xboardSelectPaymentMethod {
+  String get fcboardSelectPaymentMethod {
     return Intl.message(
       'Select payment method',
-      name: 'xboardSelectPaymentMethod',
+      name: 'fcboardSelectPaymentMethod',
       desc: '',
       args: [],
     );
   }
 
-  /// `Handling fee`
-  String get xboardHandlingFee {
+  /// `Processing fee`
+  String get fcboardHandlingFee {
     return Intl.message(
-      'Handling fee',
-      name: 'xboardHandlingFee',
+      'Processing fee',
+      name: 'fcboardHandlingFee',
       desc: '',
       args: [],
     );
   }
 
   /// `Coupon not yet active`
-  String get xboardCouponNotYetActive {
+  String get fcboardCouponNotYetActive {
     return Intl.message(
       'Coupon not yet active',
-      name: 'xboardCouponNotYetActive',
+      name: 'fcboardCouponNotYetActive',
       desc: '',
       args: [],
     );
   }
 
   /// `Coupon expired`
-  String get xboardCouponExpired {
+  String get fcboardCouponExpired {
     return Intl.message(
       'Coupon expired',
-      name: 'xboardCouponExpired',
+      name: 'fcboardCouponExpired',
       desc: '',
       args: [],
     );
   }
 
   /// `Unsupported coupon type`
-  String get xboardUnsupportedCouponType {
+  String get fcboardUnsupportedCouponType {
     return Intl.message(
       'Unsupported coupon type',
-      name: 'xboardUnsupportedCouponType',
+      name: 'fcboardUnsupportedCouponType',
       desc: '',
       args: [],
     );
   }
 
   /// `Invalid or expired coupon code`
-  String get xboardInvalidOrExpiredCoupon {
+  String get fcboardInvalidOrExpiredCoupon {
     return Intl.message(
       'Invalid or expired coupon code',
-      name: 'xboardInvalidOrExpiredCoupon',
+      name: 'fcboardInvalidOrExpiredCoupon',
       desc: '',
       args: [],
     );
   }
 
   /// `Validation failed`
-  String get xboardValidationFailed {
+  String get fcboardValidationFailed {
     return Intl.message(
       'Validation failed',
-      name: 'xboardValidationFailed',
+      name: 'fcboardValidationFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `Balance`
-  String get xboardAccountBalance {
+  String get fcboardAccountBalance {
     return Intl.message(
       'Balance',
-      name: 'xboardAccountBalance',
+      name: 'fcboardAccountBalance',
       desc: '',
       args: [],
     );
   }
 
   /// `Deductible during payment`
-  String get xboardDeductibleDuringPayment {
+  String get fcboardDeductibleDuringPayment {
     return Intl.message(
       'Deductible during payment',
-      name: 'xboardDeductibleDuringPayment',
+      name: 'fcboardDeductibleDuringPayment',
       desc: '',
       args: [],
     );
   }
 
   /// `Coupon (optional)`
-  String get xboardCouponOptional {
+  String get fcboardCouponOptional {
     return Intl.message(
       'Coupon (optional)',
-      name: 'xboardCouponOptional',
+      name: 'fcboardCouponOptional',
       desc: '',
       args: [],
     );
   }
 
   /// `Discounted`
-  String get xboardDiscounted {
+  String get fcboardDiscounted {
     return Intl.message(
       'Discounted',
-      name: 'xboardDiscounted',
+      name: 'fcboardDiscounted',
       desc: '',
       args: [],
     );
   }
 
   /// `Enter coupon code`
-  String get xboardEnterCouponCode {
+  String get fcboardEnterCouponCode {
     return Intl.message(
       'Enter coupon code',
-      name: 'xboardEnterCouponCode',
+      name: 'fcboardEnterCouponCode',
       desc: '',
       args: [],
     );
   }
 
   /// `Verify`
-  String get xboardVerify {
-    return Intl.message('Verify', name: 'xboardVerify', desc: '', args: []);
+  String get fcboardVerify {
+    return Intl.message('Verify', name: 'fcboardVerify', desc: '', args: []);
   }
 
   /// `Purchase subscription`
-  String get xboardPurchaseSubscription {
+  String get fcboardPurchaseSubscription {
     return Intl.message(
       'Purchase subscription',
-      name: 'xboardPurchaseSubscription',
+      name: 'fcboardPurchaseSubscription',
       desc: '',
       args: [],
     );
   }
 
   /// `Traffic`
-  String get xboardTraffic {
-    return Intl.message('Traffic', name: 'xboardTraffic', desc: '', args: []);
+  String get fcboardTraffic {
+    return Intl.message('Traffic', name: 'fcboardTraffic', desc: '', args: []);
   }
 
   /// `Speed`
-  String get xboardSpeedLimit {
-    return Intl.message('Speed', name: 'xboardSpeedLimit', desc: '', args: []);
+  String get fcboardSpeedLimit {
+    return Intl.message('Speed', name: 'fcboardSpeedLimit', desc: '', args: []);
   }
 
   /// `Unlimited`
-  String get xboardUnlimited {
+  String get fcboardUnlimited {
     return Intl.message(
       'Unlimited',
-      name: 'xboardUnlimited',
+      name: 'fcboardUnlimited',
       desc: '',
       args: [],
     );
   }
 
   /// `Confirm purchase`
-  String get xboardConfirmPurchase {
+  String get fcboardConfirmPurchase {
     return Intl.message(
       'Confirm purchase',
-      name: 'xboardConfirmPurchase',
+      name: 'fcboardConfirmPurchase',
       desc: '',
       args: [],
     );
   }
 
   /// `Auto-opening payment page, please return to app after payment`
-  String get xboardAutoOpeningPaymentPage {
+  String get fcboardAutoOpeningPaymentPage {
     return Intl.message(
       'Auto-opening payment page, please return to app after payment',
-      name: 'xboardAutoOpeningPaymentPage',
+      name: 'fcboardAutoOpeningPaymentPage',
       desc: '',
       args: [],
     );
   }
 
   /// `Payment page opened in browser, please return to app after payment`
-  String get xboardPaymentPageOpenedInBrowser {
+  String get fcboardPaymentPageOpenedInBrowser {
     return Intl.message(
       'Payment page opened in browser, please return to app after payment',
-      name: 'xboardPaymentPageOpenedInBrowser',
+      name: 'fcboardPaymentPageOpenedInBrowser',
       desc: '',
       args: [],
     );
   }
 
   /// `Failed to open payment link`
-  String get xboardFailedToOpenPaymentLink {
+  String get fcboardFailedToOpenPaymentLink {
     return Intl.message(
       'Failed to open payment link',
-      name: 'xboardFailedToOpenPaymentLink',
+      name: 'fcboardFailedToOpenPaymentLink',
       desc: '',
       args: [],
     );
   }
 
   /// `🎉 Payment successful!`
-  String get xboardPaymentSuccessful {
+  String get fcboardPaymentSuccessful {
     return Intl.message(
       '🎉 Payment successful!',
-      name: 'xboardPaymentSuccessful',
+      name: 'fcboardPaymentSuccessful',
       desc: '',
       args: [],
     );
   }
 
   /// `Waiting for payment`
-  String get xboardWaitingForPayment {
+  String get fcboardWaitingForPayment {
     return Intl.message(
       'Waiting for payment',
-      name: 'xboardWaitingForPayment',
+      name: 'fcboardWaitingForPayment',
       desc: '',
       args: [],
     );
   }
 
   /// `Pending payment`
-  String get xboardOrderStatusPending {
+  String get fcboardOrderStatusPending {
     return Intl.message(
       'Pending payment',
-      name: 'xboardOrderStatusPending',
+      name: 'fcboardOrderStatusPending',
       desc: '',
       args: [],
     );
   }
 
   /// `Failed to check payment status`
-  String get xboardFailedToCheckPaymentStatus {
+  String get fcboardFailedToCheckPaymentStatus {
     return Intl.message(
       'Failed to check payment status',
-      name: 'xboardFailedToCheckPaymentStatus',
+      name: 'fcboardFailedToCheckPaymentStatus',
       desc: '',
       args: [],
     );
   }
 
   /// `Payment gateway`
-  String get xboardPaymentGateway {
+  String get fcboardPaymentGateway {
     return Intl.message(
       'Payment gateway',
-      name: 'xboardPaymentGateway',
+      name: 'fcboardPaymentGateway',
       desc: '',
       args: [],
     );
   }
 
   /// `Return`
-  String get xboardReturn {
-    return Intl.message('Return', name: 'xboardReturn', desc: '', args: []);
+  String get fcboardReturn {
+    return Intl.message('Return', name: 'fcboardReturn', desc: '', args: []);
   }
 
   /// `Payment information`
-  String get xboardPaymentInfo {
+  String get fcboardPaymentInfo {
     return Intl.message(
       'Payment information',
-      name: 'xboardPaymentInfo',
+      name: 'fcboardPaymentInfo',
       desc: '',
       args: [],
     );
   }
 
   /// `Payment link`
-  String get xboardPaymentLink {
+  String get fcboardPaymentLink {
     return Intl.message(
       'Payment link',
-      name: 'xboardPaymentLink',
+      name: 'fcboardPaymentLink',
       desc: '',
       args: [],
     );
   }
 
   /// `Click to copy`
-  String get xboardClickToCopy {
+  String get fcboardClickToCopy {
     return Intl.message(
       'Click to copy',
-      name: 'xboardClickToCopy',
+      name: 'fcboardClickToCopy',
       desc: '',
       args: [],
     );
   }
 
   /// `Auto-detect payment status`
-  String get xboardAutoDetectPaymentStatus {
+  String get fcboardAutoDetectPaymentStatus {
     return Intl.message(
       'Auto-detect payment status',
-      name: 'xboardAutoDetectPaymentStatus',
+      name: 'fcboardAutoDetectPaymentStatus',
       desc: '',
       args: [],
     );
   }
 
   /// `System checks every 5 seconds, will redirect automatically after payment`
-  String get xboardAutoCheckEvery5Seconds {
+  String get fcboardAutoCheckEvery5Seconds {
     return Intl.message(
       'System checks every 5 seconds, will redirect automatically after payment',
-      name: 'xboardAutoCheckEvery5Seconds',
+      name: 'fcboardAutoCheckEvery5Seconds',
       desc: '',
       args: [],
     );
   }
 
   /// `Stop`
-  String get xboardStop {
-    return Intl.message('Stop', name: 'xboardStop', desc: '', args: []);
+  String get fcboardStop {
+    return Intl.message('Stop', name: 'fcboardStop', desc: '', args: []);
   }
 
   /// `Operation tips`
-  String get xboardOperationTips {
+  String get fcboardOperationTips {
     return Intl.message(
       'Operation tips',
-      name: 'xboardOperationTips',
+      name: 'fcboardOperationTips',
       desc: '',
       args: [],
     );
   }
 
   /// `1. Payment page has been opened automatically`
-  String get xboardPaymentPageAutoOpened {
+  String get fcboardPaymentPageAutoOpened {
     return Intl.message(
       '1. Payment page has been opened automatically',
-      name: 'xboardPaymentPageAutoOpened',
+      name: 'fcboardPaymentPageAutoOpened',
       desc: '',
       args: [],
     );
   }
 
   /// `2. Please complete payment in your browser`
-  String get xboardCompletePaymentInBrowser {
+  String get fcboardCompletePaymentInBrowser {
     return Intl.message(
       '2. Please complete payment in your browser',
-      name: 'xboardCompletePaymentInBrowser',
+      name: 'fcboardCompletePaymentInBrowser',
       desc: '',
       args: [],
     );
   }
 
   /// `3. Return to app after payment, system will detect automatically`
-  String get xboardReturnAfterPaymentAutoDetect {
+  String get fcboardReturnAfterPaymentAutoDetect {
     return Intl.message(
       '3. Return to app after payment, system will detect automatically',
-      name: 'xboardReturnAfterPaymentAutoDetect',
+      name: 'fcboardReturnAfterPaymentAutoDetect',
       desc: '',
       args: [],
     );
   }
 
   /// `To reopen, click the \"Reopen\" button below`
-  String get xboardReopenPaymentPageTip {
+  String get fcboardReopenPaymentPageTip {
     return Intl.message(
       'To reopen, click the \\"Reopen\\" button below',
-      name: 'xboardReopenPaymentPageTip',
+      name: 'fcboardReopenPaymentPageTip',
       desc: '',
       args: [],
     );
   }
 
   /// `If browser doesn't open automatically, click \"Reopen\" or copy link manually`
-  String get xboardBrowserNotOpenedTip {
+  String get fcboardBrowserNotOpenedTip {
     return Intl.message(
       'If browser doesn\'t open automatically, click \\"Reopen\\" or copy link manually',
-      name: 'xboardBrowserNotOpenedTip',
+      name: 'fcboardBrowserNotOpenedTip',
       desc: '',
       args: [],
     );
   }
 
   /// `Reopen`
-  String get xboardReopen {
-    return Intl.message('Reopen', name: 'xboardReopen', desc: '', args: []);
+  String get fcboardReopen {
+    return Intl.message('Reopen', name: 'fcboardReopen', desc: '', args: []);
   }
 
   /// `Checking`
-  String get xboardChecking {
-    return Intl.message('Checking', name: 'xboardChecking', desc: '', args: []);
+  String get fcboardChecking {
+    return Intl.message(
+      'Checking',
+      name: 'fcboardChecking',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Check status`
-  String get xboardCheckStatus {
+  String get fcboardCheckStatus {
     return Intl.message(
       'Check status',
-      name: 'xboardCheckStatus',
+      name: 'fcboardCheckStatus',
       desc: '',
       args: [],
     );
   }
 
   /// `Creating order`
-  String get xboardCreatingOrder {
+  String get fcboardCreatingOrder {
     return Intl.message(
       'Creating order',
-      name: 'xboardCreatingOrder',
+      name: 'fcboardCreatingOrder',
       desc: '',
       args: [],
     );
   }
 
   /// `Loading payment page`
-  String get xboardLoadingPaymentPage {
+  String get fcboardLoadingPaymentPage {
     return Intl.message(
       'Loading payment page',
-      name: 'xboardLoadingPaymentPage',
+      name: 'fcboardLoadingPaymentPage',
       desc: '',
       args: [],
     );
   }
 
   /// `Payment method verified`
-  String get xboardPaymentMethodVerified {
+  String get fcboardPaymentMethodVerified {
     return Intl.message(
       'Payment method verified',
-      name: 'xboardPaymentMethodVerified',
+      name: 'fcboardPaymentMethodVerified',
       desc: '',
       args: [],
     );
   }
 
   /// `Waiting for payment completion`
-  String get xboardWaitingPaymentCompletion {
+  String get fcboardWaitingPaymentCompletion {
     return Intl.message(
       'Waiting for payment completion',
-      name: 'xboardWaitingPaymentCompletion',
+      name: 'fcboardWaitingPaymentCompletion',
       desc: '',
       args: [],
     );
   }
 
   /// `We are creating a new order for you, please wait`
-  String get xboardCreatingOrderPleaseWait {
+  String get fcboardCreatingOrderPleaseWait {
     return Intl.message(
       'We are creating a new order for you, please wait',
-      name: 'xboardCreatingOrderPleaseWait',
+      name: 'fcboardCreatingOrderPleaseWait',
       desc: '',
       args: [],
     );
   }
 
   /// `Preparing payment page, redirecting soon`
-  String get xboardPreparingPaymentPage {
+  String get fcboardPreparingPaymentPage {
     return Intl.message(
       'Preparing payment page, redirecting soon',
-      name: 'xboardPreparingPaymentPage',
+      name: 'fcboardPreparingPaymentPage',
       desc: '',
       args: [],
     );
   }
 
   /// `Payment method verified, preparing to redirect to payment page`
-  String get xboardPaymentMethodVerifiedPreparing {
+  String get fcboardPaymentMethodVerifiedPreparing {
     return Intl.message(
       'Payment method verified, preparing to redirect to payment page',
-      name: 'xboardPaymentMethodVerifiedPreparing',
+      name: 'fcboardPaymentMethodVerifiedPreparing',
       desc: '',
       args: [],
     );
   }
 
   /// `Payment page opened, please complete payment and return to app`
-  String get xboardPaymentPageOpenedCompleteAndReturn {
+  String get fcboardPaymentPageOpenedCompleteAndReturn {
     return Intl.message(
       'Payment page opened, please complete payment and return to app',
-      name: 'xboardPaymentPageOpenedCompleteAndReturn',
+      name: 'fcboardPaymentPageOpenedCompleteAndReturn',
       desc: '',
       args: [],
     );
   }
 
   /// `Congratulations! Your subscription has been successfully purchased and activated`
-  String get xboardCongratulationsSubscriptionActivated {
+  String get fcboardCongratulationsSubscriptionActivated {
     return Intl.message(
       'Congratulations! Your subscription has been successfully purchased and activated',
-      name: 'xboardCongratulationsSubscriptionActivated',
+      name: 'fcboardCongratulationsSubscriptionActivated',
       desc: '',
       args: [],
     );
   }
 
   /// `Handle later`
-  String get xboardHandleLater {
+  String get fcboardHandleLater {
     return Intl.message(
       'Handle later',
-      name: 'xboardHandleLater',
+      name: 'fcboardHandleLater',
       desc: '',
       args: [],
     );
   }
 
   /// `Subscription link copied to clipboard`
-  String get xboardSubscriptionLinkCopied {
+  String get fcboardSubscriptionLinkCopied {
     return Intl.message(
       'Subscription link copied to clipboard',
-      name: 'xboardSubscriptionLinkCopied',
+      name: 'fcboardSubscriptionLinkCopied',
       desc: '',
       args: [],
     );
   }
 
   /// `Subscription information`
-  String get xboardSubscriptionInfo {
+  String get fcboardSubscriptionInfo {
     return Intl.message(
       'Subscription information',
-      name: 'xboardSubscriptionInfo',
+      name: 'fcboardSubscriptionInfo',
       desc: '',
       args: [],
     );
   }
 
   /// `Failed to get subscription information`
-  String get xboardFailedToGetSubscriptionInfo {
+  String get fcboardFailedToGetSubscriptionInfo {
     return Intl.message(
       'Failed to get subscription information',
-      name: 'xboardFailedToGetSubscriptionInfo',
+      name: 'fcboardFailedToGetSubscriptionInfo',
       desc: '',
       args: [],
     );
   }
 
   /// `Retry`
-  String get xboardRetryGet {
-    return Intl.message('Retry', name: 'xboardRetryGet', desc: '', args: []);
+  String get fcboardRetryGet {
+    return Intl.message('Retry', name: 'fcboardRetryGet', desc: '', args: []);
   }
 
   /// `Subscription link`
-  String get xboardSubscriptionLink {
+  String get fcboardSubscriptionLink {
     return Intl.message(
       'Subscription link',
-      name: 'xboardSubscriptionLink',
+      name: 'fcboardSubscriptionLink',
       desc: '',
       args: [],
     );
   }
 
   /// `Usage instructions`
-  String get xboardUsageInstructions {
+  String get fcboardUsageInstructions {
     return Intl.message(
       'Usage instructions',
-      name: 'xboardUsageInstructions',
+      name: 'fcboardUsageInstructions',
       desc: '',
       args: [],
     );
   }
 
   /// `Copy the subscription link above`
-  String get xboardCopySubscriptionLinkAbove {
+  String get fcboardCopySubscriptionLinkAbove {
     return Intl.message(
       'Copy the subscription link above',
-      name: 'xboardCopySubscriptionLinkAbove',
+      name: 'fcboardCopySubscriptionLinkAbove',
       desc: '',
       args: [],
     );
   }
 
   /// `Add this subscription link to your configuration`
-  String get xboardAddLinkToConfig {
+  String get fcboardAddLinkToConfig {
     return Intl.message(
       'Add this subscription link to your configuration',
-      name: 'xboardAddLinkToConfig',
+      name: 'fcboardAddLinkToConfig',
       desc: '',
       args: [],
     );
   }
 
   /// `Update subscription regularly to get latest nodes`
-  String get xboardUpdateSubscriptionRegularly {
+  String get fcboardUpdateSubscriptionRegularly {
     return Intl.message(
       'Update subscription regularly to get latest nodes',
-      name: 'xboardUpdateSubscriptionRegularly',
+      name: 'fcboardUpdateSubscriptionRegularly',
       desc: '',
       args: [],
     );
   }
 
   /// `Please keep your subscription link safe and don't share with others`
-  String get xboardKeepSubscriptionLinkSafe {
+  String get fcboardKeepSubscriptionLinkSafe {
     return Intl.message(
       'Please keep your subscription link safe and don\'t share with others',
-      name: 'xboardKeepSubscriptionLinkSafe',
+      name: 'fcboardKeepSubscriptionLinkSafe',
       desc: '',
       args: [],
     );
   }
 
   /// `Loading failed`
-  String get xboardLoadingFailed {
+  String get fcboardLoadingFailed {
     return Intl.message(
       'Loading failed',
-      name: 'xboardLoadingFailed',
+      name: 'fcboardLoadingFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `No subscription plans`
-  String get xboardNoSubscriptionPlans {
+  String get fcboardNoSubscriptionPlans {
     return Intl.message(
       'No subscription plans',
-      name: 'xboardNoSubscriptionPlans',
+      name: 'fcboardNoSubscriptionPlans',
       desc: '',
       args: [],
     );
   }
 
   /// `Connection timeout, please check network connection`
-  String get xboardConnectionTimeout {
+  String get fcboardConnectionTimeout {
     return Intl.message(
       'Connection timeout, please check network connection',
-      name: 'xboardConnectionTimeout',
+      name: 'fcboardConnectionTimeout',
       desc: '',
       args: [],
     );
   }
 
   /// `No internet connection, please check network settings`
-  String get xboardNoInternetConnection {
+  String get fcboardNoInternetConnection {
     return Intl.message(
       'No internet connection, please check network settings',
-      name: 'xboardNoInternetConnection',
+      name: 'fcboardNoInternetConnection',
       desc: '',
       args: [],
     );
   }
 
   /// `Server error`
-  String get xboardServerError {
+  String get fcboardServerError {
     return Intl.message(
       'Server error',
-      name: 'xboardServerError',
+      name: 'fcboardServerError',
       desc: '',
       args: [],
     );
   }
 
   /// `Invalid username or password`
-  String get xboardInvalidCredentials {
+  String get fcboardInvalidCredentials {
     return Intl.message(
       'Invalid username or password',
-      name: 'xboardInvalidCredentials',
+      name: 'fcboardInvalidCredentials',
       desc: '',
       args: [],
     );
   }
 
   /// `Login expired, please login again`
-  String get xboardLoginExpired {
+  String get fcboardLoginExpired {
     return Intl.message(
       'Login expired, please login again',
-      name: 'xboardLoginExpired',
+      name: 'fcboardLoginExpired',
       desc: '',
       args: [],
     );
   }
 
   /// `Unauthorized access, please login first`
-  String get xboardUnauthorizedAccess {
+  String get fcboardUnauthorizedAccess {
     return Intl.message(
       'Unauthorized access, please login first',
-      name: 'xboardUnauthorizedAccess',
+      name: 'fcboardUnauthorizedAccess',
       desc: '',
       args: [],
     );
   }
 
   /// `Plan not found`
-  String get xboardPlanNotFound {
+  String get fcboardPlanNotFound {
     return Intl.message(
       'Plan not found',
-      name: 'xboardPlanNotFound',
+      name: 'fcboardPlanNotFound',
       desc: '',
       args: [],
     );
   }
 
   /// `Payment failed`
-  String get xboardPaymentFailed {
+  String get fcboardPaymentFailed {
     return Intl.message(
       'Payment failed',
-      name: 'xboardPaymentFailed',
+      name: 'fcboardPaymentFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `Insufficient balance`
-  String get xboardInsufficientBalance {
+  String get fcboardInsufficientBalance {
     return Intl.message(
       'Insufficient balance',
-      name: 'xboardInsufficientBalance',
+      name: 'fcboardInsufficientBalance',
       desc: '',
       args: [],
     );
   }
 
   /// `Invalid response format from server`
-  String get xboardInvalidResponseFormat {
+  String get fcboardInvalidResponseFormat {
     return Intl.message(
       'Invalid response format from server',
-      name: 'xboardInvalidResponseFormat',
+      name: 'fcboardInvalidResponseFormat',
       desc: '',
       args: [],
     );
   }
 
   /// `Missing required field`
-  String get xboardMissingRequiredField {
+  String get fcboardMissingRequiredField {
     return Intl.message(
       'Missing required field',
-      name: 'xboardMissingRequiredField',
+      name: 'fcboardMissingRequiredField',
       desc: '',
       args: [],
     );
   }
 
   /// `API URL not configured`
-  String get xboardApiUrlNotConfigured {
+  String get fcboardApiUrlNotConfigured {
     return Intl.message(
       'API URL not configured',
-      name: 'xboardApiUrlNotConfigured',
+      name: 'fcboardApiUrlNotConfigured',
       desc: '',
       args: [],
     );
   }
 
   /// `Configuration error`
-  String get xboardConfigurationError {
+  String get fcboardConfigurationError {
     return Intl.message(
       'Configuration error',
-      name: 'xboardConfigurationError',
+      name: 'fcboardConfigurationError',
       desc: '',
       args: [],
     );
   }
 
   /// `Testing`
-  String get xboardTesting {
-    return Intl.message('Testing', name: 'xboardTesting', desc: '', args: []);
+  String get fcboardTesting {
+    return Intl.message('Testing', name: 'fcboardTesting', desc: '', args: []);
   }
 
   /// `Auto testing`
-  String get xboardAutoTesting {
+  String get fcboardAutoTesting {
     return Intl.message(
       'Auto testing',
-      name: 'xboardAutoTesting',
+      name: 'fcboardAutoTesting',
       desc: '',
       args: [],
     );
   }
 
   /// `Timeout`
-  String get xboardTimeout {
-    return Intl.message('Timeout', name: 'xboardTimeout', desc: '', args: []);
+  String get fcboardTimeout {
+    return Intl.message('Timeout', name: 'fcboardTimeout', desc: '', args: []);
   }
 
   /// `Excellent`
-  String get xboardExcellent {
+  String get fcboardExcellent {
     return Intl.message(
       'Excellent',
-      name: 'xboardExcellent',
+      name: 'fcboardExcellent',
       desc: '',
       args: [],
     );
   }
 
   /// `Good`
-  String get xboardGood {
-    return Intl.message('Good', name: 'xboardGood', desc: '', args: []);
+  String get fcboardGood {
+    return Intl.message('Good', name: 'fcboardGood', desc: '', args: []);
   }
 
   /// `Fair`
-  String get xboardFair {
-    return Intl.message('Fair', name: 'xboardFair', desc: '', args: []);
+  String get fcboardFair {
+    return Intl.message('Fair', name: 'fcboardFair', desc: '', args: []);
   }
 
   /// `Poor`
-  String get xboardPoor {
-    return Intl.message('Poor', name: 'xboardPoor', desc: '', args: []);
+  String get fcboardPoor {
+    return Intl.message('Poor', name: 'fcboardPoor', desc: '', args: []);
   }
 
   /// `Very poor`
-  String get xboardVeryPoor {
+  String get fcboardVeryPoor {
     return Intl.message(
       'Very poor',
-      name: 'xboardVeryPoor',
+      name: 'fcboardVeryPoor',
       desc: '',
       args: [],
     );
   }
 
   /// `Preparing import`
-  String get xboardPreparingImport {
+  String get fcboardPreparingImport {
     return Intl.message(
       'Preparing import',
-      name: 'xboardPreparingImport',
+      name: 'fcboardPreparingImport',
       desc: '',
       args: [],
     );
   }
 
   /// `Cleaning old configuration`
-  String get xboardCleaningOldConfig {
+  String get fcboardCleaningOldConfig {
     return Intl.message(
       'Cleaning old configuration',
-      name: 'xboardCleaningOldConfig',
+      name: 'fcboardCleaningOldConfig',
       desc: '',
       args: [],
     );
   }
 
   /// `Downloading configuration file`
-  String get xboardDownloadingConfig {
+  String get fcboardDownloadingConfig {
     return Intl.message(
       'Downloading configuration file',
-      name: 'xboardDownloadingConfig',
+      name: 'fcboardDownloadingConfig',
       desc: '',
       args: [],
     );
   }
 
   /// `Validating configuration format`
-  String get xboardValidatingConfigFormat {
+  String get fcboardValidatingConfigFormat {
     return Intl.message(
       'Validating configuration format',
-      name: 'xboardValidatingConfigFormat',
+      name: 'fcboardValidatingConfigFormat',
       desc: '',
       args: [],
     );
   }
 
   /// `Adding to configuration list`
-  String get xboardAddingToConfigList {
+  String get fcboardAddingToConfigList {
     return Intl.message(
       'Adding to configuration list',
-      name: 'xboardAddingToConfigList',
+      name: 'fcboardAddingToConfigList',
       desc: '',
       args: [],
     );
   }
 
   /// `Import successful`
-  String get xboardImportSuccess {
+  String get fcboardImportSuccess {
     return Intl.message(
       'Import successful',
-      name: 'xboardImportSuccess',
+      name: 'fcboardImportSuccess',
       desc: '',
       args: [],
     );
   }
 
   /// `Import failed`
-  String get xboardImportFailed {
+  String get fcboardImportFailed {
     return Intl.message(
       'Import failed',
-      name: 'xboardImportFailed',
+      name: 'fcboardImportFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `Network connection failed, please check network settings`
-  String get xboardNetworkConnectionFailed {
+  String get fcboardNetworkConnectionFailed {
     return Intl.message(
       'Network connection failed, please check network settings',
-      name: 'xboardNetworkConnectionFailed',
+      name: 'fcboardNetworkConnectionFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `Configuration file download failed. Please check that your plan is active and valid.`
-  String get xboardConfigDownloadFailed {
+  String get fcboardConfigDownloadFailed {
     return Intl.message(
       'Configuration file download failed. Please check that your plan is active and valid.',
-      name: 'xboardConfigDownloadFailed',
+      name: 'fcboardConfigDownloadFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `Configuration format error, please contact service provider`
-  String get xboardConfigFormatError {
+  String get fcboardConfigFormatError {
     return Intl.message(
       'Configuration format error, please contact service provider',
-      name: 'xboardConfigFormatError',
+      name: 'fcboardConfigFormatError',
       desc: '',
       args: [],
     );
   }
 
   /// `Configuration save failed, please check storage space`
-  String get xboardConfigSaveFailed {
+  String get fcboardConfigSaveFailed {
     return Intl.message(
       'Configuration save failed, please check storage space',
-      name: 'xboardConfigSaveFailed',
+      name: 'fcboardConfigSaveFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `Unknown error, please retry`
-  String get xboardUnknownErrorRetry {
+  String get fcboardUnknownErrorRetry {
     return Intl.message(
       'Unknown error, please retry',
-      name: 'xboardUnknownErrorRetry',
+      name: 'fcboardUnknownErrorRetry',
       desc: '',
       args: [],
     );
   }
 
   /// `Proxy Mode`
-  String get xboardProxyMode {
+  String get fcboardProxyMode {
     return Intl.message(
       'Proxy Mode',
-      name: 'xboardProxyMode',
+      name: 'fcboardProxyMode',
       desc: '',
       args: [],
     );
   }
 
   /// `Intelligently route traffic by destination region for acceleration (recommended)`
-  String get xboardProxyModeRuleDescription {
+  String get fcboardProxyModeRuleDescription {
     return Intl.message(
       'Intelligently route traffic by destination region for acceleration (recommended)',
-      name: 'xboardProxyModeRuleDescription',
+      name: 'fcboardProxyModeRuleDescription',
       desc: '',
       args: [],
     );
   }
 
   /// `Route all network traffic through the proxy (recommended when specific sites are inaccessible)`
-  String get xboardProxyModeGlobalDescription {
+  String get fcboardProxyModeGlobalDescription {
     return Intl.message(
       'Route all network traffic through the proxy (recommended when specific sites are inaccessible)',
-      name: 'xboardProxyModeGlobalDescription',
+      name: 'fcboardProxyModeGlobalDescription',
       desc: '',
       args: [],
     );
   }
 
   /// `All traffic connects directly without proxy`
-  String get xboardProxyModeDirectDescription {
+  String get fcboardProxyModeDirectDescription {
     return Intl.message(
       'All traffic connects directly without proxy',
-      name: 'xboardProxyModeDirectDescription',
+      name: 'fcboardProxyModeDirectDescription',
       desc: '',
       args: [],
     );
   }
 
   /// `TUN enabled`
-  String get xboardTunEnabled {
+  String get fcboardTunEnabled {
     return Intl.message(
       'TUN enabled',
-      name: 'xboardTunEnabled',
+      name: 'fcboardTunEnabled',
       desc: '',
       args: [],
     );
   }
 
   /// `No available nodes`
-  String get xboardNoAvailableNodes {
+  String get fcboardNoAvailableNodes {
     return Intl.message(
       'No available nodes',
-      name: 'xboardNoAvailableNodes',
+      name: 'fcboardNoAvailableNodes',
       desc: '',
       args: [],
     );
   }
 
   /// `Click to setup nodes`
-  String get xboardClickToSetupNodes {
+  String get fcboardClickToSetupNodes {
     return Intl.message(
       'Click to setup nodes',
-      name: 'xboardClickToSetupNodes',
+      name: 'fcboardClickToSetupNodes',
       desc: '',
       args: [],
     );
   }
 
   /// `Proxy`
-  String get xboardProxy {
-    return Intl.message('Proxy', name: 'xboardProxy', desc: '', args: []);
+  String get fcboardProxy {
+    return Intl.message('Proxy', name: 'fcboardProxy', desc: '', args: []);
   }
 
   /// `Switch`
-  String get xboardSwitch {
-    return Intl.message('Switch', name: 'xboardSwitch', desc: '', args: []);
+  String get fcboardSwitch {
+    return Intl.message('Switch', name: 'fcboardSwitch', desc: '', args: []);
   }
 
   /// `Setup`
-  String get xboardSetup {
-    return Intl.message('Setup', name: 'xboardSetup', desc: '', args: []);
+  String get fcboardSetup {
+    return Intl.message('Setup', name: 'fcboardSetup', desc: '', args: []);
   }
 
   /// `No available plan`
-  String get xboardNoAvailablePlan {
+  String get fcboardNoAvailablePlan {
     return Intl.message(
       'No available plan',
-      name: 'xboardNoAvailablePlan',
+      name: 'fcboardNoAvailablePlan',
       desc: '',
       args: [],
     );
   }
 
   /// `Subscription has expired`
-  String get xboardSubscriptionHasExpired {
+  String get fcboardSubscriptionHasExpired {
     return Intl.message(
       'Subscription has expired',
-      name: 'xboardSubscriptionHasExpired',
+      name: 'fcboardSubscriptionHasExpired',
       desc: '',
       args: [],
     );
   }
 
   /// `Traffic used up`
-  String get xboardTrafficUsedUp {
+  String get fcboardTrafficUsedUp {
     return Intl.message(
       'Traffic used up',
-      name: 'xboardTrafficUsedUp',
+      name: 'fcboardTrafficUsedUp',
       desc: '',
       args: [],
     );
   }
 
   /// `Subscription status`
-  String get xboardSubscriptionStatus {
+  String get fcboardSubscriptionStatus {
     return Intl.message(
       'Subscription status',
-      name: 'xboardSubscriptionStatus',
+      name: 'fcboardSubscriptionStatus',
       desc: '',
       args: [],
     );
   }
 
   /// `Refresh status`
-  String get xboardRefreshStatus {
+  String get fcboardRefreshStatus {
     return Intl.message(
       'Refresh status',
-      name: 'xboardRefreshStatus',
+      name: 'fcboardRefreshStatus',
       desc: '',
       args: [],
     );
   }
 
   /// `Purchase plan`
-  String get xboardPurchasePlan {
+  String get fcboardPurchasePlan {
     return Intl.message(
       'Purchase plan',
-      name: 'xboardPurchasePlan',
+      name: 'fcboardPurchasePlan',
       desc: '',
       args: [],
     );
   }
 
   /// `Renew plan`
-  String get xboardRenewPlan {
+  String get fcboardRenewPlan {
     return Intl.message(
       'Renew plan',
-      name: 'xboardRenewPlan',
+      name: 'fcboardRenewPlan',
       desc: '',
       args: [],
     );
   }
 
   /// `Purchase traffic`
-  String get xboardPurchaseTraffic {
+  String get fcboardPurchaseTraffic {
     return Intl.message(
       'Purchase traffic',
-      name: 'xboardPurchaseTraffic',
+      name: 'fcboardPurchaseTraffic',
       desc: '',
       args: [],
     );
   }
 
   /// `Confirm`
-  String get xboardConfirmAction {
+  String get fcboardConfirmAction {
     return Intl.message(
       'Confirm',
-      name: 'xboardConfirmAction',
+      name: 'fcboardConfirmAction',
       desc: '',
       args: [],
     );
   }
 
   /// `After purchasing a plan, you will enjoy:`
-  String get xboardAfterPurchasingPlan {
+  String get fcboardAfterPurchasingPlan {
     return Intl.message(
       'After purchasing a plan, you will enjoy:',
-      name: 'xboardAfterPurchasingPlan',
+      name: 'fcboardAfterPurchasingPlan',
       desc: '',
       args: [],
     );
   }
 
   /// `High-speed network`
-  String get xboardHighSpeedNetwork {
+  String get fcboardHighSpeedNetwork {
     return Intl.message(
       'High-speed network',
-      name: 'xboardHighSpeedNetwork',
+      name: 'fcboardHighSpeedNetwork',
       desc: '',
       args: [],
     );
   }
 
   /// `Enjoy fast network experience`
-  String get xboardEnjoyFastNetworkExperience {
+  String get fcboardEnjoyFastNetworkExperience {
     return Intl.message(
       'Enjoy fast network experience',
-      name: 'xboardEnjoyFastNetworkExperience',
+      name: 'fcboardEnjoyFastNetworkExperience',
       desc: '',
       args: [],
     );
   }
 
   /// `Secure encryption`
-  String get xboardSecureEncryption {
+  String get fcboardSecureEncryption {
     return Intl.message(
       'Secure encryption',
-      name: 'xboardSecureEncryption',
+      name: 'fcboardSecureEncryption',
       desc: '',
       args: [],
     );
   }
 
   /// `Protect your network privacy`
-  String get xboardProtectNetworkPrivacy {
+  String get fcboardProtectNetworkPrivacy {
     return Intl.message(
       'Protect your network privacy',
-      name: 'xboardProtectNetworkPrivacy',
+      name: 'fcboardProtectNetworkPrivacy',
       desc: '',
       args: [],
     );
   }
 
   /// `Global nodes`
-  String get xboardGlobalNodes {
+  String get fcboardGlobalNodes {
     return Intl.message(
       'Global nodes',
-      name: 'xboardGlobalNodes',
+      name: 'fcboardGlobalNodes',
       desc: '',
       args: [],
     );
   }
 
   /// `Connect to global quality nodes`
-  String get xboardConnectGlobalQualityNodes {
+  String get fcboardConnectGlobalQualityNodes {
     return Intl.message(
       'Connect to global quality nodes',
-      name: 'xboardConnectGlobalQualityNodes',
+      name: 'fcboardConnectGlobalQualityNodes',
       desc: '',
       args: [],
     );
   }
 
   /// `Professional support`
-  String get xboardProfessionalSupport {
+  String get fcboardProfessionalSupport {
     return Intl.message(
       'Professional support',
-      name: 'xboardProfessionalSupport',
+      name: 'fcboardProfessionalSupport',
       desc: '',
       args: [],
     );
   }
 
   /// `24-hour customer service support`
-  String get xboard24HourCustomerService {
+  String get fcboard24HourCustomerService {
     return Intl.message(
       '24-hour customer service support',
-      name: 'xboard24HourCustomerService',
+      name: 'fcboard24HourCustomerService',
       desc: '',
       args: [],
     );
   }
 
   /// `Start Proxy`
-  String get xboardStartProxy {
+  String get fcboardStartProxy {
     return Intl.message(
       'Start Proxy',
-      name: 'xboardStartProxy',
+      name: 'fcboardStartProxy',
       desc: '',
       args: [],
     );
   }
 
   /// `Stop Proxy`
-  String get xboardStopProxy {
+  String get fcboardStopProxy {
     return Intl.message(
       'Stop Proxy',
-      name: 'xboardStopProxy',
+      name: 'fcboardStopProxy',
       desc: '',
       args: [],
     );
   }
 
   /// `Running time: {time}`
-  String xboardRunningTime(String time) {
+  String fcboardRunningTime(String time) {
     return Intl.message(
       'Running time: $time',
-      name: 'xboardRunningTime',
+      name: 'fcboardRunningTime',
       desc: '',
       args: [time],
     );
@@ -5935,10 +6105,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Send Verification Code`
+  /// `Send code`
   String get sendVerificationCode {
     return Intl.message(
-      'Send Verification Code',
+      'Send code',
       name: 'sendVerificationCode',
       desc: '',
       args: [],
@@ -5995,10 +6165,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Confirm New Password`
+  /// `Confirm password`
   String get confirmNewPassword {
     return Intl.message(
-      'Confirm New Password',
+      'Confirm password',
       name: 'confirmNewPassword',
       desc: '',
       args: [],
@@ -6215,10 +6385,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Please enter at least 8 characters password`
+  /// `At least 8 characters`
   String get pleaseEnterAtLeast8CharsPassword {
     return Intl.message(
-      'Please enter at least 8 characters password',
+      'At least 8 characters',
       name: 'pleaseEnterAtLeast8CharsPassword',
       desc: '',
       args: [],
@@ -6275,10 +6445,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Email Verification Code`
+  /// `Email code`
   String get emailVerificationCode {
     return Intl.message(
-      'Email Verification Code',
+      'Email code',
       name: 'emailVerificationCode',
       desc: '',
       args: [],
@@ -6366,13 +6536,13 @@ class AppLocalizations {
   }
 
   /// `Home`
-  String get xboard {
-    return Intl.message('Home', name: 'xboard', desc: '', args: []);
+  String get fcboard {
+    return Intl.message('Home', name: 'fcboard', desc: '', args: []);
   }
 
   /// `Home`
-  String get xboardHome {
-    return Intl.message('Home', name: 'xboardHome', desc: '', args: []);
+  String get fcboardHome {
+    return Intl.message('Home', name: 'fcboardHome', desc: '', args: []);
   }
 
   /// `User Center`
@@ -6780,10 +6950,10 @@ class AppLocalizations {
     );
   }
 
-  /// `Max transferable: ¥{amount}`
+  /// `Available to transfer: {amount}`
   String maxTransferable(String amount) {
     return Intl.message(
-      'Max transferable: ¥$amount',
+      'Available to transfer: $amount',
       name: 'maxTransferable',
       desc: '',
       args: [amount],
@@ -6830,20 +7000,20 @@ class AppLocalizations {
     );
   }
 
-  /// `Transfer amount cannot exceed ¥{amount}`
+  /// `Transfer amount cannot exceed {amount}`
   String transferAmountExceeded(String amount) {
     return Intl.message(
-      'Transfer amount cannot exceed ¥$amount',
+      'Transfer amount cannot exceed $amount',
       name: 'transferAmountExceeded',
       desc: '',
       args: [amount],
     );
   }
 
-  /// `Transfer success! Transferred ¥{amount} to wallet`
+  /// `Transfer success! Transferred {amount} to wallet`
   String transferSuccessMsg(String amount) {
     return Intl.message(
-      'Transfer success! Transferred ¥$amount to wallet',
+      'Transfer success! Transferred $amount to wallet',
       name: 'transferSuccessMsg',
       desc: '',
       args: [amount],
@@ -7411,29 +7581,29 @@ class AppLocalizations {
   }
 
   /// `Issuing`
-  String get xboardCommissionIssuing {
+  String get fcboardCommissionIssuing {
     return Intl.message(
       'Issuing',
-      name: 'xboardCommissionIssuing',
+      name: 'fcboardCommissionIssuing',
       desc: '',
       args: [],
     );
   }
 
   /// `Confirmed`
-  String get xboardCommissionConfirmed {
+  String get fcboardCommissionConfirmed {
     return Intl.message(
       'Confirmed',
-      name: 'xboardCommissionConfirmed',
+      name: 'fcboardCommissionConfirmed',
       desc: '',
       args: [],
     );
   }
 
-  /// `Generate invite code`
+  /// `New code`
   String get generateInviteCode {
     return Intl.message(
-      'Generate invite code',
+      'New code',
       name: 'generateInviteCode',
       desc: '',
       args: [],
@@ -7451,1329 +7621,1329 @@ class AppLocalizations {
   }
 
   /// `Account banned`
-  String get xboardAccountBanned {
+  String get fcboardAccountBanned {
     return Intl.message(
       'Account banned',
-      name: 'xboardAccountBanned',
+      name: 'fcboardAccountBanned',
       desc: '',
       args: [],
     );
   }
 
   /// `This account has been banned. Please contact support.`
-  String get xboardAccountBannedDetail {
+  String get fcboardAccountBannedDetail {
     return Intl.message(
       'This account has been banned. Please contact support.',
-      name: 'xboardAccountBannedDetail',
+      name: 'fcboardAccountBannedDetail',
       desc: '',
       args: [],
     );
   }
 
   /// `My Account`
-  String get xboardAccountInfo {
+  String get fcboardAccountInfo {
     return Intl.message(
       'My Account',
-      name: 'xboardAccountInfo',
+      name: 'fcboardAccountInfo',
       desc: '',
       args: [],
     );
   }
 
   /// `Account management`
-  String get xboardAccountManagement {
+  String get fcboardAccountManagement {
     return Intl.message(
       'Account management',
-      name: 'xboardAccountManagement',
+      name: 'fcboardAccountManagement',
       desc: '',
       args: [],
     );
   }
 
-  /// `Auto renewal`
-  String get xboardAutoRenewal {
+  /// `Auto-renew`
+  String get fcboardAutoRenewal {
     return Intl.message(
-      'Auto renewal',
-      name: 'xboardAutoRenewal',
+      'Auto-renew',
+      name: 'fcboardAutoRenewal',
       desc: '',
       args: [],
     );
   }
 
   /// `Your balance will be used to renew the plan before it expires. Keep enough balance available.`
-  String get xboardAutoRenewalDescription {
+  String get fcboardAutoRenewalDescription {
     return Intl.message(
       'Your balance will be used to renew the plan before it expires. Keep enough balance available.',
-      name: 'xboardAutoRenewalDescription',
+      name: 'fcboardAutoRenewalDescription',
       desc: '',
       args: [],
     );
   }
 
   /// `Purchase a plan to enable auto renewal.`
-  String get xboardAutoRenewalNoPlan {
+  String get fcboardAutoRenewalNoPlan {
     return Intl.message(
       'Purchase a plan to enable auto renewal.',
-      name: 'xboardAutoRenewalNoPlan',
+      name: 'fcboardAutoRenewalNoPlan',
       desc: '',
       args: [],
     );
   }
 
   /// `Auto renewal enabled`
-  String get xboardAutoRenewalEnabled {
+  String get fcboardAutoRenewalEnabled {
     return Intl.message(
       'Auto renewal enabled',
-      name: 'xboardAutoRenewalEnabled',
+      name: 'fcboardAutoRenewalEnabled',
       desc: '',
       args: [],
     );
   }
 
   /// `Auto renewal disabled`
-  String get xboardAutoRenewalDisabled {
+  String get fcboardAutoRenewalDisabled {
     return Intl.message(
       'Auto renewal disabled',
-      name: 'xboardAutoRenewalDisabled',
+      name: 'fcboardAutoRenewalDisabled',
       desc: '',
       args: [],
     );
   }
 
   /// `Could not update auto renewal. Try again later.`
-  String get xboardAutoRenewalUpdateFailed {
+  String get fcboardAutoRenewalUpdateFailed {
     return Intl.message(
       'Could not update auto renewal. Try again later.',
-      name: 'xboardAutoRenewalUpdateFailed',
+      name: 'fcboardAutoRenewalUpdateFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `Pay with balance`
-  String get xboardBalancePay {
+  String get fcboardBalancePay {
     return Intl.message(
       'Pay with balance',
-      name: 'xboardBalancePay',
+      name: 'fcboardBalancePay',
       desc: '',
       args: [],
     );
   }
 
   /// `Cancel order`
-  String get xboardCancelOrder {
+  String get fcboardCancelOrder {
     return Intl.message(
       'Cancel order',
-      name: 'xboardCancelOrder',
+      name: 'fcboardCancelOrder',
       desc: '',
       args: [],
     );
   }
 
   /// `Canceling...`
-  String get xboardCanceling {
+  String get fcboardCanceling {
     return Intl.message(
       'Canceling...',
-      name: 'xboardCanceling',
+      name: 'fcboardCanceling',
       desc: '',
       args: [],
     );
   }
 
   /// `Change password`
-  String get xboardChangePassword {
+  String get fcboardChangePassword {
     return Intl.message(
       'Change password',
-      name: 'xboardChangePassword',
+      name: 'fcboardChangePassword',
       desc: '',
       args: [],
     );
   }
 
   /// `Check payment status`
-  String get xboardCheckPaymentStatus {
+  String get fcboardCheckPaymentStatus {
     return Intl.message(
       'Check payment status',
-      name: 'xboardCheckPaymentStatus',
+      name: 'fcboardCheckPaymentStatus',
       desc: '',
       args: [],
     );
   }
 
   /// `Confirm change`
-  String get xboardConfirmChange {
+  String get fcboardConfirmChange {
     return Intl.message(
       'Confirm change',
-      name: 'xboardConfirmChange',
+      name: 'fcboardConfirmChange',
       desc: '',
       args: [],
     );
   }
 
   /// `Confirm renewal`
-  String get xboardConfirmRenewPlan {
+  String get fcboardConfirmRenewPlan {
     return Intl.message(
       'Confirm renewal',
-      name: 'xboardConfirmRenewPlan',
+      name: 'fcboardConfirmRenewPlan',
       desc: '',
       args: [],
     );
   }
 
   /// `Confirm traffic reset`
-  String get xboardConfirmResetTraffic {
+  String get fcboardConfirmResetTraffic {
     return Intl.message(
       'Confirm traffic reset',
-      name: 'xboardConfirmResetTraffic',
+      name: 'fcboardConfirmResetTraffic',
       desc: '',
       args: [],
     );
   }
 
   /// `Start the next traffic period?`
-  String get xboardConfirmNewPeriod {
+  String get fcboardConfirmNewPeriod {
     return Intl.message(
       'Start the next traffic period?',
-      name: 'xboardConfirmNewPeriod',
+      name: 'fcboardConfirmNewPeriod',
       desc: '',
       args: [],
     );
   }
 
   /// `Create ticket`
-  String get xboardCreateTicket {
+  String get fcboardCreateTicket {
     return Intl.message(
       'Create ticket',
-      name: 'xboardCreateTicket',
+      name: 'fcboardCreateTicket',
       desc: '',
       args: [],
     );
   }
 
   /// `Create a ticket to contact support.`
-  String get xboardCreateTicketHint {
+  String get fcboardCreateTicketHint {
     return Intl.message(
       'Create a ticket to contact support.',
-      name: 'xboardCreateTicketHint',
+      name: 'fcboardCreateTicketHint',
       desc: '',
       args: [],
     );
   }
 
   /// `Created at`
-  String get xboardCreatedAt {
+  String get fcboardCreatedAt {
     return Intl.message(
       'Created at',
-      name: 'xboardCreatedAt',
+      name: 'fcboardCreatedAt',
       desc: '',
       args: [],
     );
   }
 
   /// `Current balance`
-  String get xboardCurrentBalance {
+  String get fcboardCurrentBalance {
     return Intl.message(
       'Current balance',
-      name: 'xboardCurrentBalance',
+      name: 'fcboardCurrentBalance',
       desc: '',
       args: [],
     );
   }
 
   /// `Current password`
-  String get xboardCurrentPassword {
+  String get fcboardCurrentPassword {
     return Intl.message(
       'Current password',
-      name: 'xboardCurrentPassword',
+      name: 'fcboardCurrentPassword',
       desc: '',
       args: [],
     );
   }
 
   /// `Based on current plan`
-  String get xboardCurrentPlanBased {
+  String get fcboardCurrentPlanBased {
     return Intl.message(
       'Based on current plan',
-      name: 'xboardCurrentPlanBased',
+      name: 'fcboardCurrentPlanBased',
       desc: '',
       args: [],
     );
   }
 
   /// `Custom recharge amount`
-  String get xboardCustomRechargeAmount {
+  String get fcboardCustomRechargeAmount {
     return Intl.message(
       'Custom recharge amount',
-      name: 'xboardCustomRechargeAmount',
+      name: 'fcboardCustomRechargeAmount',
       desc: '',
       args: [],
     );
   }
 
   /// `Discount amount`
-  String get xboardDiscountAmount {
+  String get fcboardDiscountAmount {
     return Intl.message(
       'Discount amount',
-      name: 'xboardDiscountAmount',
+      name: 'fcboardDiscountAmount',
       desc: '',
       args: [],
     );
   }
 
   /// `Refund to wallet`
-  String get xboardRefundAmount {
+  String get fcboardRefundAmount {
     return Intl.message(
       'Refund to wallet',
-      name: 'xboardRefundAmount',
+      name: 'fcboardRefundAmount',
       desc: '',
       args: [],
     );
   }
 
   /// `Wallet balance`
-  String get xboardWalletBalance {
+  String get fcboardWalletBalance {
     return Intl.message(
       'Wallet balance',
-      name: 'xboardWalletBalance',
+      name: 'fcboardWalletBalance',
       desc: '',
       args: [],
     );
   }
 
   /// `Surplus amount`
-  String get xboardSurplusAmount {
+  String get fcboardSurplusAmount {
     return Intl.message(
       'Surplus amount',
-      name: 'xboardSurplusAmount',
+      name: 'fcboardSurplusAmount',
       desc: '',
       args: [],
     );
   }
 
   /// `Commission deduction`
-  String get xboardCommissionOffsetAmount {
+  String get fcboardCommissionOffsetAmount {
     return Intl.message(
       'Commission deduction',
-      name: 'xboardCommissionOffsetAmount',
+      name: 'fcboardCommissionOffsetAmount',
       desc: '',
       args: [],
     );
   }
 
   /// `User guide`
-  String get xboardDocsCenter {
+  String get fcboardDocsCenter {
     return Intl.message(
       'User guide',
-      name: 'xboardDocsCenter',
+      name: 'fcboardDocsCenter',
       desc: '',
       args: [],
     );
   }
 
   /// `No documents`
-  String get xboardNoDocuments {
+  String get fcboardNoDocuments {
     return Intl.message(
       'No documents',
-      name: 'xboardNoDocuments',
+      name: 'fcboardNoDocuments',
       desc: '',
       args: [],
     );
   }
 
   /// `Email unavailable`
-  String get xboardEmailUnavailable {
+  String get fcboardEmailUnavailable {
     return Intl.message(
       'Email unavailable',
-      name: 'xboardEmailUnavailable',
+      name: 'fcboardEmailUnavailable',
       desc: '',
       args: [],
     );
   }
 
   /// `Enter amount`
-  String get xboardEnterAmount {
+  String get fcboardEnterAmount {
     return Intl.message(
       'Enter amount',
-      name: 'xboardEnterAmount',
+      name: 'fcboardEnterAmount',
       desc: '',
       args: [],
     );
   }
 
   /// `Enter gift card code`
-  String get xboardEnterGiftCardCode {
+  String get fcboardEnterGiftCardCode {
     return Intl.message(
       'Enter gift card code',
-      name: 'xboardEnterGiftCardCode',
+      name: 'fcboardEnterGiftCardCode',
       desc: '',
       args: [],
     );
   }
 
   /// `Gift card code`
-  String get xboardGiftCardCode {
+  String get fcboardGiftCardCode {
     return Intl.message(
       'Gift card code',
-      name: 'xboardGiftCardCode',
+      name: 'fcboardGiftCardCode',
       desc: '',
       args: [],
     );
   }
 
-  /// `Gift card redeem`
-  String get xboardGiftCardRedeem {
+  /// `Redeem gift card`
+  String get fcboardGiftCardRedeem {
     return Intl.message(
-      'Gift card redeem',
-      name: 'xboardGiftCardRedeem',
+      'Redeem gift card',
+      name: 'fcboardGiftCardRedeem',
       desc: '',
       args: [],
     );
   }
 
   /// `Global proxy`
-  String get xboardGlobalProxy {
+  String get fcboardGlobalProxy {
     return Intl.message(
       'Global proxy',
-      name: 'xboardGlobalProxy',
+      name: 'fcboardGlobalProxy',
       desc: '',
       args: [],
     );
   }
 
   /// `High`
-  String get xboardHigh {
-    return Intl.message('High', name: 'xboardHigh', desc: '', args: []);
+  String get fcboardHigh {
+    return Intl.message('High', name: 'fcboardHigh', desc: '', args: []);
   }
 
   /// `Importing subscription`
-  String get xboardImportingSubscription {
+  String get fcboardImportingSubscription {
     return Intl.message(
       'Importing subscription',
-      name: 'xboardImportingSubscription',
+      name: 'fcboardImportingSubscription',
       desc: '',
       args: [],
     );
   }
 
   /// `Low`
-  String get xboardLow {
-    return Intl.message('Low', name: 'xboardLow', desc: '', args: []);
+  String get fcboardLow {
+    return Intl.message('Low', name: 'fcboardLow', desc: '', args: []);
   }
 
   /// `Medium`
-  String get xboardMedium {
-    return Intl.message('Medium', name: 'xboardMedium', desc: '', args: []);
+  String get fcboardMedium {
+    return Intl.message('Medium', name: 'fcboardMedium', desc: '', args: []);
   }
 
   /// `My tickets`
-  String get xboardMyTickets {
+  String get fcboardMyTickets {
     return Intl.message(
       'My tickets',
-      name: 'xboardMyTickets',
+      name: 'fcboardMyTickets',
       desc: '',
       args: [],
     );
   }
 
   /// `My wallet`
-  String get xboardMyWallet {
+  String get fcboardMyWallet {
     return Intl.message(
       'My wallet',
-      name: 'xboardMyWallet',
+      name: 'fcboardMyWallet',
       desc: '',
       args: [],
     );
   }
 
   /// `No order records`
-  String get xboardNoOrderRecords {
+  String get fcboardNoOrderRecords {
     return Intl.message(
       'No order records',
-      name: 'xboardNoOrderRecords',
+      name: 'fcboardNoOrderRecords',
       desc: '',
       args: [],
     );
   }
 
   /// `No payment methods`
-  String get xboardNoPaymentMethods {
+  String get fcboardNoPaymentMethods {
     return Intl.message(
       'No payment methods',
-      name: 'xboardNoPaymentMethods',
+      name: 'fcboardNoPaymentMethods',
       desc: '',
       args: [],
     );
   }
 
   /// `No ticket records`
-  String get xboardNoTicketRecords {
+  String get fcboardNoTicketRecords {
     return Intl.message(
       'No ticket records',
-      name: 'xboardNoTicketRecords',
+      name: 'fcboardNoTicketRecords',
       desc: '',
       args: [],
     );
   }
 
   /// `No traffic records`
-  String get xboardNoTrafficRecords {
+  String get fcboardNoTrafficRecords {
     return Intl.message(
       'No traffic records',
-      name: 'xboardNoTrafficRecords',
+      name: 'fcboardNoTrafficRecords',
       desc: '',
       args: [],
     );
   }
 
   /// `Node selection`
-  String get xboardNodeSelection {
+  String get fcboardNodeSelection {
     return Intl.message(
       'Node selection',
-      name: 'xboardNodeSelection',
+      name: 'fcboardNodeSelection',
       desc: '',
       args: [],
     );
   }
 
   /// `Normal`
-  String get xboardNormal {
-    return Intl.message('Normal', name: 'xboardNormal', desc: '', args: []);
+  String get fcboardNormal {
+    return Intl.message('Normal', name: 'fcboardNormal', desc: '', args: []);
   }
 
   /// `Order info`
-  String get xboardOrderInfo {
+  String get fcboardOrderInfo {
     return Intl.message(
       'Order info',
-      name: 'xboardOrderInfo',
+      name: 'fcboardOrderInfo',
       desc: '',
       args: [],
     );
   }
 
   /// `Failed to load order`
-  String get xboardOrderLoadingFailed {
+  String get fcboardOrderLoadingFailed {
     return Intl.message(
       'Failed to load order',
-      name: 'xboardOrderLoadingFailed',
+      name: 'fcboardOrderLoadingFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `Order records`
-  String get xboardOrderRecords {
+  String get fcboardOrderRecords {
     return Intl.message(
       'Order records',
-      name: 'xboardOrderRecords',
+      name: 'fcboardOrderRecords',
       desc: '',
       args: [],
     );
   }
 
   /// `Order status`
-  String get xboardOrderStatus {
+  String get fcboardOrderStatus {
     return Intl.message(
       'Order status',
-      name: 'xboardOrderStatus',
+      name: 'fcboardOrderStatus',
       desc: '',
       args: [],
     );
   }
 
   /// `Cancelled`
-  String get xboardOrderStatusCancelled {
+  String get fcboardOrderStatusCancelled {
     return Intl.message(
       'Cancelled',
-      name: 'xboardOrderStatusCancelled',
+      name: 'fcboardOrderStatusCancelled',
       desc: '',
       args: [],
     );
   }
 
   /// `Completed`
-  String get xboardOrderStatusCompleted {
+  String get fcboardOrderStatusCompleted {
     return Intl.message(
       'Completed',
-      name: 'xboardOrderStatusCompleted',
+      name: 'fcboardOrderStatusCompleted',
       desc: '',
       args: [],
     );
   }
 
   /// `Offset`
-  String get xboardOrderStatusOffset {
+  String get fcboardOrderStatusOffset {
     return Intl.message(
       'Offset',
-      name: 'xboardOrderStatusOffset',
+      name: 'fcboardOrderStatusOffset',
       desc: '',
       args: [],
     );
   }
 
   /// `Activating`
-  String get xboardOrderStatusOpening {
+  String get fcboardOrderStatusOpening {
     return Intl.message(
       'Activating',
-      name: 'xboardOrderStatusOpening',
+      name: 'fcboardOrderStatusOpening',
       desc: '',
       args: [],
     );
   }
 
   /// `Package amount`
-  String get xboardPackageAmount {
+  String get fcboardPackageAmount {
     return Intl.message(
       'Package amount',
-      name: 'xboardPackageAmount',
+      name: 'fcboardPackageAmount',
       desc: '',
       args: [],
     );
   }
 
   /// `Recharge amount`
-  String get xboardRechargeAmount {
+  String get fcboardRechargeAmount {
     return Intl.message(
       'Recharge amount',
-      name: 'xboardRechargeAmount',
+      name: 'fcboardRechargeAmount',
       desc: '',
       args: [],
     );
   }
 
   /// `Recharge bonus`
-  String get xboardRechargeBonus {
+  String get fcboardRechargeBonus {
     return Intl.message(
       'Recharge bonus',
-      name: 'xboardRechargeBonus',
+      name: 'fcboardRechargeBonus',
       desc: '',
       args: [],
     );
   }
 
   /// `Amount credited`
-  String get xboardCreditedAmount {
+  String get fcboardCreditedAmount {
     return Intl.message(
       'Amount credited',
-      name: 'xboardCreditedAmount',
+      name: 'fcboardCreditedAmount',
       desc: '',
       args: [],
     );
   }
 
   /// `Original price`
-  String get xboardOriginalPrice {
+  String get fcboardOriginalPrice {
     return Intl.message(
       'Original price',
-      name: 'xboardOriginalPrice',
+      name: 'fcboardOriginalPrice',
       desc: '',
       args: [],
     );
   }
 
   /// `Discounted price`
-  String get xboardDiscountedPrice {
+  String get fcboardDiscountedPrice {
     return Intl.message(
       'Discounted price',
-      name: 'xboardDiscountedPrice',
+      name: 'fcboardDiscountedPrice',
       desc: '',
       args: [],
     );
   }
 
   /// `Pay now`
-  String get xboardPayNow {
-    return Intl.message('Pay now', name: 'xboardPayNow', desc: '', args: []);
+  String get fcboardPayNow {
+    return Intl.message('Pay now', name: 'fcboardPayNow', desc: '', args: []);
   }
 
   /// `Payable amount`
-  String get xboardPayableAmount {
+  String get fcboardPayableAmount {
     return Intl.message(
       'Payable amount',
-      name: 'xboardPayableAmount',
+      name: 'fcboardPayableAmount',
       desc: '',
       args: [],
     );
   }
 
   /// `Order amount`
-  String get xboardOrderAmount {
+  String get fcboardOrderAmount {
     return Intl.message(
       'Order amount',
-      name: 'xboardOrderAmount',
+      name: 'fcboardOrderAmount',
       desc: '',
       args: [],
     );
   }
 
   /// `Payable amount`
-  String get xboardActualPaidAmount {
+  String get fcboardActualPaidAmount {
     return Intl.message(
       'Payable amount',
-      name: 'xboardActualPaidAmount',
+      name: 'fcboardActualPaidAmount',
       desc: '',
       args: [],
     );
   }
 
   /// `Deducted balance`
-  String get xboardDeductedBalance {
+  String get fcboardDeductedBalance {
     return Intl.message(
       'Deducted balance',
-      name: 'xboardDeductedBalance',
+      name: 'fcboardDeductedBalance',
       desc: '',
       args: [],
     );
   }
 
   /// `Available balance`
-  String get xboardDeductibleBalance {
+  String get fcboardDeductibleBalance {
     return Intl.message(
       'Available balance',
-      name: 'xboardDeductibleBalance',
+      name: 'fcboardDeductibleBalance',
       desc: '',
       args: [],
     );
   }
 
   /// `Remaining`
-  String get xboardRemainingBalance {
+  String get fcboardRemainingBalance {
     return Intl.message(
       'Remaining',
-      name: 'xboardRemainingBalance',
+      name: 'fcboardRemainingBalance',
       desc: '',
       args: [],
     );
   }
 
   /// `Payment methods`
-  String get xboardPaymentMethods {
+  String get fcboardPaymentMethods {
     return Intl.message(
       'Payment methods',
-      name: 'xboardPaymentMethods',
+      name: 'fcboardPaymentMethods',
       desc: '',
       args: [],
     );
   }
 
   /// `Period`
-  String get xboardPeriod {
-    return Intl.message('Period', name: 'xboardPeriod', desc: '', args: []);
+  String get fcboardPeriod {
+    return Intl.message('Period', name: 'fcboardPeriod', desc: '', args: []);
   }
 
   /// `Based on plan`
-  String get xboardPlanBased {
+  String get fcboardPlanBased {
     return Intl.message(
       'Based on plan',
-      name: 'xboardPlanBased',
+      name: 'fcboardPlanBased',
       desc: '',
       args: [],
     );
   }
 
   /// `Plan expiry email reminder`
-  String get xboardPlanExpiryReminder {
+  String get fcboardPlanExpiryReminder {
     return Intl.message(
       'Plan expiry email reminder',
-      name: 'xboardPlanExpiryReminder',
+      name: 'fcboardPlanExpiryReminder',
       desc: '',
       args: [],
     );
   }
 
   /// `Plan name`
-  String get xboardPlanName {
+  String get fcboardPlanName {
     return Intl.message(
       'Plan name',
-      name: 'xboardPlanName',
+      name: 'fcboardPlanName',
       desc: '',
       args: [],
     );
   }
 
   /// `Please wait`
-  String get xboardPleaseWait {
+  String get fcboardPleaseWait {
     return Intl.message(
       'Please wait',
-      name: 'xboardPleaseWait',
+      name: 'fcboardPleaseWait',
       desc: '',
       args: [],
     );
   }
 
   /// `Priority`
-  String get xboardPriority {
-    return Intl.message('Priority', name: 'xboardPriority', desc: '', args: []);
+  String get fcboardPriority {
+    return Intl.message(
+      'Priority',
+      name: 'fcboardPriority',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Product info`
-  String get xboardProductInfo {
+  String get fcboardProductInfo {
     return Intl.message(
       'Product info',
-      name: 'xboardProductInfo',
+      name: 'fcboardProductInfo',
       desc: '',
       args: [],
     );
   }
 
   /// `Recharge`
-  String get xboardRecharge {
-    return Intl.message('Recharge', name: 'xboardRecharge', desc: '', args: []);
+  String get fcboardRecharge {
+    return Intl.message(
+      'Recharge',
+      name: 'fcboardRecharge',
+      desc: '',
+      args: [],
+    );
   }
 
   /// `Recharge balance`
-  String get xboardRechargeBalance {
+  String get fcboardRechargeBalance {
     return Intl.message(
       'Recharge balance',
-      name: 'xboardRechargeBalance',
+      name: 'fcboardRechargeBalance',
       desc: '',
       args: [],
     );
   }
 
   /// `The recharge amount will be added to your account balance.`
-  String get xboardRechargeBalanceTip {
+  String get fcboardRechargeBalanceTip {
     return Intl.message(
       'The recharge amount will be added to your account balance.',
-      name: 'xboardRechargeBalanceTip',
+      name: 'fcboardRechargeBalanceTip',
       desc: '',
       args: [],
     );
   }
 
   /// `Recharge now`
-  String get xboardRechargeNow {
+  String get fcboardRechargeNow {
     return Intl.message(
       'Recharge now',
-      name: 'xboardRechargeNow',
+      name: 'fcboardRechargeNow',
       desc: '',
       args: [],
     );
   }
 
   /// `Redeem now`
-  String get xboardRedeemNow {
+  String get fcboardRedeemNow {
     return Intl.message(
       'Redeem now',
-      name: 'xboardRedeemNow',
+      name: 'fcboardRedeemNow',
       desc: '',
       args: [],
     );
   }
 
   /// `Reset current plan traffic`
-  String get xboardResetCurrentPlanTraffic {
+  String get fcboardResetCurrentPlanTraffic {
     return Intl.message(
       'Reset current plan traffic',
-      name: 'xboardResetCurrentPlanTraffic',
+      name: 'fcboardResetCurrentPlanTraffic',
       desc: '',
       args: [],
     );
   }
 
   /// `Reset traffic`
-  String get xboardResetTraffic {
+  String get fcboardResetTraffic {
     return Intl.message(
       'Reset traffic',
-      name: 'xboardResetTraffic',
+      name: 'fcboardResetTraffic',
       desc: '',
       args: [],
     );
   }
 
   /// `Reset traffic by plan cycle`
-  String get xboardResetTrafficByPlanCycle {
+  String get fcboardResetTrafficByPlanCycle {
     return Intl.message(
       'Reset traffic by plan cycle',
-      name: 'xboardResetTrafficByPlanCycle',
+      name: 'fcboardResetTrafficByPlanCycle',
       desc: '',
       args: [],
     );
   }
 
   /// `This will reset the used traffic, but will not extend the plan duration. Continue?`
-  String get xboardResetTrafficConfirmContent {
+  String get fcboardResetTrafficConfirmContent {
     return Intl.message(
       'This will reset the used traffic, but will not extend the plan duration. Continue?',
-      name: 'xboardResetTrafficConfirmContent',
+      name: 'fcboardResetTrafficConfirmContent',
       desc: '',
       args: [],
     );
   }
 
   /// `Start next traffic period`
-  String get xboardStartNewPeriod {
+  String get fcboardStartNewPeriod {
     return Intl.message(
       'Start next traffic period',
-      name: 'xboardStartNewPeriod',
+      name: 'fcboardStartNewPeriod',
       desc: '',
       args: [],
     );
   }
 
   /// `This resets used traffic and deducts the remaining duration of the current traffic period from your plan. This action cannot be undone. Continue?`
-  String get xboardNewPeriodConfirmContent {
+  String get fcboardNewPeriodConfirmContent {
     return Intl.message(
       'This resets used traffic and deducts the remaining duration of the current traffic period from your plan. This action cannot be undone. Continue?',
-      name: 'xboardNewPeriodConfirmContent',
+      name: 'fcboardNewPeriodConfirmContent',
       desc: '',
       args: [],
     );
   }
 
   /// `Starting the new traffic period`
-  String get xboardNewPeriodStarting {
+  String get fcboardNewPeriodStarting {
     return Intl.message(
       'Starting the new traffic period',
-      name: 'xboardNewPeriodStarting',
+      name: 'fcboardNewPeriodStarting',
       desc: '',
       args: [],
     );
   }
 
   /// `Checking the operation result`
-  String get xboardNewPeriodCheckingResult {
+  String get fcboardNewPeriodCheckingResult {
     return Intl.message(
       'Checking the operation result',
-      name: 'xboardNewPeriodCheckingResult',
+      name: 'fcboardNewPeriodCheckingResult',
       desc: '',
       args: [],
     );
   }
 
   /// `Unable to confirm the result`
-  String get xboardNewPeriodResultUncertainTitle {
+  String get fcboardNewPeriodResultUncertainTitle {
     return Intl.message(
       'Unable to confirm the result',
-      name: 'xboardNewPeriodResultUncertainTitle',
+      name: 'fcboardNewPeriodResultUncertainTitle',
       desc: '',
       args: [],
     );
   }
 
   /// `The network response was interrupted, so the new traffic period cannot be confirmed yet. Check the result instead of submitting again.`
-  String get xboardNewPeriodResultUncertainContent {
+  String get fcboardNewPeriodResultUncertainContent {
     return Intl.message(
       'The network response was interrupted, so the new traffic period cannot be confirmed yet. Check the result instead of submitting again.',
-      name: 'xboardNewPeriodResultUncertainContent',
+      name: 'fcboardNewPeriodResultUncertainContent',
       desc: '',
       args: [],
     );
   }
 
   /// `The new traffic period has started`
-  String get xboardNewPeriodSuccess {
+  String get fcboardNewPeriodSuccess {
     return Intl.message(
       'The new traffic period has started',
-      name: 'xboardNewPeriodSuccess',
+      name: 'fcboardNewPeriodSuccess',
       desc: '',
       args: [],
     );
   }
 
   /// `Could not start a new traffic period. Try again later.`
-  String get xboardNewPeriodFailed {
+  String get fcboardNewPeriodFailed {
     return Intl.message(
       'Could not start a new traffic period. Try again later.',
-      name: 'xboardNewPeriodFailed',
+      name: 'fcboardNewPeriodFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `Your plan does not have enough remaining time to start a new traffic period.`
-  String get xboardNewPeriodInsufficientDuration {
+  String get fcboardNewPeriodInsufficientDuration {
     return Intl.message(
       'Your plan does not have enough remaining time to start a new traffic period.',
-      name: 'xboardNewPeriodInsufficientDuration',
+      name: 'fcboardNewPeriodInsufficientDuration',
       desc: '',
       args: [],
     );
   }
 
   /// `This plan does not allow starting a new traffic period.`
-  String get xboardNewPeriodNotAllowed {
+  String get fcboardNewPeriodNotAllowed {
     return Intl.message(
       'This plan does not allow starting a new traffic period.',
-      name: 'xboardNewPeriodNotAllowed',
+      name: 'fcboardNewPeriodNotAllowed',
       desc: '',
       args: [],
     );
   }
 
-  /// `Your plan traffic is used up. You can start the next traffic period early.`
-  String get xboardNewPeriodTrafficExhaustedDetail {
+  /// `Your data is used up. Select “Start next period” to check eligibility.`
+  String get fcboardNewPeriodTrafficExhaustedDetail {
     return Intl.message(
-      'Your plan traffic is used up. You can start the next traffic period early.',
-      name: 'xboardNewPeriodTrafficExhaustedDetail',
+      'Your data is used up. Select “Start next period” to check eligibility.',
+      name: 'fcboardNewPeriodTrafficExhaustedDetail',
       desc: '',
       args: [],
     );
   }
 
   /// `Select recharge amount`
-  String get xboardSelectRechargeAmount {
+  String get fcboardSelectRechargeAmount {
     return Intl.message(
       'Select recharge amount',
-      name: 'xboardSelectRechargeAmount',
+      name: 'fcboardSelectRechargeAmount',
       desc: '',
       args: [],
     );
   }
 
   /// `Smart routing`
-  String get xboardSmartRouting {
+  String get fcboardSmartRouting {
     return Intl.message(
       'Smart routing',
-      name: 'xboardSmartRouting',
+      name: 'fcboardSmartRouting',
       desc: '',
       args: [],
     );
   }
 
   /// `Submit ticket`
-  String get xboardSubmitTicket {
+  String get fcboardSubmitTicket {
     return Intl.message(
       'Submit ticket',
-      name: 'xboardSubmitTicket',
+      name: 'fcboardSubmitTicket',
       desc: '',
       args: [],
     );
   }
 
   /// `Submit order`
-  String get xboardSubmitOrder {
+  String get fcboardSubmitOrder {
     return Intl.message(
       'Submit order',
-      name: 'xboardSubmitOrder',
+      name: 'fcboardSubmitOrder',
       desc: '',
       args: [],
     );
   }
 
   /// `Submitting...`
-  String get xboardSubmitting {
+  String get fcboardSubmitting {
     return Intl.message(
       'Submitting...',
-      name: 'xboardSubmitting',
+      name: 'fcboardSubmitting',
       desc: '',
       args: [],
     );
   }
 
   /// `Test latency`
-  String get xboardTestLatency {
+  String get fcboardTestLatency {
     return Intl.message(
       'Test latency',
-      name: 'xboardTestLatency',
+      name: 'fcboardTestLatency',
       desc: '',
       args: [],
     );
   }
 
   /// `Latency test failed`
-  String get xboardLatencyTestFailed {
+  String get fcboardLatencyTestFailed {
     return Intl.message(
       'Latency test failed',
-      name: 'xboardLatencyTestFailed',
+      name: 'fcboardLatencyTestFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `Closed`
-  String get xboardTicketClosed {
+  String get fcboardTicketClosed {
     return Intl.message(
       'Closed',
-      name: 'xboardTicketClosed',
+      name: 'fcboardTicketClosed',
       desc: '',
       args: [],
     );
   }
 
   /// `Description`
-  String get xboardTicketDescription {
+  String get fcboardTicketDescription {
     return Intl.message(
       'Description',
-      name: 'xboardTicketDescription',
+      name: 'fcboardTicketDescription',
       desc: '',
       args: [],
     );
   }
 
   /// `Describe your issue in detail`
-  String get xboardTicketDescriptionHint {
+  String get fcboardTicketDescriptionHint {
     return Intl.message(
       'Describe your issue in detail',
-      name: 'xboardTicketDescriptionHint',
+      name: 'fcboardTicketDescriptionHint',
       desc: '',
       args: [],
     );
   }
 
   /// `Pending support`
-  String get xboardTicketPendingProcessing {
+  String get fcboardTicketPendingProcessing {
     return Intl.message(
       'Pending support',
-      name: 'xboardTicketPendingProcessing',
+      name: 'fcboardTicketPendingProcessing',
       desc: '',
       args: [],
     );
   }
 
   /// `Pending reply`
-  String get xboardTicketPendingReply {
+  String get fcboardTicketPendingReply {
     return Intl.message(
       'Pending reply',
-      name: 'xboardTicketPendingReply',
+      name: 'fcboardTicketPendingReply',
       desc: '',
       args: [],
     );
   }
 
   /// `Replied`
-  String get xboardTicketReplied {
+  String get fcboardTicketReplied {
     return Intl.message(
       'Replied',
-      name: 'xboardTicketReplied',
+      name: 'fcboardTicketReplied',
       desc: '',
       args: [],
     );
   }
 
   /// `Ticket title`
-  String get xboardTicketTitle {
+  String get fcboardTicketTitle {
     return Intl.message(
       'Ticket title',
-      name: 'xboardTicketTitle',
+      name: 'fcboardTicketTitle',
       desc: '',
       args: [],
     );
   }
 
   /// `Enter ticket title`
-  String get xboardTicketTitleHint {
+  String get fcboardTicketTitleHint {
     return Intl.message(
       'Enter ticket title',
-      name: 'xboardTicketTitleHint',
+      name: 'fcboardTicketTitleHint',
       desc: '',
       args: [],
     );
   }
 
   /// `Total`
-  String get xboardTotal {
-    return Intl.message('Total', name: 'xboardTotal', desc: '', args: []);
+  String get fcboardTotal {
+    return Intl.message('Total', name: 'fcboardTotal', desc: '', args: []);
   }
 
   /// `Traffic details`
-  String get xboardTrafficDetails {
+  String get fcboardTrafficDetails {
     return Intl.message(
       'Traffic details',
-      name: 'xboardTrafficDetails',
+      name: 'fcboardTrafficDetails',
       desc: '',
       args: [],
     );
   }
 
   /// `Only showing traffic data from the last 30 days`
-  String get xboardTrafficLogHint {
+  String get fcboardTrafficLogHint {
     return Intl.message(
       'Only showing traffic data from the last 30 days',
-      name: 'xboardTrafficLogHint',
+      name: 'fcboardTrafficLogHint',
       desc: '',
       args: [],
     );
   }
 
   /// `Renewing the plan will not reset traffic immediately. To use service right away, reset traffic or switch plans. Continue?`
-  String get xboardTrafficExhaustedRenewConfirmContent {
+  String get fcboardTrafficExhaustedRenewConfirmContent {
     return Intl.message(
       'Renewing the plan will not reset traffic immediately. To use service right away, reset traffic or switch plans. Continue?',
-      name: 'xboardTrafficExhaustedRenewConfirmContent',
+      name: 'fcboardTrafficExhaustedRenewConfirmContent',
       desc: '',
       args: [],
     );
   }
 
   /// `Traffic usage email reminder`
-  String get xboardTrafficReminder {
+  String get fcboardTrafficReminder {
     return Intl.message(
       'Traffic usage email reminder',
-      name: 'xboardTrafficReminder',
+      name: 'fcboardTrafficReminder',
       desc: '',
       args: [],
     );
   }
 
   /// `Unknown period`
-  String get xboardUnknownPeriod {
+  String get fcboardUnknownPeriod {
     return Intl.message(
       'Unknown period',
-      name: 'xboardUnknownPeriod',
+      name: 'fcboardUnknownPeriod',
       desc: '',
       args: [],
     );
   }
 
   /// `Unknown plan`
-  String get xboardUnknownPlan {
+  String get fcboardUnknownPlan {
     return Intl.message(
       'Unknown plan',
-      name: 'xboardUnknownPlan',
+      name: 'fcboardUnknownPlan',
       desc: '',
       args: [],
     );
   }
 
   /// `Unlimited speed`
-  String get xboardUnlimitedSpeed {
+  String get fcboardUnlimitedSpeed {
     return Intl.message(
       'Unlimited speed',
-      name: 'xboardUnlimitedSpeed',
+      name: 'fcboardUnlimitedSpeed',
       desc: '',
       args: [],
     );
   }
 
   /// `Update nodes`
-  String get xboardUpdateNodes {
+  String get fcboardUpdateNodes {
     return Intl.message(
       'Update nodes',
-      name: 'xboardUpdateNodes',
+      name: 'fcboardUpdateNodes',
       desc: '',
       args: [],
     );
   }
 
   /// `Upload image`
-  String get xboardUploadImage {
+  String get fcboardUploadImage {
     return Intl.message(
       'Upload image',
-      name: 'xboardUploadImage',
+      name: 'fcboardUploadImage',
       desc: '',
       args: [],
     );
   }
 
   /// `Use balance`
-  String get xboardUseBalance {
+  String get fcboardUseBalance {
     return Intl.message(
       'Use balance',
-      name: 'xboardUseBalance',
+      name: 'fcboardUseBalance',
       desc: '',
       args: [],
     );
   }
 
   /// `Expired on {date}`
-  String xboardExpiredOnDate(String date) {
+  String fcboardExpiredOnDate(String date) {
     return Intl.message(
       'Expired on $date',
-      name: 'xboardExpiredOnDate',
+      name: 'fcboardExpiredOnDate',
       desc: '',
       args: [date],
     );
   }
 
   /// `Expires on {date}, {days} days remaining`
-  String xboardExpiresOnWithDays(String date, int days) {
+  String fcboardExpiresOnWithDays(String date, int days) {
     return Intl.message(
       'Expires on $date, $days days remaining',
-      name: 'xboardExpiresOnWithDays',
+      name: 'fcboardExpiresOnWithDays',
       desc: '',
       args: [date, days],
     );
   }
 
   /// `Used traffic will reset in {days} days`
-  String xboardResetTrafficInDays(int days) {
+  String fcboardResetTrafficInDays(int days) {
     return Intl.message(
       'Used traffic will reset in $days days',
-      name: 'xboardResetTrafficInDays',
+      name: 'fcboardResetTrafficInDays',
       desc: '',
       args: [days],
     );
   }
 
   /// `Used traffic has been reset today`
-  String get xboardResetTrafficToday {
+  String get fcboardResetTrafficToday {
     return Intl.message(
       'Used traffic has been reset today',
-      name: 'xboardResetTrafficToday',
+      name: 'fcboardResetTrafficToday',
       desc: 'Shown when traffic reset day is 0 (today)',
       args: [],
     );
   }
 
   /// `My services`
-  String get xboardMyServices {
+  String get fcboardMyServices {
     return Intl.message(
       'My services',
-      name: 'xboardMyServices',
+      name: 'fcboardMyServices',
       desc: '',
       args: [],
     );
   }
 
   /// `Software settings`
-  String get xboardSoftwareSettings {
+  String get fcboardSoftwareSettings {
     return Intl.message(
       'Software settings',
-      name: 'xboardSoftwareSettings',
+      name: 'fcboardSoftwareSettings',
       desc: '',
       args: [],
     );
   }
 
   /// `Mine`
-  String get xboardMine {
-    return Intl.message('Mine', name: 'xboardMine', desc: '', args: []);
+  String get fcboardMine {
+    return Intl.message('Mine', name: 'fcboardMine', desc: '', args: []);
   }
 
   /// `Valid until {date}`
-  String xboardExpiresOnDate(String date) {
+  String fcboardExpiresOnDate(String date) {
     return Intl.message(
       'Valid until $date',
-      name: 'xboardExpiresOnDate',
+      name: 'fcboardExpiresOnDate',
       desc: '',
       args: [date],
     );
   }
 
-  /// `Withdrawal method`
+  /// `Method`
   String get withdrawMethod {
-    return Intl.message(
-      'Withdrawal method',
-      name: 'withdrawMethod',
-      desc: '',
-      args: [],
-    );
+    return Intl.message('Method', name: 'withdrawMethod', desc: '', args: []);
   }
 
-  /// `Please select a withdrawal method`
+  /// `Select method`
   String get pleaseSelectWithdrawMethod {
     return Intl.message(
-      'Please select a withdrawal method',
+      'Select method',
       name: 'pleaseSelectWithdrawMethod',
       desc: '',
       args: [],
     );
   }
 
-  /// `Withdrawal account`
+  /// `Account`
   String get withdrawAccount {
-    return Intl.message(
-      'Withdrawal account',
-      name: 'withdrawAccount',
-      desc: '',
-      args: [],
-    );
+    return Intl.message('Account', name: 'withdrawAccount', desc: '', args: []);
   }
 
-  /// `Please enter withdrawal account`
+  /// `Enter account`
   String get pleaseEnterWithdrawAccount {
     return Intl.message(
-      'Please enter withdrawal account',
+      'Enter account',
       name: 'pleaseEnterWithdrawAccount',
       desc: '',
       args: [],
@@ -8790,41 +8960,56 @@ class AppLocalizations {
     );
   }
 
-  /// `Withdrawal amount`
-  String get xboardWithdrawAmount {
+  /// `Alipay`
+  String get withdrawAlipay {
+    return Intl.message('Alipay', name: 'withdrawAlipay', desc: '', args: []);
+  }
+
+  /// `WeChat Pay`
+  String get withdrawWechat {
     return Intl.message(
-      'Withdrawal amount',
-      name: 'xboardWithdrawAmount',
+      'WeChat Pay',
+      name: 'withdrawWechat',
       desc: '',
       args: [],
     );
   }
 
-  /// `Enter withdrawal amount (CNY)`
-  String get xboardEnterWithdrawAmount {
+  /// `Amount`
+  String get fcboardWithdrawAmount {
     return Intl.message(
-      'Enter withdrawal amount (CNY)',
-      name: 'xboardEnterWithdrawAmount',
+      'Amount',
+      name: 'fcboardWithdrawAmount',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Amount`
+  String get fcboardEnterWithdrawAmount {
+    return Intl.message(
+      'Amount',
+      name: 'fcboardEnterWithdrawAmount',
       desc: '',
       args: [],
     );
   }
 
   /// `Enter an amount greater than 0 with up to two decimal places`
-  String get xboardInvalidWithdrawAmount {
+  String get fcboardInvalidWithdrawAmount {
     return Intl.message(
       'Enter an amount greater than 0 with up to two decimal places',
-      name: 'xboardInvalidWithdrawAmount',
+      name: 'fcboardInvalidWithdrawAmount',
       desc: '',
       args: [],
     );
   }
 
-  /// `Withdrawal amount cannot exceed ¥{amount}`
-  String xboardWithdrawAmountExceeded(String amount) {
+  /// `Withdrawal amount cannot exceed {amount}`
+  String fcboardWithdrawAmountExceeded(String amount) {
     return Intl.message(
-      'Withdrawal amount cannot exceed ¥$amount',
-      name: 'xboardWithdrawAmountExceeded',
+      'Withdrawal amount cannot exceed $amount',
+      name: 'fcboardWithdrawAmountExceeded',
       desc: '',
       args: [amount],
     );
@@ -9421,1540 +9606,1540 @@ class AppLocalizations {
   }
 
   /// `Device Management`
-  String get xboardDeviceManagement {
+  String get fcboardDeviceManagement {
     return Intl.message(
       'Device Management',
-      name: 'xboardDeviceManagement',
+      name: 'fcboardDeviceManagement',
       desc: '',
       args: [],
     );
   }
 
   /// `Join Group`
-  String get xboardJoinGroup {
+  String get fcboardJoinGroup {
     return Intl.message(
       'Join Group',
-      name: 'xboardJoinGroup',
+      name: 'fcboardJoinGroup',
       desc: '',
       args: [],
     );
   }
 
-  /// `Tools Settings`
-  String get xboardToolsSettings {
+  /// `Tools & settings`
+  String get fcboardToolsSettings {
     return Intl.message(
-      'Tools Settings',
-      name: 'xboardToolsSettings',
+      'Tools & settings',
+      name: 'fcboardToolsSettings',
       desc: '',
       args: [],
     );
   }
 
   /// `Contact Customer Service`
-  String get xboardContactCustomerService {
+  String get fcboardContactCustomerService {
     return Intl.message(
       'Contact Customer Service',
-      name: 'xboardContactCustomerService',
+      name: 'fcboardContactCustomerService',
       desc: '',
       args: [],
     );
   }
 
   /// `¥{amount}`
-  String xboardBalanceWithAmount(Object amount) {
+  String fcboardBalanceWithAmount(Object amount) {
     return Intl.message(
       '¥$amount',
-      name: 'xboardBalanceWithAmount',
+      name: 'fcboardBalanceWithAmount',
       desc: '',
       args: [amount],
     );
   }
 
   /// `Group link not configured`
-  String get xboardGroupLinkNotConfigured {
+  String get fcboardGroupLinkNotConfigured {
     return Intl.message(
       'Group link not configured',
-      name: 'xboardGroupLinkNotConfigured',
+      name: 'fcboardGroupLinkNotConfigured',
       desc: '',
       args: [],
     );
   }
 
   /// `Failed to get group link`
-  String get xboardGetGroupLinkFailed {
+  String get fcboardGetGroupLinkFailed {
     return Intl.message(
       'Failed to get group link',
-      name: 'xboardGetGroupLinkFailed',
+      name: 'fcboardGetGroupLinkFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `Gift Card Code`
-  String get xboardGiftCardCodeLabel {
+  String get fcboardGiftCardCodeLabel {
     return Intl.message(
       'Gift Card Code',
-      name: 'xboardGiftCardCodeLabel',
+      name: 'fcboardGiftCardCodeLabel',
       desc: '',
       args: [],
     );
   }
 
   /// `Enter gift card redemption code`
-  String get xboardEnterGiftCardCodeHint {
+  String get fcboardEnterGiftCardCodeHint {
     return Intl.message(
       'Enter gift card redemption code',
-      name: 'xboardEnterGiftCardCodeHint',
+      name: 'fcboardEnterGiftCardCodeHint',
       desc: '',
       args: [],
     );
   }
 
   /// `Please enter gift card code`
-  String get xboardPleaseEnterGiftCardCode {
+  String get fcboardPleaseEnterGiftCardCode {
     return Intl.message(
       'Please enter gift card code',
-      name: 'xboardPleaseEnterGiftCardCode',
+      name: 'fcboardPleaseEnterGiftCardCode',
       desc: '',
       args: [],
     );
   }
 
   /// `Redeem successful`
-  String get xboardRedeemSuccess {
+  String get fcboardRedeemSuccess {
     return Intl.message(
       'Redeem successful',
-      name: 'xboardRedeemSuccess',
+      name: 'fcboardRedeemSuccess',
       desc: '',
       args: [],
     );
   }
 
   /// `Redeem failed`
-  String get xboardRedeemFailed {
+  String get fcboardRedeemFailed {
     return Intl.message(
       'Redeem failed',
-      name: 'xboardRedeemFailed',
+      name: 'fcboardRedeemFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `Redeem failed: {error}`
-  String xboardRedeemFailedWithError(Object error) {
+  String fcboardRedeemFailedWithError(Object error) {
     return Intl.message(
       'Redeem failed: $error',
-      name: 'xboardRedeemFailedWithError',
+      name: 'fcboardRedeemFailedWithError',
       desc: '',
       args: [error],
     );
   }
 
   /// `Redeem failed: this gift card has already been used by this user`
-  String get xboardGiftCardAlreadyUsedByUser {
+  String get fcboardGiftCardAlreadyUsedByUser {
     return Intl.message(
       'Redeem failed: this gift card has already been used by this user',
-      name: 'xboardGiftCardAlreadyUsedByUser',
+      name: 'fcboardGiftCardAlreadyUsedByUser',
       desc: '',
       args: [],
     );
   }
 
   /// `Redeem failed: this gift card does not exist`
-  String get xboardGiftCardNotFound {
+  String get fcboardGiftCardNotFound {
     return Intl.message(
       'Redeem failed: this gift card does not exist',
-      name: 'xboardGiftCardNotFound',
+      name: 'fcboardGiftCardNotFound',
       desc: '',
       args: [],
     );
   }
 
   /// `Redeem successful: user information has been refreshed automatically`
-  String get xboardGiftCardRedeemSuccessRefreshed {
+  String get fcboardGiftCardRedeemSuccessRefreshed {
     return Intl.message(
       'Redeem successful: user information has been refreshed automatically',
-      name: 'xboardGiftCardRedeemSuccessRefreshed',
+      name: 'fcboardGiftCardRedeemSuccessRefreshed',
       desc: '',
       args: [],
     );
   }
 
-  /// `Copy Invite Code`
-  String get xboardCopyInviteCode {
+  /// `Copy code`
+  String get fcboardCopyInviteCode {
     return Intl.message(
-      'Copy Invite Code',
-      name: 'xboardCopyInviteCode',
+      'Copy code',
+      name: 'fcboardCopyInviteCode',
       desc: '',
       args: [],
     );
   }
 
   /// `Copy Link`
-  String get xboardCopyInviteLink {
+  String get fcboardCopyInviteLink {
     return Intl.message(
       'Copy Link',
-      name: 'xboardCopyInviteLink',
+      name: 'fcboardCopyInviteLink',
       desc: '',
       args: [],
     );
   }
 
   /// `Gift Card Redeem`
-  String get xboardGiftCardRedeemTitle {
+  String get fcboardGiftCardRedeemTitle {
     return Intl.message(
       'Gift Card Redeem',
-      name: 'xboardGiftCardRedeemTitle',
+      name: 'fcboardGiftCardRedeemTitle',
       desc: '',
       args: [],
     );
   }
 
   /// `Redemption history`
-  String get xboardGiftCardRedemptionRecords {
+  String get fcboardGiftCardRedemptionRecords {
     return Intl.message(
       'Redemption history',
-      name: 'xboardGiftCardRedemptionRecords',
+      name: 'fcboardGiftCardRedemptionRecords',
       desc: '',
       args: [],
     );
   }
 
   /// `Failed to load redemption history`
-  String get xboardGiftCardRedemptionsLoadFailed {
+  String get fcboardGiftCardRedemptionsLoadFailed {
     return Intl.message(
       'Failed to load redemption history',
-      name: 'xboardGiftCardRedemptionsLoadFailed',
+      name: 'fcboardGiftCardRedemptionsLoadFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `No redemption history`
-  String get xboardNoGiftCardRedemptions {
+  String get fcboardNoGiftCardRedemptions {
     return Intl.message(
       'No redemption history',
-      name: 'xboardNoGiftCardRedemptions',
+      name: 'fcboardNoGiftCardRedemptions',
       desc: '',
       args: [],
     );
   }
 
   /// `Account balance ¥{amount}`
-  String xboardGiftCardBalanceValue(Object amount) {
+  String fcboardGiftCardBalanceValue(Object amount) {
     return Intl.message(
       'Account balance ¥$amount',
-      name: 'xboardGiftCardBalanceValue',
+      name: 'fcboardGiftCardBalanceValue',
       desc: '',
       args: [amount],
     );
   }
 
   /// `{days} day subscription duration`
-  String xboardGiftCardSubscriptionDuration(Object days) {
+  String fcboardGiftCardSubscriptionDuration(Object days) {
     return Intl.message(
       '$days day subscription duration',
-      name: 'xboardGiftCardSubscriptionDuration',
+      name: 'fcboardGiftCardSubscriptionDuration',
       desc: '',
       args: [days],
     );
   }
 
   /// `{amount} GB plan traffic`
-  String xboardGiftCardPlanTraffic(Object amount) {
+  String fcboardGiftCardPlanTraffic(Object amount) {
     return Intl.message(
       '$amount GB plan traffic',
-      name: 'xboardGiftCardPlanTraffic',
+      name: 'fcboardGiftCardPlanTraffic',
       desc: '',
       args: [amount],
     );
   }
 
   /// `Reset plan traffic`
-  String get xboardGiftCardResetPlanTraffic {
+  String get fcboardGiftCardResetPlanTraffic {
     return Intl.message(
       'Reset plan traffic',
-      name: 'xboardGiftCardResetPlanTraffic',
+      name: 'fcboardGiftCardResetPlanTraffic',
       desc: '',
       args: [],
     );
   }
 
   /// `{name} ({days} days)`
-  String xboardGiftCardPlanDuration(Object name, Object days) {
+  String fcboardGiftCardPlanDuration(Object name, Object days) {
     return Intl.message(
       '$name ($days days)',
-      name: 'xboardGiftCardPlanDuration',
+      name: 'fcboardGiftCardPlanDuration',
       desc: '',
       args: [name, days],
     );
   }
 
   /// `Plan ({days} days)`
-  String xboardGiftCardPlanDurationFallback(Object days) {
+  String fcboardGiftCardPlanDurationFallback(Object days) {
     return Intl.message(
       'Plan ($days days)',
-      name: 'xboardGiftCardPlanDurationFallback',
+      name: 'fcboardGiftCardPlanDurationFallback',
       desc: '',
       args: [days],
     );
   }
 
   /// `1. Gift cards can be redeemed for account balance, traffic, subscription duration, and more.`
-  String get xboardGiftCardUsageGuideItem1 {
+  String get fcboardGiftCardUsageGuideItem1 {
     return Intl.message(
       '1. Gift cards can be redeemed for account balance, traffic, subscription duration, and more.',
-      name: 'xboardGiftCardUsageGuideItem1',
+      name: 'fcboardGiftCardUsageGuideItem1',
       desc: '',
       args: [],
     );
   }
 
   /// `2. Gift cards can only be used with this account.`
-  String get xboardGiftCardUsageGuideItem2 {
+  String get fcboardGiftCardUsageGuideItem2 {
     return Intl.message(
       '2. Gift cards can only be used with this account.',
-      name: 'xboardGiftCardUsageGuideItem2',
+      name: 'fcboardGiftCardUsageGuideItem2',
       desc: '',
       args: [],
     );
   }
 
   /// `3. Redemptions cannot be reversed.`
-  String get xboardGiftCardUsageGuideItem3 {
+  String get fcboardGiftCardUsageGuideItem3 {
     return Intl.message(
       '3. Redemptions cannot be reversed.',
-      name: 'xboardGiftCardUsageGuideItem3',
+      name: 'fcboardGiftCardUsageGuideItem3',
       desc: '',
       args: [],
     );
   }
 
   /// `Device removed`
-  String get xboardDeviceRemoved {
+  String get fcboardDeviceRemoved {
     return Intl.message(
       'Device removed',
-      name: 'xboardDeviceRemoved',
+      name: 'fcboardDeviceRemoved',
       desc: '',
       args: [],
     );
   }
 
   /// `Online`
-  String get xboardDeviceOnline {
+  String get fcboardDeviceOnline {
     return Intl.message(
       'Online',
-      name: 'xboardDeviceOnline',
+      name: 'fcboardDeviceOnline',
       desc: '',
       args: [],
     );
   }
 
   /// `Offline`
-  String get xboardDeviceOffline {
+  String get fcboardDeviceOffline {
     return Intl.message(
       'Offline',
-      name: 'xboardDeviceOffline',
+      name: 'fcboardDeviceOffline',
       desc: '',
       args: [],
     );
   }
 
   /// `Removed`
-  String get xboardDeviceRevoked {
+  String get fcboardDeviceRevoked {
     return Intl.message(
       'Removed',
-      name: 'xboardDeviceRevoked',
+      name: 'fcboardDeviceRevoked',
       desc: '',
       args: [],
     );
   }
 
   /// `Expired`
-  String get xboardDeviceExpired {
+  String get fcboardDeviceExpired {
     return Intl.message(
       'Expired',
-      name: 'xboardDeviceExpired',
+      name: 'fcboardDeviceExpired',
       desc: '',
       args: [],
     );
   }
 
   /// `Unknown`
-  String get xboardDeviceUnknown {
+  String get fcboardDeviceUnknown {
     return Intl.message(
       'Unknown',
-      name: 'xboardDeviceUnknown',
+      name: 'fcboardDeviceUnknown',
       desc: '',
       args: [],
     );
   }
 
   /// `Current device`
-  String get xboardDeviceCurrentDeviceLabel {
+  String get fcboardDeviceCurrentDeviceLabel {
     return Intl.message(
       'Current device',
-      name: 'xboardDeviceCurrentDeviceLabel',
+      name: 'fcboardDeviceCurrentDeviceLabel',
       desc: '',
       args: [],
     );
   }
 
   /// `History`
-  String get xboardDeviceHistory {
+  String get fcboardDeviceHistory {
     return Intl.message(
       'History',
-      name: 'xboardDeviceHistory',
+      name: 'fcboardDeviceHistory',
       desc: '',
       args: [],
     );
   }
 
   /// `Only removal records within 90 days are kept. Older records will be automatically cleaned up.`
-  String get xboardDeviceHistoryHint {
+  String get fcboardDeviceHistoryHint {
     return Intl.message(
       'Only removal records within 90 days are kept. Older records will be automatically cleaned up.',
-      name: 'xboardDeviceHistoryHint',
+      name: 'fcboardDeviceHistoryHint',
       desc: '',
       args: [],
     );
   }
 
   /// `Devices offline for more than 30 days will be automatically removed.`
-  String get xboardDeviceAutoOfflineHint {
+  String get fcboardDeviceAutoOfflineHint {
     return Intl.message(
       'Devices offline for more than 30 days will be automatically removed.',
-      name: 'xboardDeviceAutoOfflineHint',
+      name: 'fcboardDeviceAutoOfflineHint',
       desc: '',
       args: [],
     );
   }
 
   /// `Unlimited`
-  String get xboardDeviceUnlimited {
+  String get fcboardDeviceUnlimited {
     return Intl.message(
       'Unlimited',
-      name: 'xboardDeviceUnlimited',
+      name: 'fcboardDeviceUnlimited',
       desc: '',
       args: [],
     );
   }
 
   /// `No device records`
-  String get xboardDeviceNoRecords {
+  String get fcboardDeviceNoRecords {
     return Intl.message(
       'No device records',
-      name: 'xboardDeviceNoRecords',
+      name: 'fcboardDeviceNoRecords',
       desc: '',
       args: [],
     );
   }
 
   /// `Devices you've signed in with will appear here for easy management.`
-  String get xboardDeviceNoRecordsHint {
+  String get fcboardDeviceNoRecordsHint {
     return Intl.message(
       'Devices you\'ve signed in with will appear here for easy management.',
-      name: 'xboardDeviceNoRecordsHint',
+      name: 'fcboardDeviceNoRecordsHint',
       desc: '',
       args: [],
     );
   }
 
   /// `Device ID`
-  String get xboardDeviceLabelId {
+  String get fcboardDeviceLabelId {
     return Intl.message(
       'Device ID',
-      name: 'xboardDeviceLabelId',
+      name: 'fcboardDeviceLabelId',
       desc: '',
       args: [],
     );
   }
 
   /// `OS Version`
-  String get xboardDeviceLabelOsVersion {
+  String get fcboardDeviceLabelOsVersion {
     return Intl.message(
       'OS Version',
-      name: 'xboardDeviceLabelOsVersion',
+      name: 'fcboardDeviceLabelOsVersion',
       desc: '',
       args: [],
     );
   }
 
   /// `Last IP`
-  String get xboardDeviceLabelLastIp {
+  String get fcboardDeviceLabelLastIp {
     return Intl.message(
       'Last IP',
-      name: 'xboardDeviceLabelLastIp',
+      name: 'fcboardDeviceLabelLastIp',
       desc: '',
       args: [],
     );
   }
 
   /// `Location`
-  String get xboardDeviceLabelRegion {
+  String get fcboardDeviceLabelRegion {
     return Intl.message(
       'Location',
-      name: 'xboardDeviceLabelRegion',
+      name: 'fcboardDeviceLabelRegion',
       desc: '',
       args: [],
     );
   }
 
   /// `Revoked at`
-  String get xboardDeviceLabelRevokedAt {
+  String get fcboardDeviceLabelRevokedAt {
     return Intl.message(
       'Revoked at',
-      name: 'xboardDeviceLabelRevokedAt',
+      name: 'fcboardDeviceLabelRevokedAt',
       desc: '',
       args: [],
     );
   }
 
   /// `Revoked by`
-  String get xboardDeviceLabelRevokedBy {
+  String get fcboardDeviceLabelRevokedBy {
     return Intl.message(
       'Revoked by',
-      name: 'xboardDeviceLabelRevokedBy',
+      name: 'fcboardDeviceLabelRevokedBy',
       desc: '',
       args: [],
     );
   }
 
   /// `Last online`
-  String get xboardDeviceLabelLastOnline {
+  String get fcboardDeviceLabelLastOnline {
     return Intl.message(
       'Last online',
-      name: 'xboardDeviceLabelLastOnline',
+      name: 'fcboardDeviceLabelLastOnline',
       desc: '',
       args: [],
     );
   }
 
   /// `Unknown version`
-  String get xboardDeviceUnknownVersion {
+  String get fcboardDeviceUnknownVersion {
     return Intl.message(
       'Unknown version',
-      name: 'xboardDeviceUnknownVersion',
+      name: 'fcboardDeviceUnknownVersion',
       desc: '',
       args: [],
     );
   }
 
   /// `Remove device`
-  String get xboardDeviceRemoveTitle {
+  String get fcboardDeviceRemoveTitle {
     return Intl.message(
       'Remove device',
-      name: 'xboardDeviceRemoveTitle',
+      name: 'fcboardDeviceRemoveTitle',
       desc: '',
       args: [],
     );
   }
 
   /// `This is your current device. Removing it will log you out immediately.`
-  String get xboardDeviceRemoveCurrentConfirm {
+  String get fcboardDeviceRemoveCurrentConfirm {
     return Intl.message(
       'This is your current device. Removing it will log you out immediately.',
-      name: 'xboardDeviceRemoveCurrentConfirm',
+      name: 'fcboardDeviceRemoveCurrentConfirm',
       desc: '',
       args: [],
     );
   }
 
   /// `{count} active · Limit {limit}`
-  String xboardDeviceSummary(Object count, Object limit) {
+  String fcboardDeviceSummary(Object count, Object limit) {
     return Intl.message(
       '$count active · Limit $limit',
-      name: 'xboardDeviceSummary',
+      name: 'fcboardDeviceSummary',
       desc: '',
       args: [count, limit],
     );
   }
 
   /// `Connection Health`
-  String get xboardConnectionHealth {
+  String get fcboardConnectionHealth {
     return Intl.message(
       'Connection Health',
-      name: 'xboardConnectionHealth',
+      name: 'fcboardConnectionHealth',
       desc: '',
       args: [],
     );
   }
 
   /// `Check server, subscription, node, and device status`
-  String get xboardConnectionHealthSubtitle {
+  String get fcboardConnectionHealthSubtitle {
     return Intl.message(
       'Check server, subscription, node, and device status',
-      name: 'xboardConnectionHealthSubtitle',
+      name: 'fcboardConnectionHealthSubtitle',
       desc: '',
       args: [],
     );
   }
 
   /// `Server status`
-  String get xboardServerStatus {
+  String get fcboardServerStatus {
     return Intl.message(
       'Server status',
-      name: 'xboardServerStatus',
+      name: 'fcboardServerStatus',
       desc: '',
       args: [],
     );
   }
 
   /// `Gateway status`
-  String get xboardGatewayStatus {
+  String get fcboardGatewayStatus {
     return Intl.message(
       'Gateway status',
-      name: 'xboardGatewayStatus',
+      name: 'fcboardGatewayStatus',
       desc: '',
       args: [],
     );
   }
 
   /// `Subscription status`
-  String get xboardSubscriptionHealth {
+  String get fcboardSubscriptionHealth {
     return Intl.message(
       'Subscription status',
-      name: 'xboardSubscriptionHealth',
+      name: 'fcboardSubscriptionHealth',
       desc: '',
       args: [],
     );
   }
 
   /// `Node status`
-  String get xboardNodeHealth {
+  String get fcboardNodeHealth {
     return Intl.message(
       'Node status',
-      name: 'xboardNodeHealth',
+      name: 'fcboardNodeHealth',
       desc: '',
       args: [],
     );
   }
 
   /// `Device status`
-  String get xboardDeviceHealth {
+  String get fcboardDeviceHealth {
     return Intl.message(
       'Device status',
-      name: 'xboardDeviceHealth',
+      name: 'fcboardDeviceHealth',
       desc: '',
       args: [],
     );
   }
 
   /// `Healthy`
-  String get xboardHealthy {
-    return Intl.message('Healthy', name: 'xboardHealthy', desc: '', args: []);
+  String get fcboardHealthy {
+    return Intl.message('Healthy', name: 'fcboardHealthy', desc: '', args: []);
   }
 
   /// `Needs attention`
-  String get xboardNeedsAttention {
+  String get fcboardNeedsAttention {
     return Intl.message(
       'Needs attention',
-      name: 'xboardNeedsAttention',
+      name: 'fcboardNeedsAttention',
       desc: '',
       args: [],
     );
   }
 
   /// `Current gateway`
-  String get xboardCurrentGateway {
+  String get fcboardCurrentGateway {
     return Intl.message(
       'Current gateway',
-      name: 'xboardCurrentGateway',
+      name: 'fcboardCurrentGateway',
       desc: '',
       args: [],
     );
   }
 
   /// `Current business API`
-  String get xboardCurrentBusinessApi {
+  String get fcboardCurrentBusinessApi {
     return Intl.message(
       'Current business API',
-      name: 'xboardCurrentBusinessApi',
+      name: 'fcboardCurrentBusinessApi',
       desc: '',
       args: [],
     );
   }
 
   /// `{count} candidates`
-  String xboardGatewayCandidateCount(Object count) {
+  String fcboardGatewayCandidateCount(Object count) {
     return Intl.message(
       '$count candidates',
-      name: 'xboardGatewayCandidateCount',
+      name: 'fcboardGatewayCandidateCount',
       desc: '',
       args: [count],
     );
   }
 
   /// `{healthy}/{total} available`
-  String xboardServiceAvailableCount(Object healthy, Object total) {
+  String fcboardServiceAvailableCount(Object healthy, Object total) {
     return Intl.message(
       '$healthy/$total available',
-      name: 'xboardServiceAvailableCount',
+      name: 'fcboardServiceAvailableCount',
       desc: '',
       args: [healthy, total],
     );
   }
 
   /// `Checking all endpoints`
-  String get xboardServiceCheckingEndpoints {
+  String get fcboardServiceCheckingEndpoints {
     return Intl.message(
       'Checking all endpoints',
-      name: 'xboardServiceCheckingEndpoints',
+      name: 'fcboardServiceCheckingEndpoints',
       desc: '',
       args: [],
     );
   }
 
   /// `Detailed status is temporarily unavailable`
-  String get xboardServiceStatusUnavailable {
+  String get fcboardServiceStatusUnavailable {
     return Intl.message(
       'Detailed status is temporarily unavailable',
-      name: 'xboardServiceStatusUnavailable',
+      name: 'fcboardServiceStatusUnavailable',
       desc: '',
       args: [],
     );
   }
 
   /// `This gateway version does not support detailed checks`
-  String get xboardServiceStatusUnsupported {
+  String get fcboardServiceStatusUnsupported {
     return Intl.message(
       'This gateway version does not support detailed checks',
-      name: 'xboardServiceStatusUnsupported',
+      name: 'fcboardServiceStatusUnsupported',
       desc: '',
       args: [],
     );
   }
 
   /// `In use`
-  String get xboardServiceInUse {
+  String get fcboardServiceInUse {
     return Intl.message(
       'In use',
-      name: 'xboardServiceInUse',
+      name: 'fcboardServiceInUse',
       desc: '',
       args: [],
     );
   }
 
   /// `Primary`
-  String get xboardServicePrimary {
+  String get fcboardServicePrimary {
     return Intl.message(
       'Primary',
-      name: 'xboardServicePrimary',
+      name: 'fcboardServicePrimary',
       desc: '',
       args: [],
     );
   }
 
   /// `Backup {index}`
-  String xboardServiceBackup(Object index) {
+  String fcboardServiceBackup(Object index) {
     return Intl.message(
       'Backup $index',
-      name: 'xboardServiceBackup',
+      name: 'fcboardServiceBackup',
       desc: '',
       args: [index],
     );
   }
 
   /// `Business API {index}`
-  String xboardBusinessApiLabel(Object index) {
+  String fcboardBusinessApiLabel(Object index) {
     return Intl.message(
       'Business API $index',
-      name: 'xboardBusinessApiLabel',
+      name: 'fcboardBusinessApiLabel',
       desc: '',
       args: [index],
     );
   }
 
   /// `Gateway API {index}`
-  String xboardGatewayApiLabel(Object index) {
+  String fcboardGatewayApiLabel(Object index) {
     return Intl.message(
       'Gateway API $index',
-      name: 'xboardGatewayApiLabel',
+      name: 'fcboardGatewayApiLabel',
       desc: '',
       args: [index],
     );
   }
 
   /// `Healthy`
-  String get xboardServiceStateHealthy {
+  String get fcboardServiceStateHealthy {
     return Intl.message(
       'Healthy',
-      name: 'xboardServiceStateHealthy',
+      name: 'fcboardServiceStateHealthy',
       desc: '',
       args: [],
     );
   }
 
   /// `Confirming recovery`
-  String get xboardServiceStateRecovering {
+  String get fcboardServiceStateRecovering {
     return Intl.message(
       'Confirming recovery',
-      name: 'xboardServiceStateRecovering',
+      name: 'fcboardServiceStateRecovering',
       desc: '',
       args: [],
     );
   }
 
   /// `Circuit open`
-  String get xboardServiceStateCircuitOpen {
+  String get fcboardServiceStateCircuitOpen {
     return Intl.message(
       'Circuit open',
-      name: 'xboardServiceStateCircuitOpen',
+      name: 'fcboardServiceStateCircuitOpen',
       desc: '',
       args: [],
     );
   }
 
   /// `Connection timed out`
-  String get xboardServiceStateTimeout {
+  String get fcboardServiceStateTimeout {
     return Intl.message(
       'Connection timed out',
-      name: 'xboardServiceStateTimeout',
+      name: 'fcboardServiceStateTimeout',
       desc: '',
       args: [],
     );
   }
 
   /// `Service error`
-  String get xboardServiceStateServerError {
+  String get fcboardServiceStateServerError {
     return Intl.message(
       'Service error',
-      name: 'xboardServiceStateServerError',
+      name: 'fcboardServiceStateServerError',
       desc: '',
       args: [],
     );
   }
 
   /// `Unreachable`
-  String get xboardServiceStateUnreachable {
+  String get fcboardServiceStateUnreachable {
     return Intl.message(
       'Unreachable',
-      name: 'xboardServiceStateUnreachable',
+      name: 'fcboardServiceStateUnreachable',
       desc: '',
       args: [],
     );
   }
 
   /// `Unavailable`
-  String get xboardServiceStateUnavailable {
+  String get fcboardServiceStateUnavailable {
     return Intl.message(
       'Unavailable',
-      name: 'xboardServiceStateUnavailable',
+      name: 'fcboardServiceStateUnavailable',
       desc: '',
       args: [],
     );
   }
 
   /// `Not checked`
-  String get xboardServiceStateUnknown {
+  String get fcboardServiceStateUnknown {
     return Intl.message(
       'Not checked',
-      name: 'xboardServiceStateUnknown',
+      name: 'fcboardServiceStateUnknown',
       desc: '',
       args: [],
     );
   }
 
   /// `{latency}ms`
-  String xboardServiceLatency(Object latency) {
+  String fcboardServiceLatency(Object latency) {
     return Intl.message(
       '${latency}ms',
-      name: 'xboardServiceLatency',
+      name: 'fcboardServiceLatency',
       desc: '',
       args: [latency],
     );
   }
 
   /// `Recovery {current}/{required}`
-  String xboardServiceRecoveryProgress(Object current, Object required) {
+  String fcboardServiceRecoveryProgress(Object current, Object required) {
     return Intl.message(
       'Recovery $current/$required',
-      name: 'xboardServiceRecoveryProgress',
+      name: 'fcboardServiceRecoveryProgress',
       desc: '',
       args: [current, required],
     );
   }
 
   /// `Retry check in {seconds}s`
-  String xboardServiceCircuitRemaining(Object seconds) {
+  String fcboardServiceCircuitRemaining(Object seconds) {
     return Intl.message(
       'Retry check in ${seconds}s',
-      name: 'xboardServiceCircuitRemaining',
+      name: 'fcboardServiceCircuitRemaining',
       desc: '',
       args: [seconds],
     );
   }
 
   /// `Status source`
-  String get xboardServiceStatusSource {
+  String get fcboardServiceStatusSource {
     return Intl.message(
       'Status source',
-      name: 'xboardServiceStatusSource',
+      name: 'fcboardServiceStatusSource',
       desc: '',
       args: [],
     );
   }
 
   /// `Checked at`
-  String get xboardServiceCheckedAt {
+  String get fcboardServiceCheckedAt {
     return Intl.message(
       'Checked at',
-      name: 'xboardServiceCheckedAt',
+      name: 'fcboardServiceCheckedAt',
       desc: '',
       args: [],
     );
   }
 
   /// `No active gateway`
-  String get xboardNoGatewayActive {
+  String get fcboardNoGatewayActive {
     return Intl.message(
       'No active gateway',
-      name: 'xboardNoGatewayActive',
+      name: 'fcboardNoGatewayActive',
       desc: '',
       args: [],
     );
   }
 
   /// `Current domain`
-  String get xboardCurrentDomain {
+  String get fcboardCurrentDomain {
     return Intl.message(
       'Current domain',
-      name: 'xboardCurrentDomain',
+      name: 'fcboardCurrentDomain',
       desc: '',
       args: [],
     );
   }
 
   /// `{count} nodes`
-  String xboardNodeCount(Object count) {
+  String fcboardNodeCount(Object count) {
     return Intl.message(
       '$count nodes',
-      name: 'xboardNodeCount',
+      name: 'fcboardNodeCount',
       desc: '',
       args: [count],
     );
   }
 
   /// `Run check`
-  String get xboardRunDiagnosis {
+  String get fcboardRunDiagnosis {
     return Intl.message(
       'Run check',
-      name: 'xboardRunDiagnosis',
+      name: 'fcboardRunDiagnosis',
       desc: '',
       args: [],
     );
   }
 
   /// `Test current node`
-  String get xboardTestCurrentNode {
+  String get fcboardTestCurrentNode {
     return Intl.message(
       'Test current node',
-      name: 'xboardTestCurrentNode',
+      name: 'fcboardTestCurrentNode',
       desc: '',
       args: [],
     );
   }
 
   /// `Manage devices`
-  String get xboardManageDevices {
+  String get fcboardManageDevices {
     return Intl.message(
       'Manage devices',
-      name: 'xboardManageDevices',
+      name: 'fcboardManageDevices',
       desc: '',
       args: [],
     );
   }
 
   /// `View orders`
-  String get xboardCheckOrders {
+  String get fcboardCheckOrders {
     return Intl.message(
       'View orders',
-      name: 'xboardCheckOrders',
+      name: 'fcboardCheckOrders',
       desc: '',
       args: [],
     );
   }
 
   /// `Smart latency test started`
-  String get xboardSmartLatencyStarted {
+  String get fcboardSmartLatencyStarted {
     return Intl.message(
       'Smart latency test started',
-      name: 'xboardSmartLatencyStarted',
+      name: 'fcboardSmartLatencyStarted',
       desc: '',
       args: [],
     );
   }
 
   /// `If you paid but it has not arrived, refresh the order status.`
-  String get xboardPendingOrdersHint {
+  String get fcboardPendingOrdersHint {
     return Intl.message(
       'If you paid but it has not arrived, refresh the order status.',
-      name: 'xboardPendingOrdersHint',
+      name: 'fcboardPendingOrdersHint',
       desc: '',
       args: [],
     );
   }
 
   /// `Syncing account subscription...`
-  String get xboardSyncingSubscription {
+  String get fcboardSyncingSubscription {
     return Intl.message(
       'Syncing account subscription...',
-      name: 'xboardSyncingSubscription',
+      name: 'fcboardSyncingSubscription',
       desc: '',
       args: [],
     );
   }
 
   /// `Buy plan`
-  String get xboardBuyPlan {
-    return Intl.message('Buy plan', name: 'xboardBuyPlan', desc: '', args: []);
+  String get fcboardBuyPlan {
+    return Intl.message('Buy plan', name: 'fcboardBuyPlan', desc: '', args: []);
   }
 
   /// `Latest event`
-  String get xboardHealthLastEvent {
+  String get fcboardHealthLastEvent {
     return Intl.message(
       'Latest event',
-      name: 'xboardHealthLastEvent',
+      name: 'fcboardHealthLastEvent',
       desc: '',
       args: [],
     );
   }
 
   /// `Copy diagnostics`
-  String get xboardCopyDiagnosticBundle {
+  String get fcboardCopyDiagnosticBundle {
     return Intl.message(
       'Copy diagnostics',
-      name: 'xboardCopyDiagnosticBundle',
+      name: 'fcboardCopyDiagnosticBundle',
       desc: '',
       args: [],
     );
   }
 
   /// `Diagnostics copied`
-  String get xboardDiagnosticBundleCopied {
+  String get fcboardDiagnosticBundleCopied {
     return Intl.message(
       'Diagnostics copied',
-      name: 'xboardDiagnosticBundleCopied',
+      name: 'fcboardDiagnosticBundleCopied',
       desc: '',
       args: [],
     );
   }
 
   /// `Checking helper`
-  String get xboardCoreStageCheckingHelper {
+  String get fcboardCoreStageCheckingHelper {
     return Intl.message(
       'Checking helper',
-      name: 'xboardCoreStageCheckingHelper',
+      name: 'fcboardCoreStageCheckingHelper',
       desc: '',
       args: [],
     );
   }
 
   /// `Starting service`
-  String get xboardCoreStageStartingService {
+  String get fcboardCoreStageStartingService {
     return Intl.message(
       'Starting service',
-      name: 'xboardCoreStageStartingService',
+      name: 'fcboardCoreStageStartingService',
       desc: '',
       args: [],
     );
   }
 
   /// `Helper reused`
-  String get xboardCoreStageHelperReady {
+  String get fcboardCoreStageHelperReady {
     return Intl.message(
       'Helper reused',
-      name: 'xboardCoreStageHelperReady',
+      name: 'fcboardCoreStageHelperReady',
       desc: '',
       args: [],
     );
   }
 
   /// `Reconnecting core`
-  String get xboardCoreStageCoreConnecting {
+  String get fcboardCoreStageCoreConnecting {
     return Intl.message(
       'Reconnecting core',
-      name: 'xboardCoreStageCoreConnecting',
+      name: 'fcboardCoreStageCoreConnecting',
       desc: '',
       args: [],
     );
   }
 
   /// `Applying TUN`
-  String get xboardCoreStageTunApplying {
+  String get fcboardCoreStageTunApplying {
     return Intl.message(
       'Applying TUN',
-      name: 'xboardCoreStageTunApplying',
+      name: 'fcboardCoreStageTunApplying',
       desc: '',
       args: [],
     );
   }
 
   /// `Connected`
-  String get xboardCoreStageConnected {
+  String get fcboardCoreStageConnected {
     return Intl.message(
       'Connected',
-      name: 'xboardCoreStageConnected',
+      name: 'fcboardCoreStageConnected',
       desc: '',
       args: [],
     );
   }
 
   /// `Disconnecting`
-  String get xboardCoreStageStopping {
+  String get fcboardCoreStageStopping {
     return Intl.message(
       'Disconnecting',
-      name: 'xboardCoreStageStopping',
+      name: 'fcboardCoreStageStopping',
       desc: '',
       args: [],
     );
   }
 
   /// `Connection failed`
-  String get xboardCoreStageFailed {
+  String get fcboardCoreStageFailed {
     return Intl.message(
       'Connection failed',
-      name: 'xboardCoreStageFailed',
+      name: 'fcboardCoreStageFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `Checking subscription`
-  String get xboardCheckingSubscription {
+  String get fcboardCheckingSubscription {
     return Intl.message(
       'Checking subscription',
-      name: 'xboardCheckingSubscription',
+      name: 'fcboardCheckingSubscription',
       desc: '',
       args: [],
     );
   }
 
   /// `Connecting`
-  String get xboardConnecting {
+  String get fcboardConnecting {
     return Intl.message(
       'Connecting',
-      name: 'xboardConnecting',
+      name: 'fcboardConnecting',
       desc: '',
       args: [],
     );
   }
 
   /// `Disconnecting`
-  String get xboardDisconnecting {
+  String get fcboardDisconnecting {
     return Intl.message(
       'Disconnecting',
-      name: 'xboardDisconnecting',
+      name: 'fcboardDisconnecting',
       desc: '',
       args: [],
     );
   }
 
   /// `Subscription import: {message}`
-  String xboardHealthSubscriptionImport(String message) {
+  String fcboardHealthSubscriptionImport(String message) {
     return Intl.message(
       'Subscription import: $message',
-      name: 'xboardHealthSubscriptionImport',
+      name: 'fcboardHealthSubscriptionImport',
       desc: '',
       args: [message],
     );
   }
 
   /// `Running`
-  String get xboardHealthCoreRunning {
+  String get fcboardHealthCoreRunning {
     return Intl.message(
       'Running',
-      name: 'xboardHealthCoreRunning',
+      name: 'fcboardHealthCoreRunning',
       desc: '',
       args: [],
     );
   }
 
   /// `Applied`
-  String get xboardHealthTunApplied {
+  String get fcboardHealthTunApplied {
     return Intl.message(
       'Applied',
-      name: 'xboardHealthTunApplied',
+      name: 'fcboardHealthTunApplied',
       desc: '',
       args: [],
     );
   }
 
   /// `Waiting to apply`
-  String get xboardHealthTunPending {
+  String get fcboardHealthTunPending {
     return Intl.message(
       'Waiting to apply',
-      name: 'xboardHealthTunPending',
+      name: 'fcboardHealthTunPending',
       desc: '',
       args: [],
     );
   }
 
   /// `Enabled`
-  String get xboardHealthEnabled {
+  String get fcboardHealthEnabled {
     return Intl.message(
       'Enabled',
-      name: 'xboardHealthEnabled',
+      name: 'fcboardHealthEnabled',
       desc: '',
       args: [],
     );
   }
 
   /// `Disabled`
-  String get xboardHealthDisabled {
+  String get fcboardHealthDisabled {
     return Intl.message(
       'Disabled',
-      name: 'xboardHealthDisabled',
+      name: 'fcboardHealthDisabled',
       desc: '',
       args: [],
     );
   }
 
   /// `DNS`
-  String get xboardHealthDns {
-    return Intl.message('DNS', name: 'xboardHealthDns', desc: '', args: []);
+  String get fcboardHealthDns {
+    return Intl.message('DNS', name: 'fcboardHealthDns', desc: '', args: []);
   }
 
   /// `Using custom DNS`
-  String get xboardHealthDnsCustom {
+  String get fcboardHealthDnsCustom {
     return Intl.message(
       'Using custom DNS',
-      name: 'xboardHealthDnsCustom',
+      name: 'fcboardHealthDnsCustom',
       desc: '',
       args: [],
     );
   }
 
   /// `Using default DNS`
-  String get xboardHealthDnsDefault {
+  String get fcboardHealthDnsDefault {
     return Intl.message(
       'Using default DNS',
-      name: 'xboardHealthDnsDefault',
+      name: 'fcboardHealthDnsDefault',
       desc: '',
       args: [],
     );
   }
 
   /// `One-click repair`
-  String get xboardOneClickRepair {
+  String get fcboardOneClickRepair {
     return Intl.message(
       'One-click repair',
-      name: 'xboardOneClickRepair',
+      name: 'fcboardOneClickRepair',
       desc: '',
       args: [],
     );
   }
 
   /// `Repair completed`
-  String get xboardRepairCompleted {
+  String get fcboardRepairCompleted {
     return Intl.message(
       'Repair completed',
-      name: 'xboardRepairCompleted',
+      name: 'fcboardRepairCompleted',
       desc: '',
       args: [],
     );
   }
 
   /// `Helper`
-  String get xboardHealthHelper {
+  String get fcboardHealthHelper {
     return Intl.message(
       'Helper',
-      name: 'xboardHealthHelper',
+      name: 'fcboardHealthHelper',
       desc: '',
       args: [],
     );
   }
 
   /// `Windows helper is not required on this platform`
-  String get xboardHealthHelperNotRequired {
+  String get fcboardHealthHelperNotRequired {
     return Intl.message(
       'Windows helper is not required on this platform',
-      name: 'xboardHealthHelperNotRequired',
+      name: 'fcboardHealthHelperNotRequired',
       desc: '',
       args: [],
     );
   }
 
   /// `Available`
-  String get xboardHealthHelperAvailable {
+  String get fcboardHealthHelperAvailable {
     return Intl.message(
       'Available',
-      name: 'xboardHealthHelperAvailable',
+      name: 'fcboardHealthHelperAvailable',
       desc: '',
       args: [],
     );
   }
 
   /// `Unavailable`
-  String get xboardHealthHelperUnavailable {
+  String get fcboardHealthHelperUnavailable {
     return Intl.message(
       'Unavailable',
-      name: 'xboardHealthHelperUnavailable',
+      name: 'fcboardHealthHelperUnavailable',
       desc: '',
       args: [],
     );
   }
 
   /// `Helper HTTP is not responding`
-  String get xboardHealthHelperNoResponse {
+  String get fcboardHealthHelperNoResponse {
     return Intl.message(
       'Helper HTTP is not responding',
-      name: 'xboardHealthHelperNoResponse',
+      name: 'fcboardHealthHelperNoResponse',
       desc: '',
       args: [],
     );
   }
 
   /// `Checking`
-  String get xboardHealthHelperChecking {
+  String get fcboardHealthHelperChecking {
     return Intl.message(
       'Checking',
-      name: 'xboardHealthHelperChecking',
+      name: 'fcboardHealthHelperChecking',
       desc: '',
       args: [],
     );
   }
 
   /// `Check failed`
-  String get xboardHealthHelperCheckFailed {
+  String get fcboardHealthHelperCheckFailed {
     return Intl.message(
       'Check failed',
-      name: 'xboardHealthHelperCheckFailed',
+      name: 'fcboardHealthHelperCheckFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `Release offline devices`
-  String get xboardReleaseOfflineDevices {
+  String get fcboardReleaseOfflineDevices {
     return Intl.message(
       'Release offline devices',
-      name: 'xboardReleaseOfflineDevices',
+      name: 'fcboardReleaseOfflineDevices',
       desc: '',
       args: [],
     );
   }
 
   /// `This will remove offline devices that still occupy your device limit. Your current device will not be affected. Continue?`
-  String get xboardReleaseOfflineDevicesConfirm {
+  String get fcboardReleaseOfflineDevicesConfirm {
     return Intl.message(
       'This will remove offline devices that still occupy your device limit. Your current device will not be affected. Continue?',
-      name: 'xboardReleaseOfflineDevicesConfirm',
+      name: 'fcboardReleaseOfflineDevicesConfirm',
       desc: '',
       args: [],
     );
   }
 
   /// `Offline, using slot`
-  String get xboardOfflineButActive {
+  String get fcboardOfflineButActive {
     return Intl.message(
       'Offline, using slot',
-      name: 'xboardOfflineButActive',
+      name: 'fcboardOfflineButActive',
       desc: '',
       args: [],
     );
   }
 
   /// `Reload`
-  String get xboardReloadNodes {
+  String get fcboardReloadNodes {
     return Intl.message(
       'Reload',
-      name: 'xboardReloadNodes',
+      name: 'fcboardReloadNodes',
       desc: '',
       args: [],
     );
   }
 
   /// `Got it`
-  String get xboardGotIt {
-    return Intl.message('Got it', name: 'xboardGotIt', desc: '', args: []);
+  String get fcboardGotIt {
+    return Intl.message('Got it', name: 'fcboardGotIt', desc: '', args: []);
   }
 
   /// `QR Login`
-  String get xboardQrLogin {
-    return Intl.message('QR Login', name: 'xboardQrLogin', desc: '', args: []);
+  String get fcboardQrLogin {
+    return Intl.message('QR Login', name: 'fcboardQrLogin', desc: '', args: []);
   }
 
   /// `Scan`
-  String get xboardScan {
-    return Intl.message('Scan', name: 'xboardScan', desc: '', args: []);
+  String get fcboardScan {
+    return Intl.message('Scan', name: 'fcboardScan', desc: '', args: []);
   }
 
   /// `Account Login`
-  String get xboardAccountLogin {
+  String get fcboardAccountLogin {
     return Intl.message(
       'Account Login',
-      name: 'xboardAccountLogin',
+      name: 'fcboardAccountLogin',
       desc: '',
       args: [],
     );
   }
 
   /// `Scan and confirm with a phone already signed in to FastCat`
-  String get xboardQrLoginDescription {
+  String get fcboardQrLoginDescription {
     return Intl.message(
       'Scan and confirm with a phone already signed in to FastCat',
-      name: 'xboardQrLoginDescription',
+      name: 'fcboardQrLoginDescription',
       desc: '',
       args: [],
     );
   }
 
   /// `Generating QR code…`
-  String get xboardQrGenerating {
+  String get fcboardQrGenerating {
     return Intl.message(
       'Generating QR code…',
-      name: 'xboardQrGenerating',
+      name: 'fcboardQrGenerating',
       desc: '',
       args: [],
     );
   }
 
   /// `QR code unavailable`
-  String get xboardQrUnavailable {
+  String get fcboardQrUnavailable {
     return Intl.message(
       'QR code unavailable',
-      name: 'xboardQrUnavailable',
+      name: 'fcboardQrUnavailable',
       desc: '',
       args: [],
     );
   }
 
   /// `QR code expired`
-  String get xboardQrExpired {
+  String get fcboardQrExpired {
     return Intl.message(
       'QR code expired',
-      name: 'xboardQrExpired',
+      name: 'fcboardQrExpired',
       desc: '',
       args: [],
     );
   }
 
   /// `Refresh QR code`
-  String get xboardQrRefresh {
+  String get fcboardQrRefresh {
     return Intl.message(
       'Refresh QR code',
-      name: 'xboardQrRefresh',
+      name: 'fcboardQrRefresh',
       desc: '',
       args: [],
     );
   }
 
   /// `Could not refresh the QR code. Try again later.`
-  String get xboardQrRefreshFailed {
+  String get fcboardQrRefreshFailed {
     return Intl.message(
       'Could not refresh the QR code. Try again later.',
-      name: 'xboardQrRefreshFailed',
+      name: 'fcboardQrRefreshFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `Could not load the QR code`
-  String get xboardQrLoadFailed {
+  String get fcboardQrLoadFailed {
     return Intl.message(
       'Could not load the QR code',
-      name: 'xboardQrLoadFailed',
+      name: 'fcboardQrLoadFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `Login failed. Refresh the QR code.`
-  String get xboardQrLoginFailed {
+  String get fcboardQrLoginFailed {
     return Intl.message(
       'Login failed. Refresh the QR code.',
-      name: 'xboardQrLoginFailed',
+      name: 'fcboardQrLoginFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `Expires in {time}`
-  String xboardQrExpiresIn(String time) {
+  String fcboardQrExpiresIn(String time) {
     return Intl.message(
       'Expires in $time',
-      name: 'xboardQrExpiresIn',
+      name: 'fcboardQrExpiresIn',
       desc: '',
       args: [time],
     );
   }
 
   /// `QR code expired. Press Select to refresh it.`
-  String get xboardQrExpiredSemantics {
+  String get fcboardQrExpiredSemantics {
     return Intl.message(
       'QR code expired. Press Select to refresh it.',
-      name: 'xboardQrExpiredSemantics',
+      name: 'fcboardQrExpiredSemantics',
       desc: '',
       args: [],
     );
   }
 
   /// `Login QR code. Expires in {time}. Press Select to refresh it.`
-  String xboardQrReadySemantics(String time) {
+  String fcboardQrReadySemantics(String time) {
     return Intl.message(
       'Login QR code. Expires in $time. Press Select to refresh it.',
-      name: 'xboardQrReadySemantics',
+      name: 'fcboardQrReadySemantics',
       desc: '',
       args: [time],
     );
   }
 
   /// `{count} devices`
-  String xboardDeviceUnit(Object count) {
+  String fcboardDeviceUnit(Object count) {
     return Intl.message(
       '$count devices',
-      name: 'xboardDeviceUnit',
+      name: 'fcboardDeviceUnit',
       desc: '',
       args: [count],
     );
   }
 
   /// `Service is temporarily unavailable, please try again later.`
-  String get xboardLoginErrorNetwork {
+  String get fcboardLoginErrorNetwork {
     return Intl.message(
       'Service is temporarily unavailable, please try again later.',
-      name: 'xboardLoginErrorNetwork',
+      name: 'fcboardLoginErrorNetwork',
       desc: '',
       args: [],
     );
   }
 
   /// `Configuration load failed, please try again later`
-  String get xboardLoginErrorConfigLoad {
+  String get fcboardLoginErrorConfigLoad {
     return Intl.message(
       'Configuration load failed, please try again later',
-      name: 'xboardLoginErrorConfigLoad',
+      name: 'fcboardLoginErrorConfigLoad',
       desc: '',
       args: [],
     );
   }
 
   /// `Invalid credentials, please check your account and password`
-  String get xboardLoginErrorCredentials {
+  String get fcboardLoginErrorCredentials {
     return Intl.message(
       'Invalid credentials, please check your account and password',
-      name: 'xboardLoginErrorCredentials',
+      name: 'fcboardLoginErrorCredentials',
       desc: '',
       args: [],
     );
   }
 
   /// `Too many login attempts. Please try again later.`
-  String get xboardLoginErrorLimited {
+  String get fcboardLoginErrorLimited {
     return Intl.message(
       'Too many login attempts. Please try again later.',
-      name: 'xboardLoginErrorLimited',
+      name: 'fcboardLoginErrorLimited',
       desc: '',
       args: [],
     );
   }
 
   /// `Device limit reached. Release an offline device first.`
-  String get xboardLoginErrorDeviceLimit {
+  String get fcboardLoginErrorDeviceLimit {
     return Intl.message(
       'Device limit reached. Release an offline device first.',
-      name: 'xboardLoginErrorDeviceLimit',
+      name: 'fcboardLoginErrorDeviceLimit',
       desc: '',
       args: [],
     );
@@ -11021,10 +11206,10 @@ class AppLocalizations {
   }
 
   /// `Subscription refresh failed, please refresh manually later`
-  String get xboardRefreshFailedHint {
+  String get fcboardRefreshFailedHint {
     return Intl.message(
       'Subscription refresh failed, please refresh manually later',
-      name: 'xboardRefreshFailedHint',
+      name: 'fcboardRefreshFailedHint',
       desc: '',
       args: [],
     );
@@ -11061,2535 +11246,2555 @@ class AppLocalizations {
   }
 
   /// `Diagnostics center`
-  String get xboardDiagnosticsCenter {
+  String get fcboardDiagnosticsCenter {
     return Intl.message(
       'Diagnostics center',
-      name: 'xboardDiagnosticsCenter',
+      name: 'fcboardDiagnosticsCenter',
       desc: '',
       args: [],
     );
   }
 
   /// `Check service status, proxy configuration, and network connectivity`
-  String get xboardDiagnosticsCenterSubtitle {
+  String get fcboardDiagnosticsCenterSubtitle {
     return Intl.message(
       'Check service status, proxy configuration, and network connectivity',
-      name: 'xboardDiagnosticsCenterSubtitle',
+      name: 'fcboardDiagnosticsCenterSubtitle',
       desc: '',
       args: [],
     );
   }
 
   /// `Service status`
-  String get xboardDiagnosticServiceStatus {
+  String get fcboardDiagnosticServiceStatus {
     return Intl.message(
       'Service status',
-      name: 'xboardDiagnosticServiceStatus',
+      name: 'fcboardDiagnosticServiceStatus',
       desc: '',
       args: [],
     );
   }
 
   /// `Network connectivity`
-  String get xboardDiagnosticNetworkConnectivity {
+  String get fcboardDiagnosticNetworkConnectivity {
     return Intl.message(
       'Network connectivity',
-      name: 'xboardDiagnosticNetworkConnectivity',
+      name: 'fcboardDiagnosticNetworkConnectivity',
       desc: '',
       args: [],
     );
   }
 
   /// `Business services`
-  String get xboardDiagnosticBusinessServices {
+  String get fcboardDiagnosticBusinessServices {
     return Intl.message(
       'Business services',
-      name: 'xboardDiagnosticBusinessServices',
+      name: 'fcboardDiagnosticBusinessServices',
       desc: '',
       args: [],
     );
   }
 
   /// `Proxy and system`
-  String get xboardDiagnosticProxyAndSystem {
+  String get fcboardDiagnosticProxyAndSystem {
     return Intl.message(
       'Proxy and system',
-      name: 'xboardDiagnosticProxyAndSystem',
+      name: 'fcboardDiagnosticProxyAndSystem',
       desc: '',
       args: [],
     );
   }
 
   /// `Network diagnostics`
-  String get xboardNetworkDiagnostics {
+  String get fcboardNetworkDiagnostics {
     return Intl.message(
       'Network diagnostics',
-      name: 'xboardNetworkDiagnostics',
+      name: 'fcboardNetworkDiagnostics',
       desc: '',
       args: [],
     );
   }
 
   /// `Check VPN status, DNS resolution, and HTTPS reachability`
-  String get xboardNetworkDiagnosticsSubtitle {
+  String get fcboardNetworkDiagnosticsSubtitle {
     return Intl.message(
       'Check VPN status, DNS resolution, and HTTPS reachability',
-      name: 'xboardNetworkDiagnosticsSubtitle',
+      name: 'fcboardNetworkDiagnosticsSubtitle',
       desc: '',
       args: [],
     );
   }
 
   /// `Test domain`
-  String get xboardNetworkDiagnosticsTestDomain {
+  String get fcboardNetworkDiagnosticsTestDomain {
     return Intl.message(
       'Test domain',
-      name: 'xboardNetworkDiagnosticsTestDomain',
+      name: 'fcboardNetworkDiagnosticsTestDomain',
       desc: '',
       args: [],
     );
   }
 
   /// `Start diagnostics`
-  String get xboardNetworkDiagnosticsStart {
+  String get fcboardNetworkDiagnosticsStart {
     return Intl.message(
       'Start diagnostics',
-      name: 'xboardNetworkDiagnosticsStart',
+      name: 'fcboardNetworkDiagnosticsStart',
       desc: '',
       args: [],
     );
   }
 
   /// `Diagnosing...`
-  String get xboardNetworkDiagnosticsRunning {
+  String get fcboardNetworkDiagnosticsRunning {
     return Intl.message(
       'Diagnosing...',
-      name: 'xboardNetworkDiagnosticsRunning',
+      name: 'fcboardNetworkDiagnosticsRunning',
       desc: '',
       args: [],
     );
   }
 
   /// `Copy report`
-  String get xboardNetworkDiagnosticsCopyReport {
+  String get fcboardNetworkDiagnosticsCopyReport {
     return Intl.message(
       'Copy report',
-      name: 'xboardNetworkDiagnosticsCopyReport',
+      name: 'fcboardNetworkDiagnosticsCopyReport',
       desc: '',
       args: [],
     );
   }
 
   /// `Connect the VPN before running network diagnostics.`
-  String get xboardNetworkDiagnosticsConnectFirst {
+  String get fcboardNetworkDiagnosticsConnectFirst {
     return Intl.message(
       'Connect the VPN before running network diagnostics.',
-      name: 'xboardNetworkDiagnosticsConnectFirst',
+      name: 'fcboardNetworkDiagnosticsConnectFirst',
       desc: '',
       args: [],
     );
   }
 
   /// `The VPN disconnected. Network diagnostics stopped and the current results were cleared.`
-  String get xboardNetworkDiagnosticsDisconnectedInvalidated {
+  String get fcboardNetworkDiagnosticsDisconnectedInvalidated {
     return Intl.message(
       'The VPN disconnected. Network diagnostics stopped and the current results were cleared.',
-      name: 'xboardNetworkDiagnosticsDisconnectedInvalidated',
+      name: 'fcboardNetworkDiagnosticsDisconnectedInvalidated',
       desc: '',
       args: [],
     );
   }
 
   /// `Xiaomi 204`
-  String get xboardNetworkDiagnosticsTargetXiaomi204 {
+  String get fcboardNetworkDiagnosticsTargetXiaomi204 {
     return Intl.message(
       'Xiaomi 204',
-      name: 'xboardNetworkDiagnosticsTargetXiaomi204',
+      name: 'fcboardNetworkDiagnosticsTargetXiaomi204',
       desc: '',
       args: [],
     );
   }
 
   /// `vivo 204`
-  String get xboardNetworkDiagnosticsTargetVivo204 {
+  String get fcboardNetworkDiagnosticsTargetVivo204 {
     return Intl.message(
       'vivo 204',
-      name: 'xboardNetworkDiagnosticsTargetVivo204',
+      name: 'fcboardNetworkDiagnosticsTargetVivo204',
       desc: '',
       args: [],
     );
   }
 
   /// `Huawei 204`
-  String get xboardNetworkDiagnosticsTargetHuawei204 {
+  String get fcboardNetworkDiagnosticsTargetHuawei204 {
     return Intl.message(
       'Huawei 204',
-      name: 'xboardNetworkDiagnosticsTargetHuawei204',
+      name: 'fcboardNetworkDiagnosticsTargetHuawei204',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Baidu`
+  String get fcboardNetworkDiagnosticsTargetBaidu {
+    return Intl.message(
+      'Baidu',
+      name: 'fcboardNetworkDiagnosticsTargetBaidu',
       desc: '',
       args: [],
     );
   }
 
   /// `VPN status`
-  String get xboardNetworkDiagnosticsVpnStatus {
+  String get fcboardNetworkDiagnosticsVpnStatus {
     return Intl.message(
       'VPN status',
-      name: 'xboardNetworkDiagnosticsVpnStatus',
+      name: 'fcboardNetworkDiagnosticsVpnStatus',
       desc: '',
       args: [],
     );
   }
 
   /// `Connected`
-  String get xboardNetworkDiagnosticsConnected {
+  String get fcboardNetworkDiagnosticsConnected {
     return Intl.message(
       'Connected',
-      name: 'xboardNetworkDiagnosticsConnected',
+      name: 'fcboardNetworkDiagnosticsConnected',
       desc: '',
       args: [],
     );
   }
 
   /// `Disconnected`
-  String get xboardNetworkDiagnosticsDisconnected {
+  String get fcboardNetworkDiagnosticsDisconnected {
     return Intl.message(
       'Disconnected',
-      name: 'xboardNetworkDiagnosticsDisconnected',
+      name: 'fcboardNetworkDiagnosticsDisconnected',
       desc: '',
       args: [],
     );
   }
 
   /// `Running time`
-  String get xboardNetworkDiagnosticsRunningTime {
+  String get fcboardNetworkDiagnosticsRunningTime {
     return Intl.message(
       'Running time',
-      name: 'xboardNetworkDiagnosticsRunningTime',
+      name: 'fcboardNetworkDiagnosticsRunningTime',
       desc: '',
       args: [],
     );
   }
 
   /// `DNS resolution`
-  String get xboardNetworkDiagnosticsDns {
+  String get fcboardNetworkDiagnosticsDns {
     return Intl.message(
       'DNS resolution',
-      name: 'xboardNetworkDiagnosticsDns',
+      name: 'fcboardNetworkDiagnosticsDns',
       desc: '',
       args: [],
     );
   }
 
   /// `HTTPS reachability`
-  String get xboardNetworkDiagnosticsHttps {
+  String get fcboardNetworkDiagnosticsHttps {
     return Intl.message(
       'HTTPS reachability',
-      name: 'xboardNetworkDiagnosticsHttps',
+      name: 'fcboardNetworkDiagnosticsHttps',
       desc: '',
       args: [],
     );
   }
 
   /// `Empty result`
-  String get xboardNetworkDiagnosticsEmptyResult {
+  String get fcboardNetworkDiagnosticsEmptyResult {
     return Intl.message(
       'Empty result',
-      name: 'xboardNetworkDiagnosticsEmptyResult',
+      name: 'fcboardNetworkDiagnosticsEmptyResult',
       desc: '',
       args: [],
     );
   }
 
   /// `Possible DNS pollution: private or reserved address`
-  String get xboardNetworkDiagnosticsSuspiciousAddress {
+  String get fcboardNetworkDiagnosticsSuspiciousAddress {
     return Intl.message(
       'Possible DNS pollution: private or reserved address',
-      name: 'xboardNetworkDiagnosticsSuspiciousAddress',
+      name: 'fcboardNetworkDiagnosticsSuspiciousAddress',
       desc: '',
       args: [],
     );
   }
 
   /// `Timed out`
-  String get xboardNetworkDiagnosticsTimeout {
+  String get fcboardNetworkDiagnosticsTimeout {
     return Intl.message(
       'Timed out',
-      name: 'xboardNetworkDiagnosticsTimeout',
+      name: 'fcboardNetworkDiagnosticsTimeout',
       desc: '',
       args: [],
     );
   }
 
   /// `FastCat network diagnostics report`
-  String get xboardNetworkDiagnosticsReportTitle {
+  String get fcboardNetworkDiagnosticsReportTitle {
     return Intl.message(
       'FastCat network diagnostics report',
-      name: 'xboardNetworkDiagnosticsReportTitle',
+      name: 'fcboardNetworkDiagnosticsReportTitle',
       desc: '',
       args: [],
     );
   }
 
   /// `Time`
-  String get xboardNetworkDiagnosticsTime {
+  String get fcboardNetworkDiagnosticsTime {
     return Intl.message(
       'Time',
-      name: 'xboardNetworkDiagnosticsTime',
+      name: 'fcboardNetworkDiagnosticsTime',
       desc: '',
       args: [],
     );
   }
 
   /// `Domain`
-  String get xboardNetworkDiagnosticsDomain {
+  String get fcboardNetworkDiagnosticsDomain {
     return Intl.message(
       'Domain',
-      name: 'xboardNetworkDiagnosticsDomain',
+      name: 'fcboardNetworkDiagnosticsDomain',
       desc: '',
       args: [],
     );
   }
 
   /// `Diagnostics report copied`
-  String get xboardNetworkDiagnosticsCopied {
+  String get fcboardNetworkDiagnosticsCopied {
     return Intl.message(
       'Diagnostics report copied',
-      name: 'xboardNetworkDiagnosticsCopied',
+      name: 'fcboardNetworkDiagnosticsCopied',
       desc: '',
       args: [],
     );
   }
 
   /// `DNS checks use the system resolver. Node diagnostics then check the actual endpoint DNS, TCP or UDP transport, proxy handshake, and HTTP reachability.`
-  String get xboardNetworkDiagnosticsDescription {
+  String get fcboardNetworkDiagnosticsDescription {
     return Intl.message(
       'DNS checks use the system resolver. Node diagnostics then check the actual endpoint DNS, TCP or UDP transport, proxy handshake, and HTTP reachability.',
-      name: 'xboardNetworkDiagnosticsDescription',
+      name: 'fcboardNetworkDiagnosticsDescription',
       desc: '',
       args: [],
     );
   }
 
   /// `Expected fake-IP result`
-  String get xboardNetworkDiagnosticsExpectedFakeIp {
+  String get fcboardNetworkDiagnosticsExpectedFakeIp {
     return Intl.message(
       'Expected fake-IP result',
-      name: 'xboardNetworkDiagnosticsExpectedFakeIp',
+      name: 'fcboardNetworkDiagnosticsExpectedFakeIp',
       desc: '',
       args: [],
     );
   }
 
   /// `Via current node`
-  String get xboardNetworkDiagnosticsViaNode {
+  String get fcboardNetworkDiagnosticsViaNode {
     return Intl.message(
       'Via current node',
-      name: 'xboardNetworkDiagnosticsViaNode',
+      name: 'fcboardNetworkDiagnosticsViaNode',
       desc: '',
       args: [],
     );
   }
 
   /// `Not available`
-  String get xboardNetworkDiagnosticsUnavailable {
+  String get fcboardNetworkDiagnosticsUnavailable {
     return Intl.message(
       'Not available',
-      name: 'xboardNetworkDiagnosticsUnavailable',
+      name: 'fcboardNetworkDiagnosticsUnavailable',
       desc: '',
       args: [],
     );
   }
 
   /// `Reachable`
-  String get xboardNetworkDiagnosticsReachable {
+  String get fcboardNetworkDiagnosticsReachable {
     return Intl.message(
       'Reachable',
-      name: 'xboardNetworkDiagnosticsReachable',
+      name: 'fcboardNetworkDiagnosticsReachable',
       desc: '',
       args: [],
     );
   }
 
   /// `Unreachable`
-  String get xboardNetworkDiagnosticsUnreachable {
+  String get fcboardNetworkDiagnosticsUnreachable {
     return Intl.message(
       'Unreachable',
-      name: 'xboardNetworkDiagnosticsUnreachable',
+      name: 'fcboardNetworkDiagnosticsUnreachable',
       desc: '',
       args: [],
     );
   }
 
   /// `Current node`
-  String get xboardNetworkDiagnosticsNode {
+  String get fcboardNetworkDiagnosticsNode {
     return Intl.message(
       'Current node',
-      name: 'xboardNetworkDiagnosticsNode',
+      name: 'fcboardNetworkDiagnosticsNode',
       desc: '',
       args: [],
     );
   }
 
   /// `Diagnostic conclusion`
-  String get xboardNetworkDiagnosticsConclusion {
+  String get fcboardNetworkDiagnosticsConclusion {
     return Intl.message(
       'Diagnostic conclusion',
-      name: 'xboardNetworkDiagnosticsConclusion',
+      name: 'fcboardNetworkDiagnosticsConclusion',
       desc: '',
       args: [],
     );
   }
 
   /// `Device IPv4 / IPv6 (system routing)`
-  String get xboardNetworkDiagnosticsIpConnectivity {
+  String get fcboardNetworkDiagnosticsIpConnectivity {
     return Intl.message(
       'Device IPv4 / IPv6 (system routing)',
-      name: 'xboardNetworkDiagnosticsIpConnectivity',
+      name: 'fcboardNetworkDiagnosticsIpConnectivity',
       desc: '',
       args: [],
     );
   }
 
   /// `Device HTTPS (independent of core test API)`
-  String get xboardNetworkDiagnosticsDirectHttps {
+  String get fcboardNetworkDiagnosticsDirectHttps {
     return Intl.message(
       'Device HTTPS (independent of core test API)',
-      name: 'xboardNetworkDiagnosticsDirectHttps',
+      name: 'fcboardNetworkDiagnosticsDirectHttps',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Device HTTP 204`
+  String get fcboardNetworkDiagnosticsDeviceHttp {
+    return Intl.message(
+      'Device HTTP 204',
+      name: 'fcboardNetworkDiagnosticsDeviceHttp',
       desc: '',
       args: [],
     );
   }
 
   /// `Prerequisite unavailable; this check was not performed`
-  String get xboardNetworkDiagnosticsSkippedPrerequisite {
+  String get fcboardNetworkDiagnosticsSkippedPrerequisite {
     return Intl.message(
       'Prerequisite unavailable; this check was not performed',
-      name: 'xboardNetworkDiagnosticsSkippedPrerequisite',
+      name: 'fcboardNetworkDiagnosticsSkippedPrerequisite',
       desc: '',
       args: [],
     );
   }
 
   /// `The proxy configuration has not been applied, or the selected node is missing from the core. Reload the subscription or configuration first; this does not indicate a local network or node DNS failure.`
-  String get xboardNetworkDiagnosticsConclusionConfiguration {
+  String get fcboardNetworkDiagnosticsConclusionConfiguration {
     return Intl.message(
       'The proxy configuration has not been applied, or the selected node is missing from the core. Reload the subscription or configuration first; this does not indicate a local network or node DNS failure.',
-      name: 'xboardNetworkDiagnosticsConclusionConfiguration',
+      name: 'fcboardNetworkDiagnosticsConclusionConfiguration',
       desc: '',
       args: [],
     );
   }
 
   /// `No usable core diagnostic result was obtained. Check the core and configuration, then retry; this alone does not indicate a local network failure.`
-  String get xboardNetworkDiagnosticsConclusionCoreUnavailable {
+  String get fcboardNetworkDiagnosticsConclusionCoreUnavailable {
     return Intl.message(
       'No usable core diagnostic result was obtained. Check the core and configuration, then retry; this alone does not indicate a local network failure.',
-      name: 'xboardNetworkDiagnosticsConclusionCoreUnavailable',
+      name: 'fcboardNetworkDiagnosticsConclusionCoreUnavailable',
       desc: '',
       args: [],
     );
   }
 
   /// `Both the device baseline and node checks failed, but VPN/TUN may affect system routing. The results cannot distinguish a local network issue from a proxy issue. Check the core, configuration, and TUN state first.`
-  String get xboardNetworkDiagnosticsConclusionRouteUncertain {
+  String get fcboardNetworkDiagnosticsConclusionRouteUncertain {
     return Intl.message(
       'Both the device baseline and node checks failed, but VPN/TUN may affect system routing. The results cannot distinguish a local network issue from a proxy issue. Check the core, configuration, and TUN state first.',
-      name: 'xboardNetworkDiagnosticsConclusionRouteUncertain',
+      name: 'fcboardNetworkDiagnosticsConclusionRouteUncertain',
       desc: '',
       args: [],
     );
   }
 
   /// `Node proxy HTTPS (international reference)`
-  String get xboardNetworkDiagnosticsProxyHttps {
+  String get fcboardNetworkDiagnosticsProxyHttps {
     return Intl.message(
       'Node proxy HTTPS (international reference)',
-      name: 'xboardNetworkDiagnosticsProxyHttps',
+      name: 'fcboardNetworkDiagnosticsProxyHttps',
       desc: '',
       args: [],
     );
   }
 
   /// `DNS results are abnormal. Check DNS settings or the current network.`
-  String get xboardNetworkDiagnosticsConclusionDns {
+  String get fcboardNetworkDiagnosticsConclusionDns {
     return Intl.message(
       'DNS results are abnormal. Check DNS settings or the current network.',
-      name: 'xboardNetworkDiagnosticsConclusionDns',
+      name: 'fcboardNetworkDiagnosticsConclusionDns',
       desc: '',
       args: [],
     );
   }
 
   /// `The local network appears abnormal or unreachable.`
-  String get xboardNetworkDiagnosticsConclusionNetwork {
+  String get fcboardNetworkDiagnosticsConclusionNetwork {
     return Intl.message(
       'The local network appears abnormal or unreachable.',
-      name: 'xboardNetworkDiagnosticsConclusionNetwork',
+      name: 'fcboardNetworkDiagnosticsConclusionNetwork',
       desc: '',
       args: [],
     );
   }
 
   /// `VPN is connected, but the current node could not be identified.`
-  String get xboardNetworkDiagnosticsConclusionNodeUnknown {
+  String get fcboardNetworkDiagnosticsConclusionNodeUnknown {
     return Intl.message(
       'VPN is connected, but the current node could not be identified.',
-      name: 'xboardNetworkDiagnosticsConclusionNodeUnknown',
+      name: 'fcboardNetworkDiagnosticsConclusionNodeUnknown',
       desc: '',
       args: [],
     );
   }
 
   /// `The proxy node or proxy route is unavailable.`
-  String get xboardNetworkDiagnosticsConclusionProxy {
+  String get fcboardNetworkDiagnosticsConclusionProxy {
     return Intl.message(
       'The proxy node or proxy route is unavailable.',
-      name: 'xboardNetworkDiagnosticsConclusionProxy',
+      name: 'fcboardNetworkDiagnosticsConclusionProxy',
       desc: '',
       args: [],
     );
   }
 
   /// `The proxy route is working normally. Some direct targets are restricted on the current network, which does not affect proxy use.`
-  String get xboardNetworkDiagnosticsConclusionProxyWorking {
+  String get fcboardNetworkDiagnosticsConclusionProxyWorking {
     return Intl.message(
       'The proxy route is working normally. Some direct targets are restricted on the current network, which does not affect proxy use.',
-      name: 'xboardNetworkDiagnosticsConclusionProxyWorking',
+      name: 'fcboardNetworkDiagnosticsConclusionProxyWorking',
       desc: '',
       args: [],
     );
   }
 
   /// `DNS and network routes are working normally.`
-  String get xboardNetworkDiagnosticsConclusionHealthy {
+  String get fcboardNetworkDiagnosticsConclusionHealthy {
     return Intl.message(
       'DNS and network routes are working normally.',
-      name: 'xboardNetworkDiagnosticsConclusionHealthy',
+      name: 'fcboardNetworkDiagnosticsConclusionHealthy',
       desc: '',
       args: [],
     );
   }
 
   /// `This device has no usable network connection. The proxy core is running, but the local network or internet is unreachable. Check Wi-Fi, Ethernet, or system network settings.`
-  String get xboardNetworkDiagnosticsConclusionNoNetwork {
+  String get fcboardNetworkDiagnosticsConclusionNoNetwork {
     return Intl.message(
       'This device has no usable network connection. The proxy core is running, but the local network or internet is unreachable. Check Wi-Fi, Ethernet, or system network settings.',
-      name: 'xboardNetworkDiagnosticsConclusionNoNetwork',
+      name: 'fcboardNetworkDiagnosticsConclusionNoNetwork',
       desc: '',
       args: [],
     );
   }
 
   /// `Network type`
-  String get xboardNetworkDiagnosticsNetworkType {
+  String get fcboardNetworkDiagnosticsNetworkType {
     return Intl.message(
       'Network type',
-      name: 'xboardNetworkDiagnosticsNetworkType',
+      name: 'fcboardNetworkDiagnosticsNetworkType',
       desc: '',
       args: [],
     );
   }
 
   /// `Mobile network`
-  String get xboardNetworkDiagnosticsNetworkMobile {
+  String get fcboardNetworkDiagnosticsNetworkMobile {
     return Intl.message(
       'Mobile network',
-      name: 'xboardNetworkDiagnosticsNetworkMobile',
+      name: 'fcboardNetworkDiagnosticsNetworkMobile',
       desc: '',
       args: [],
     );
   }
 
   /// `Ethernet`
-  String get xboardNetworkDiagnosticsNetworkEthernet {
+  String get fcboardNetworkDiagnosticsNetworkEthernet {
     return Intl.message(
       'Ethernet',
-      name: 'xboardNetworkDiagnosticsNetworkEthernet',
+      name: 'fcboardNetworkDiagnosticsNetworkEthernet',
       desc: '',
       args: [],
     );
   }
 
   /// `Other network`
-  String get xboardNetworkDiagnosticsNetworkOther {
+  String get fcboardNetworkDiagnosticsNetworkOther {
     return Intl.message(
       'Other network',
-      name: 'xboardNetworkDiagnosticsNetworkOther',
+      name: 'fcboardNetworkDiagnosticsNetworkOther',
       desc: '',
       args: [],
     );
   }
 
   /// `No network`
-  String get xboardNetworkDiagnosticsNetworkNone {
+  String get fcboardNetworkDiagnosticsNetworkNone {
     return Intl.message(
       'No network',
-      name: 'xboardNetworkDiagnosticsNetworkNone',
+      name: 'fcboardNetworkDiagnosticsNetworkNone',
       desc: '',
       args: [],
     );
   }
 
   /// `Node connection layers`
-  String get xboardNetworkDiagnosticsNodeLayers {
+  String get fcboardNetworkDiagnosticsNodeLayers {
     return Intl.message(
       'Node connection layers',
-      name: 'xboardNetworkDiagnosticsNodeLayers',
+      name: 'fcboardNetworkDiagnosticsNodeLayers',
       desc: '',
       args: [],
     );
   }
 
   /// `Node endpoint`
-  String get xboardNetworkDiagnosticsNodeEndpoint {
+  String get fcboardNetworkDiagnosticsNodeEndpoint {
     return Intl.message(
       'Node endpoint',
-      name: 'xboardNetworkDiagnosticsNodeEndpoint',
+      name: 'fcboardNetworkDiagnosticsNodeEndpoint',
       desc: '',
       args: [],
     );
   }
 
   /// `Node DNS`
-  String get xboardNetworkDiagnosticsNodeDns {
+  String get fcboardNetworkDiagnosticsNodeDns {
     return Intl.message(
       'Node DNS',
-      name: 'xboardNetworkDiagnosticsNodeDns',
+      name: 'fcboardNetworkDiagnosticsNodeDns',
       desc: '',
       args: [],
     );
   }
 
   /// `TCP port`
-  String get xboardNetworkDiagnosticsNodeTcp {
+  String get fcboardNetworkDiagnosticsNodeTcp {
     return Intl.message(
       'TCP port',
-      name: 'xboardNetworkDiagnosticsNodeTcp',
+      name: 'fcboardNetworkDiagnosticsNodeTcp',
       desc: '',
       args: [],
     );
   }
 
   /// `TLS handshake`
-  String get xboardNetworkDiagnosticsNodeTls {
+  String get fcboardNetworkDiagnosticsNodeTls {
     return Intl.message(
       'TLS handshake',
-      name: 'xboardNetworkDiagnosticsNodeTls',
+      name: 'fcboardNetworkDiagnosticsNodeTls',
       desc: '',
       args: [],
     );
   }
 
   /// `TLS / proxy handshake / HTTP`
-  String get xboardNetworkDiagnosticsNodeHandshake {
+  String get fcboardNetworkDiagnosticsNodeHandshake {
     return Intl.message(
       'TLS / proxy handshake / HTTP',
-      name: 'xboardNetworkDiagnosticsNodeHandshake',
+      name: 'fcboardNetworkDiagnosticsNodeHandshake',
       desc: '',
       args: [],
     );
   }
 
   /// `Node domain resolved successfully`
-  String get xboardNetworkDiagnosticsNodeDnsSuccess {
+  String get fcboardNetworkDiagnosticsNodeDnsSuccess {
     return Intl.message(
       'Node domain resolved successfully',
-      name: 'xboardNetworkDiagnosticsNodeDnsSuccess',
+      name: 'fcboardNetworkDiagnosticsNodeDnsSuccess',
       desc: '',
       args: [],
     );
   }
 
   /// `Node domain resolution failed`
-  String get xboardNetworkDiagnosticsNodeDnsFailed {
+  String get fcboardNetworkDiagnosticsNodeDnsFailed {
     return Intl.message(
       'Node domain resolution failed',
-      name: 'xboardNetworkDiagnosticsNodeDnsFailed',
+      name: 'fcboardNetworkDiagnosticsNodeDnsFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `TCP connection succeeded`
-  String get xboardNetworkDiagnosticsTcpSuccess {
+  String get fcboardNetworkDiagnosticsTcpSuccess {
     return Intl.message(
       'TCP connection succeeded',
-      name: 'xboardNetworkDiagnosticsTcpSuccess',
+      name: 'fcboardNetworkDiagnosticsTcpSuccess',
       desc: '',
       args: [],
     );
   }
 
   /// `TCP connection timed out; the endpoint may be unreachable or restricted by this network`
-  String get xboardNetworkDiagnosticsTcpTimeout {
+  String get fcboardNetworkDiagnosticsTcpTimeout {
     return Intl.message(
       'TCP connection timed out; the endpoint may be unreachable or restricted by this network',
-      name: 'xboardNetworkDiagnosticsTcpTimeout',
+      name: 'fcboardNetworkDiagnosticsTcpTimeout',
       desc: '',
       args: [],
     );
   }
 
   /// `TCP connection was refused; the server port may not be listening`
-  String get xboardNetworkDiagnosticsTcpRefused {
+  String get fcboardNetworkDiagnosticsTcpRefused {
     return Intl.message(
       'TCP connection was refused; the server port may not be listening',
-      name: 'xboardNetworkDiagnosticsTcpRefused',
+      name: 'fcboardNetworkDiagnosticsTcpRefused',
       desc: '',
       args: [],
     );
   }
 
   /// `No route to the node endpoint`
-  String get xboardNetworkDiagnosticsTcpUnreachable {
+  String get fcboardNetworkDiagnosticsTcpUnreachable {
     return Intl.message(
       'No route to the node endpoint',
-      name: 'xboardNetworkDiagnosticsTcpUnreachable',
+      name: 'fcboardNetworkDiagnosticsTcpUnreachable',
       desc: '',
       args: [],
     );
   }
 
   /// `UDP-based node; TCP port check is not applicable`
-  String get xboardNetworkDiagnosticsTcpSkippedUdp {
+  String get fcboardNetworkDiagnosticsTcpSkippedUdp {
     return Intl.message(
       'UDP-based node; TCP port check is not applicable',
-      name: 'xboardNetworkDiagnosticsTcpSkippedUdp',
+      name: 'fcboardNetworkDiagnosticsTcpSkippedUdp',
       desc: '',
       args: [],
     );
   }
 
   /// `TCP succeeded, but the TLS handshake failed`
-  String get xboardNetworkDiagnosticsTlsFailed {
+  String get fcboardNetworkDiagnosticsTlsFailed {
     return Intl.message(
       'TCP succeeded, but the TLS handshake failed',
-      name: 'xboardNetworkDiagnosticsTlsFailed',
+      name: 'fcboardNetworkDiagnosticsTlsFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `The node endpoint is reachable, but the proxy protocol handshake failed`
-  String get xboardNetworkDiagnosticsProtocolFailed {
+  String get fcboardNetworkDiagnosticsProtocolFailed {
     return Intl.message(
       'The node endpoint is reachable, but the proxy protocol handshake failed',
-      name: 'xboardNetworkDiagnosticsProtocolFailed',
+      name: 'fcboardNetworkDiagnosticsProtocolFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `The UDP node test timed out; UDP may be unavailable or restricted on this network`
-  String get xboardNetworkDiagnosticsUdpFailed {
+  String get fcboardNetworkDiagnosticsUdpFailed {
     return Intl.message(
       'The UDP node test timed out; UDP may be unavailable or restricted on this network',
-      name: 'xboardNetworkDiagnosticsUdpFailed',
+      name: 'fcboardNetworkDiagnosticsUdpFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `The proxy connected, but the HTTP test failed`
-  String get xboardNetworkDiagnosticsHttpFailed {
+  String get fcboardNetworkDiagnosticsHttpFailed {
     return Intl.message(
       'The proxy connected, but the HTTP test failed',
-      name: 'xboardNetworkDiagnosticsHttpFailed',
+      name: 'fcboardNetworkDiagnosticsHttpFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `Node handshake and HTTP test succeeded`
-  String get xboardNetworkDiagnosticsNodeHttpSuccess {
+  String get fcboardNetworkDiagnosticsNodeHttpSuccess {
     return Intl.message(
       'Node handshake and HTTP test succeeded',
-      name: 'xboardNetworkDiagnosticsNodeHttpSuccess',
+      name: 'fcboardNetworkDiagnosticsNodeHttpSuccess',
       desc: '',
       args: [],
     );
   }
 
   /// `Node endpoint information is unavailable`
-  String get xboardNetworkDiagnosticsEndpointUnavailable {
+  String get fcboardNetworkDiagnosticsEndpointUnavailable {
     return Intl.message(
       'Node endpoint information is unavailable',
-      name: 'xboardNetworkDiagnosticsEndpointUnavailable',
+      name: 'fcboardNetworkDiagnosticsEndpointUnavailable',
       desc: '',
       args: [],
     );
   }
 
   /// `No usable layered core diagnostic result was obtained. Unperformed checks are skipped; device HTTPS results are shown separately.`
-  String get xboardNetworkDiagnosticsCoreUnavailable {
+  String get fcboardNetworkDiagnosticsCoreUnavailable {
     return Intl.message(
       'No usable layered core diagnostic result was obtained. Unperformed checks are skipped; device HTTPS results are shown separately.',
-      name: 'xboardNetworkDiagnosticsCoreUnavailable',
+      name: 'fcboardNetworkDiagnosticsCoreUnavailable',
       desc: '',
       args: [],
     );
   }
 
   /// `VPN is not connected. Node DNS, port, TLS, and proxy-route diagnostics were skipped.`
-  String get xboardNetworkDiagnosticsVpnRequired {
+  String get fcboardNetworkDiagnosticsVpnRequired {
     return Intl.message(
       'VPN is not connected. Node DNS, port, TLS, and proxy-route diagnostics were skipped.',
-      name: 'xboardNetworkDiagnosticsVpnRequired',
+      name: 'fcboardNetworkDiagnosticsVpnRequired',
       desc: '',
       args: [],
     );
   }
 
   /// `VPN is not connected. The basic network is working normally; connect VPN to diagnose the node route.`
-  String get xboardNetworkDiagnosticsConclusionDisconnectedHealthy {
+  String get fcboardNetworkDiagnosticsConclusionDisconnectedHealthy {
     return Intl.message(
       'VPN is not connected. The basic network is working normally; connect VPN to diagnose the node route.',
-      name: 'xboardNetworkDiagnosticsConclusionDisconnectedHealthy',
+      name: 'fcboardNetworkDiagnosticsConclusionDisconnectedHealthy',
       desc: '',
       args: [],
     );
   }
 
   /// `VPN is not connected, and the basic network DNS result is abnormal. Fix the local network or DNS before diagnosing the node route.`
-  String get xboardNetworkDiagnosticsConclusionDisconnectedDns {
+  String get fcboardNetworkDiagnosticsConclusionDisconnectedDns {
     return Intl.message(
       'VPN is not connected, and the basic network DNS result is abnormal. Fix the local network or DNS before diagnosing the node route.',
-      name: 'xboardNetworkDiagnosticsConclusionDisconnectedDns',
+      name: 'fcboardNetworkDiagnosticsConclusionDisconnectedDns',
       desc: '',
       args: [],
     );
   }
 
   /// `VPN is not connected, and the basic network appears abnormal or unreachable.`
-  String get xboardNetworkDiagnosticsConclusionDisconnectedNetwork {
+  String get fcboardNetworkDiagnosticsConclusionDisconnectedNetwork {
     return Intl.message(
       'VPN is not connected, and the basic network appears abnormal or unreachable.',
-      name: 'xboardNetworkDiagnosticsConclusionDisconnectedNetwork',
+      name: 'fcboardNetworkDiagnosticsConclusionDisconnectedNetwork',
       desc: '',
       args: [],
     );
   }
 
   /// `The selected node domain could not be resolved on the current network.`
-  String get xboardNetworkDiagnosticsConclusionNodeDns {
+  String get fcboardNetworkDiagnosticsConclusionNodeDns {
     return Intl.message(
       'The selected node domain could not be resolved on the current network.',
-      name: 'xboardNetworkDiagnosticsConclusionNodeDns',
+      name: 'fcboardNetworkDiagnosticsConclusionNodeDns',
       desc: '',
       args: [],
     );
   }
 
   /// `The device HTTPS baseline is reachable, but the selected node TCP endpoint timed out. The endpoint may be unreachable or restricted by the current network.`
-  String get xboardNetworkDiagnosticsConclusionTcp {
+  String get fcboardNetworkDiagnosticsConclusionTcp {
     return Intl.message(
       'The device HTTPS baseline is reachable, but the selected node TCP endpoint timed out. The endpoint may be unreachable or restricted by the current network.',
-      name: 'xboardNetworkDiagnosticsConclusionTcp',
+      name: 'fcboardNetworkDiagnosticsConclusionTcp',
       desc: '',
       args: [],
     );
   }
 
   /// `The selected node endpoint refused the TCP connection. Check the server process and listening port.`
-  String get xboardNetworkDiagnosticsConclusionTcpRefused {
+  String get fcboardNetworkDiagnosticsConclusionTcpRefused {
     return Intl.message(
       'The selected node endpoint refused the TCP connection. Check the server process and listening port.',
-      name: 'xboardNetworkDiagnosticsConclusionTcpRefused',
+      name: 'fcboardNetworkDiagnosticsConclusionTcpRefused',
       desc: '',
       args: [],
     );
   }
 
   /// `TCP connectivity succeeded, but the node TLS handshake failed. Check SNI, certificates, or network TLS filtering.`
-  String get xboardNetworkDiagnosticsConclusionTls {
+  String get fcboardNetworkDiagnosticsConclusionTls {
     return Intl.message(
       'TCP connectivity succeeded, but the node TLS handshake failed. Check SNI, certificates, or network TLS filtering.',
-      name: 'xboardNetworkDiagnosticsConclusionTls',
+      name: 'fcboardNetworkDiagnosticsConclusionTls',
       desc: '',
       args: [],
     );
   }
 
   /// `The node endpoint is reachable, but the proxy protocol handshake failed. Check transport and authentication parameters.`
-  String get xboardNetworkDiagnosticsConclusionProtocol {
+  String get fcboardNetworkDiagnosticsConclusionProtocol {
     return Intl.message(
       'The node endpoint is reachable, but the proxy protocol handshake failed. Check transport and authentication parameters.',
-      name: 'xboardNetworkDiagnosticsConclusionProtocol',
+      name: 'fcboardNetworkDiagnosticsConclusionProtocol',
       desc: '',
       args: [],
     );
   }
 
   /// `The UDP-based node timed out while the device HTTPS baseline is reachable. UDP may be unavailable or restricted on the current network.`
-  String get xboardNetworkDiagnosticsConclusionUdp {
+  String get fcboardNetworkDiagnosticsConclusionUdp {
     return Intl.message(
       'The UDP-based node timed out while the device HTTPS baseline is reachable. UDP may be unavailable or restricted on the current network.',
-      name: 'xboardNetworkDiagnosticsConclusionUdp',
+      name: 'fcboardNetworkDiagnosticsConclusionUdp',
       desc: '',
       args: [],
     );
   }
 
   /// `FastCat diagnostic report`
-  String get xboardDiagnosticSummaryTitle {
+  String get fcboardDiagnosticSummaryTitle {
     return Intl.message(
       'FastCat diagnostic report',
-      name: 'xboardDiagnosticSummaryTitle',
+      name: 'fcboardDiagnosticSummaryTitle',
       desc: '',
       args: [],
     );
   }
 
   /// `Overall status`
-  String get xboardDiagnosticOverall {
+  String get fcboardDiagnosticOverall {
     return Intl.message(
       'Overall status',
-      name: 'xboardDiagnosticOverall',
+      name: 'fcboardDiagnosticOverall',
       desc: '',
       args: [],
     );
   }
 
   /// `Healthy`
-  String get xboardDiagnosticOverallHealthy {
+  String get fcboardDiagnosticOverallHealthy {
     return Intl.message(
       'Healthy',
-      name: 'xboardDiagnosticOverallHealthy',
+      name: 'fcboardDiagnosticOverallHealthy',
       desc: '',
       args: [],
     );
   }
 
   /// `Services and system proxy are healthy; network connectivity has not been verified`
-  String get xboardDiagnosticOverallServiceHealthy {
+  String get fcboardDiagnosticOverallServiceHealthy {
     return Intl.message(
       'Services and system proxy are healthy; network connectivity has not been verified',
-      name: 'xboardDiagnosticOverallServiceHealthy',
+      name: 'fcboardDiagnosticOverallServiceHealthy',
       desc: '',
       args: [],
     );
   }
 
   /// `Generally healthy, with items requiring attention`
-  String get xboardDiagnosticOverallAttention {
+  String get fcboardDiagnosticOverallAttention {
     return Intl.message(
       'Generally healthy, with items requiring attention',
-      name: 'xboardDiagnosticOverallAttention',
+      name: 'fcboardDiagnosticOverallAttention',
       desc: '',
       args: [],
     );
   }
 
   /// `Issues detected`
-  String get xboardDiagnosticOverallAbnormal {
+  String get fcboardDiagnosticOverallAbnormal {
     return Intl.message(
       'Issues detected',
-      name: 'xboardDiagnosticOverallAbnormal',
+      name: 'fcboardDiagnosticOverallAbnormal',
       desc: '',
       args: [],
     );
   }
 
   /// `Problems`
-  String get xboardDiagnosticProblems {
+  String get fcboardDiagnosticProblems {
     return Intl.message(
       'Problems',
-      name: 'xboardDiagnosticProblems',
+      name: 'fcboardDiagnosticProblems',
       desc: '',
       args: [],
     );
   }
 
   /// `Items requiring attention`
-  String get xboardDiagnosticNotices {
+  String get fcboardDiagnosticNotices {
     return Intl.message(
       'Items requiring attention',
-      name: 'xboardDiagnosticNotices',
+      name: 'fcboardDiagnosticNotices',
       desc: '',
       args: [],
     );
   }
 
   /// `Healthy items`
-  String get xboardDiagnosticHealthyItems {
+  String get fcboardDiagnosticHealthyItems {
     return Intl.message(
       'Healthy items',
-      name: 'xboardDiagnosticHealthyItems',
+      name: 'fcboardDiagnosticHealthyItems',
       desc: '',
       args: [],
     );
   }
 
   /// `Suggestion`
-  String get xboardDiagnosticSuggestion {
+  String get fcboardDiagnosticSuggestion {
     return Intl.message(
       'Suggestion',
-      name: 'xboardDiagnosticSuggestion',
+      name: 'fcboardDiagnosticSuggestion',
       desc: '',
       args: [],
     );
   }
 
   /// `Proxy core is not running`
-  String get xboardDiagnosticIssueCore {
+  String get fcboardDiagnosticIssueCore {
     return Intl.message(
       'Proxy core is not running',
-      name: 'xboardDiagnosticIssueCore',
+      name: 'fcboardDiagnosticIssueCore',
       desc: '',
       args: [],
     );
   }
 
   /// `No available business gateway`
-  String get xboardDiagnosticIssueGateway {
+  String get fcboardDiagnosticIssueGateway {
     return Intl.message(
       'No available business gateway',
-      name: 'xboardDiagnosticIssueGateway',
+      name: 'fcboardDiagnosticIssueGateway',
       desc: '',
       args: [],
     );
   }
 
   /// `No available proxy nodes`
-  String get xboardDiagnosticIssueNodes {
+  String get fcboardDiagnosticIssueNodes {
     return Intl.message(
       'No available proxy nodes',
-      name: 'xboardDiagnosticIssueNodes',
+      name: 'fcboardDiagnosticIssueNodes',
       desc: '',
       args: [],
     );
   }
 
   /// `System proxy is enabled but not running`
-  String get xboardDiagnosticIssueProxy {
+  String get fcboardDiagnosticIssueProxy {
     return Intl.message(
       'System proxy is enabled but not running',
-      name: 'xboardDiagnosticIssueProxy',
+      name: 'fcboardDiagnosticIssueProxy',
       desc: '',
       args: [],
     );
   }
 
   /// `TUN is configured but is not currently active; traffic is using another proxy mode`
-  String get xboardDiagnosticNoticeTun {
+  String get fcboardDiagnosticNoticeTun {
     return Intl.message(
       'TUN is configured but is not currently active; traffic is using another proxy mode',
-      name: 'xboardDiagnosticNoticeTun',
+      name: 'fcboardDiagnosticNoticeTun',
       desc: '',
       args: [],
     );
   }
 
   /// `Unverified backup gateways`
-  String get xboardDiagnosticNoticeGateways {
+  String get fcboardDiagnosticNoticeGateways {
     return Intl.message(
       'Unverified backup gateways',
-      name: 'xboardDiagnosticNoticeGateways',
+      name: 'fcboardDiagnosticNoticeGateways',
       desc: '',
       args: [],
     );
   }
 
   /// `Proxy core is running`
-  String get xboardDiagnosticHealthyCore {
+  String get fcboardDiagnosticHealthyCore {
     return Intl.message(
       'Proxy core is running',
-      name: 'xboardDiagnosticHealthyCore',
+      name: 'fcboardDiagnosticHealthyCore',
       desc: '',
       args: [],
     );
   }
 
   /// `Current business gateway is available`
-  String get xboardDiagnosticHealthyGateway {
+  String get fcboardDiagnosticHealthyGateway {
     return Intl.message(
       'Current business gateway is available',
-      name: 'xboardDiagnosticHealthyGateway',
+      name: 'fcboardDiagnosticHealthyGateway',
       desc: '',
       args: [],
     );
   }
 
   /// `Available proxy nodes`
-  String get xboardDiagnosticHealthyNodes {
+  String get fcboardDiagnosticHealthyNodes {
     return Intl.message(
       'Available proxy nodes',
-      name: 'xboardDiagnosticHealthyNodes',
+      name: 'fcboardDiagnosticHealthyNodes',
       desc: '',
       args: [],
     );
   }
 
   /// `System proxy is running on port`
-  String get xboardDiagnosticHealthyProxy {
+  String get fcboardDiagnosticHealthyProxy {
     return Intl.message(
       'System proxy is running on port',
-      name: 'xboardDiagnosticHealthyProxy',
+      name: 'fcboardDiagnosticHealthyProxy',
       desc: '',
       args: [],
     );
   }
 
   /// `Account and subscription are available`
-  String get xboardDiagnosticHealthyAccount {
+  String get fcboardDiagnosticHealthyAccount {
     return Intl.message(
       'Account and subscription are available',
-      name: 'xboardDiagnosticHealthyAccount',
+      name: 'fcboardDiagnosticHealthyAccount',
       desc: '',
       args: [],
     );
   }
 
   /// `Device heartbeat succeeded`
-  String get xboardDiagnosticHealthyHeartbeat {
+  String get fcboardDiagnosticHealthyHeartbeat {
     return Intl.message(
       'Device heartbeat succeeded',
-      name: 'xboardDiagnosticHealthyHeartbeat',
+      name: 'fcboardDiagnosticHealthyHeartbeat',
       desc: '',
       args: [],
     );
   }
 
   /// `Refresh status or use one-click repair, then rerun network diagnostics and copy the report.`
-  String get xboardDiagnosticSuggestionRepair {
+  String get fcboardDiagnosticSuggestionRepair {
     return Intl.message(
       'Refresh status or use one-click repair, then rerun network diagnostics and copy the report.',
-      name: 'xboardDiagnosticSuggestionRepair',
+      name: 'fcboardDiagnosticSuggestionRepair',
       desc: '',
       args: [],
     );
   }
 
   /// `The connection is usable. Enable TUN only if some apps cannot use the system proxy.`
-  String get xboardDiagnosticSuggestionTun {
+  String get fcboardDiagnosticSuggestionTun {
     return Intl.message(
       'The connection is usable. Enable TUN only if some apps cannot use the system proxy.',
-      name: 'xboardDiagnosticSuggestionTun',
+      name: 'fcboardDiagnosticSuggestionTun',
       desc: '',
       args: [],
     );
   }
 
   /// `The current connection is working normally; no action is required.`
-  String get xboardDiagnosticSuggestionNone {
+  String get fcboardDiagnosticSuggestionNone {
     return Intl.message(
       'The current connection is working normally; no action is required.',
-      name: 'xboardDiagnosticSuggestionNone',
+      name: 'fcboardDiagnosticSuggestionNone',
       desc: '',
       args: [],
     );
   }
 
   /// `Services and system proxy settings are healthy. Run network diagnostics to verify the node endpoint, TLS, and proxy route.`
-  String get xboardDiagnosticSuggestionRunNetwork {
+  String get fcboardDiagnosticSuggestionRunNetwork {
     return Intl.message(
       'Services and system proxy settings are healthy. Run network diagnostics to verify the node endpoint, TLS, and proxy route.',
-      name: 'xboardDiagnosticSuggestionRunNetwork',
+      name: 'fcboardDiagnosticSuggestionRunNetwork',
       desc: '',
       args: [],
     );
   }
 
   /// `Check Wi-Fi, Ethernet, or system network settings first, then rerun diagnostics after connectivity is restored.`
-  String get xboardDiagnosticSuggestionNetwork {
+  String get fcboardDiagnosticSuggestionNetwork {
     return Intl.message(
       'Check Wi-Fi, Ethernet, or system network settings first, then rerun diagnostics after connectivity is restored.',
-      name: 'xboardDiagnosticSuggestionNetwork',
+      name: 'fcboardDiagnosticSuggestionNetwork',
       desc: '',
       args: [],
     );
   }
 
   /// `The local network is available, but the current node route is unhealthy. Switch nodes and rerun diagnostics.`
-  String get xboardDiagnosticSuggestionNode {
+  String get fcboardDiagnosticSuggestionNode {
     return Intl.message(
       'The local network is available, but the current node route is unhealthy. Switch nodes and rerun diagnostics.',
-      name: 'xboardDiagnosticSuggestionNode',
+      name: 'fcboardDiagnosticSuggestionNode',
       desc: '',
       args: [],
     );
   }
 
   /// `Latest network connectivity check`
-  String get xboardDiagnosticLatestNetwork {
+  String get fcboardDiagnosticLatestNetwork {
     return Intl.message(
       'Latest network connectivity check',
-      name: 'xboardDiagnosticLatestNetwork',
+      name: 'fcboardDiagnosticLatestNetwork',
       desc: '',
       args: [],
     );
   }
 
   /// `Network connectivity diagnostics have not been run`
-  String get xboardDiagnosticNetworkNotRun {
+  String get fcboardDiagnosticNetworkNotRun {
     return Intl.message(
       'Network connectivity diagnostics have not been run',
-      name: 'xboardDiagnosticNetworkNotRun',
+      name: 'fcboardDiagnosticNetworkNotRun',
       desc: '',
       args: [],
     );
   }
 
   /// `Checked at`
-  String get xboardDiagnosticNetworkSnapshotTime {
+  String get fcboardDiagnosticNetworkSnapshotTime {
     return Intl.message(
       'Checked at',
-      name: 'xboardDiagnosticNetworkSnapshotTime',
+      name: 'fcboardDiagnosticNetworkSnapshotTime',
       desc: '',
       args: [],
     );
   }
 
   /// `Platform`
-  String get xboardDiagnosticPlatform {
+  String get fcboardDiagnosticPlatform {
     return Intl.message(
       'Platform',
-      name: 'xboardDiagnosticPlatform',
+      name: 'fcboardDiagnosticPlatform',
       desc: '',
       args: [],
     );
   }
 
   /// `Expected address`
-  String get xboardProxyExpectedAddress {
+  String get fcboardProxyExpectedAddress {
     return Intl.message(
       'Expected address',
-      name: 'xboardProxyExpectedAddress',
+      name: 'fcboardProxyExpectedAddress',
       desc: '',
       args: [],
     );
   }
 
   /// `System address`
-  String get xboardProxyActualAddress {
+  String get fcboardProxyActualAddress {
     return Intl.message(
       'System address',
-      name: 'xboardProxyActualAddress',
+      name: 'fcboardProxyActualAddress',
       desc: '',
       args: [],
     );
   }
 
   /// `Local port`
-  String get xboardProxyLocalPort {
+  String get fcboardProxyLocalPort {
     return Intl.message(
       'Local port',
-      name: 'xboardProxyLocalPort',
+      name: 'fcboardProxyLocalPort',
       desc: '',
       args: [],
     );
   }
 
   /// `Listening`
-  String get xboardProxyListening {
+  String get fcboardProxyListening {
     return Intl.message(
       'Listening',
-      name: 'xboardProxyListening',
+      name: 'fcboardProxyListening',
       desc: '',
       args: [],
     );
   }
 
   /// `Not listening`
-  String get xboardProxyNotListening {
+  String get fcboardProxyNotListening {
     return Intl.message(
       'Not listening',
-      name: 'xboardProxyNotListening',
+      name: 'fcboardProxyNotListening',
       desc: '',
       args: [],
     );
   }
 
   /// `Client setting`
-  String get xboardProxyClientSetting {
+  String get fcboardProxyClientSetting {
     return Intl.message(
       'Client setting',
-      name: 'xboardProxyClientSetting',
+      name: 'fcboardProxyClientSetting',
       desc: '',
       args: [],
     );
   }
 
   /// `System source`
-  String get xboardProxyStatusSource {
+  String get fcboardProxyStatusSource {
     return Intl.message(
       'System source',
-      name: 'xboardProxyStatusSource',
+      name: 'fcboardProxyStatusSource',
       desc: '',
       args: [],
     );
   }
 
   /// `TUN is active; system proxy is not required`
-  String get xboardProxyStatusTunActive {
+  String get fcboardProxyStatusTunActive {
     return Intl.message(
       'TUN is active; system proxy is not required',
-      name: 'xboardProxyStatusTunActive',
+      name: 'fcboardProxyStatusTunActive',
       desc: '',
       args: [],
     );
   }
 
   /// `The core is stopped, but a stale system proxy is still enabled`
-  String get xboardProxyStatusStale {
+  String get fcboardProxyStatusStale {
     return Intl.message(
       'The core is stopped, but a stale system proxy is still enabled',
-      name: 'xboardProxyStatusStale',
+      name: 'fcboardProxyStatusStale',
       desc: '',
       args: [],
     );
   }
 
   /// `The local proxy port is not listening`
-  String get xboardProxyStatusPortUnavailable {
+  String get fcboardProxyStatusPortUnavailable {
     return Intl.message(
       'The local proxy port is not listening',
-      name: 'xboardProxyStatusPortUnavailable',
+      name: 'fcboardProxyStatusPortUnavailable',
       desc: '',
       args: [],
     );
   }
 
   /// `Unable to read the system proxy status`
-  String get xboardProxyStatusReadFailed {
+  String get fcboardProxyStatusReadFailed {
     return Intl.message(
       'Unable to read the system proxy status',
-      name: 'xboardProxyStatusReadFailed',
+      name: 'fcboardProxyStatusReadFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `The device system proxy is not enabled`
-  String get xboardProxyStatusSystemDisabled {
+  String get fcboardProxyStatusSystemDisabled {
     return Intl.message(
       'The device system proxy is not enabled',
-      name: 'xboardProxyStatusSystemDisabled',
+      name: 'fcboardProxyStatusSystemDisabled',
       desc: '',
       args: [],
     );
   }
 
   /// `The client system proxy setting is not enabled`
-  String get xboardProxyStatusClientDisabled {
+  String get fcboardProxyStatusClientDisabled {
     return Intl.message(
       'The client system proxy setting is not enabled',
-      name: 'xboardProxyStatusClientDisabled',
+      name: 'fcboardProxyStatusClientDisabled',
       desc: '',
       args: [],
     );
   }
 
   /// `The system proxy IP or port does not match the client`
-  String get xboardProxyStatusMismatch {
+  String get fcboardProxyStatusMismatch {
     return Intl.message(
       'The system proxy IP or port does not match the client',
-      name: 'xboardProxyStatusMismatch',
+      name: 'fcboardProxyStatusMismatch',
       desc: '',
       args: [],
     );
   }
 
   /// `The proxy core is not running and its stale system proxy has been stopped. Connect first, then run one-click repair.`
-  String get xboardProxyRepairCoreNotRunning {
+  String get fcboardProxyRepairCoreNotRunning {
     return Intl.message(
       'The proxy core is not running and its stale system proxy has been stopped. Connect first, then run one-click repair.',
-      name: 'xboardProxyRepairCoreNotRunning',
+      name: 'fcboardProxyRepairCoreNotRunning',
       desc: '',
       args: [],
     );
   }
 
   /// `The local proxy port is not listening. Its stale system proxy has been stopped; reconnect to continue.`
-  String get xboardProxyRepairPortUnavailable {
+  String get fcboardProxyRepairPortUnavailable {
     return Intl.message(
       'The local proxy port is not listening. Its stale system proxy has been stopped; reconnect to continue.',
-      name: 'xboardProxyRepairPortUnavailable',
+      name: 'fcboardProxyRepairPortUnavailable',
       desc: '',
       args: [],
     );
   }
 
   /// `Failed to write the device system proxy settings.`
-  String get xboardProxyRepairWriteFailed {
+  String get fcboardProxyRepairWriteFailed {
     return Intl.message(
       'Failed to write the device system proxy settings.',
-      name: 'xboardProxyRepairWriteFailed',
+      name: 'fcboardProxyRepairWriteFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `Connection repair timed out. Reconnect; if it still fails, copy the runtime logs for diagnosis.`
-  String get xboardProxyRepairTimeout {
+  String get fcboardProxyRepairTimeout {
     return Intl.message(
       'Connection repair timed out. Reconnect; if it still fails, copy the runtime logs for diagnosis.',
-      name: 'xboardProxyRepairTimeout',
+      name: 'fcboardProxyRepairTimeout',
       desc: '',
       args: [],
     );
   }
 
   /// `System proxy verification failed after repair; the IP or port still does not match.`
-  String get xboardProxyRepairVerifyFailed {
+  String get fcboardProxyRepairVerifyFailed {
     return Intl.message(
       'System proxy verification failed after repair; the IP or port still does not match.',
-      name: 'xboardProxyRepairVerifyFailed',
+      name: 'fcboardProxyRepairVerifyFailed',
       desc: '',
       args: [],
     );
   }
 
-  /// `Offline cache mode`
-  String get xboardServiceOfflineCacheMode {
+  /// `Cached mode`
+  String get fcboardServiceOfflineCacheMode {
     return Intl.message(
-      'Offline cache mode',
-      name: 'xboardServiceOfflineCacheMode',
+      'Cached mode',
+      name: 'fcboardServiceOfflineCacheMode',
       desc: '',
       args: [],
     );
   }
 
-  /// `Local network unavailable`
-  String get xboardServiceNoNetwork {
+  /// `No network`
+  String get fcboardServiceNoNetwork {
     return Intl.message(
-      'Local network unavailable',
-      name: 'xboardServiceNoNetwork',
+      'No network',
+      name: 'fcboardServiceNoNetwork',
       desc: '',
       args: [],
     );
   }
 
-  /// `Network access restricted`
-  String get xboardServiceNetworkRestricted {
+  /// `Restricted`
+  String get fcboardServiceNetworkRestricted {
     return Intl.message(
-      'Network access restricted',
-      name: 'xboardServiceNetworkRestricted',
+      'Restricted',
+      name: 'fcboardServiceNetworkRestricted',
       desc: '',
       args: [],
     );
   }
 
-  /// `Service connection unstable`
-  String get xboardServiceConnectionDegraded {
+  /// `Unstable`
+  String get fcboardServiceConnectionDegraded {
     return Intl.message(
-      'Service connection unstable',
-      name: 'xboardServiceConnectionDegraded',
+      'Unstable',
+      name: 'fcboardServiceConnectionDegraded',
       desc: '',
       args: [],
     );
   }
 
-  /// `Restoring connection`
-  String get xboardServiceRecovering {
+  /// `Recovering`
+  String get fcboardServiceRecovering {
     return Intl.message(
-      'Restoring connection',
-      name: 'xboardServiceRecovering',
+      'Recovering',
+      name: 'fcboardServiceRecovering',
       desc: '',
       args: [],
     );
   }
 
   /// `Initializing`
-  String get xboardInitializing {
+  String get fcboardInitializing {
     return Intl.message(
       'Initializing',
-      name: 'xboardInitializing',
+      name: 'fcboardInitializing',
       desc: '',
       args: [],
     );
   }
 
   /// `The local internet connection is working, but the business service is temporarily unreachable. The proxy can continue using cached subscriptions and nodes, while login, plans, and payments may be unavailable. Offline cache mode ends automatically after recovery.`
-  String get xboardServiceOfflineCacheTooltip {
+  String get fcboardServiceOfflineCacheTooltip {
     return Intl.message(
       'The local internet connection is working, but the business service is temporarily unreachable. The proxy can continue using cached subscriptions and nodes, while login, plans, and payments may be unavailable. Offline cache mode ends automatically after recovery.',
-      name: 'xboardServiceOfflineCacheTooltip',
+      name: 'fcboardServiceOfflineCacheTooltip',
       desc: '',
       args: [],
     );
   }
 
   /// `This device has no usable network connection, so the proxy cannot work either. Check Wi-Fi, mobile data, or Ethernet.`
-  String get xboardServiceNoNetworkTooltip {
+  String get fcboardServiceNoNetworkTooltip {
     return Intl.message(
       'This device has no usable network connection, so the proxy cannot work either. Check Wi-Fi, mobile data, or Ethernet.',
-      name: 'xboardServiceNoNetworkTooltip',
+      name: 'fcboardServiceNoNetworkTooltip',
       desc: '',
       args: [],
     );
   }
 
   /// `A network or proxy connection issue is temporarily preventing access to the service. Try switching nodes. If the issue persists, check your Wi-Fi, mobile data, or DNS settings, or run network diagnostics.`
-  String get xboardServiceNetworkRestrictedTooltip {
+  String get fcboardServiceNetworkRestrictedTooltip {
     return Intl.message(
       'A network or proxy connection issue is temporarily preventing access to the service. Try switching nodes. If the issue persists, check your Wi-Fi, mobile data, or DNS settings, or run network diagnostics.',
-      name: 'xboardServiceNetworkRestrictedTooltip',
+      name: 'fcboardServiceNetworkRestrictedTooltip',
       desc: '',
       args: [],
     );
   }
 
   /// `A business request failed. The client is checking the local network and business gateways.`
-  String get xboardServiceDegradedTooltip {
+  String get fcboardServiceDegradedTooltip {
     return Intl.message(
       'A business request failed. The client is checking the local network and business gateways.',
-      name: 'xboardServiceDegradedTooltip',
+      name: 'fcboardServiceDegradedTooltip',
       desc: '',
       args: [],
     );
   }
 
   /// `The network has recovered. The client is confirming business gateway availability.`
-  String get xboardServiceRecoveringTooltip {
+  String get fcboardServiceRecoveringTooltip {
     return Intl.message(
       'The network has recovered. The client is confirming business gateway availability.',
-      name: 'xboardServiceRecoveringTooltip',
+      name: 'fcboardServiceRecoveringTooltip',
       desc: '',
       args: [],
     );
   }
 
   /// `Offline mode: checking cached subscription`
-  String get xboardCheckingCachedSubscription {
+  String get fcboardCheckingCachedSubscription {
     return Intl.message(
       'Offline mode: checking cached subscription',
-      name: 'xboardCheckingCachedSubscription',
+      name: 'fcboardCheckingCachedSubscription',
       desc: '',
       args: [],
     );
   }
 
   /// `Server response is slow; using cached data`
-  String get xboardSubscriptionSlowUsingCache {
+  String get fcboardSubscriptionSlowUsingCache {
     return Intl.message(
       'Server response is slow; using cached data',
-      name: 'xboardSubscriptionSlowUsingCache',
+      name: 'fcboardSubscriptionSlowUsingCache',
       desc: '',
       args: [],
     );
   }
 
   /// `Streaming & AI check`
-  String get xboardStreamingCheck {
+  String get fcboardStreamingCheck {
     return Intl.message(
       'Streaming & AI check',
-      name: 'xboardStreamingCheck',
+      name: 'fcboardStreamingCheck',
       desc: '',
       args: [],
     );
   }
 
   /// `Check common streaming and AI services through the current node`
-  String get xboardStreamingCheckSubtitle {
+  String get fcboardStreamingCheckSubtitle {
     return Intl.message(
       'Check common streaming and AI services through the current node',
-      name: 'xboardStreamingCheckSubtitle',
+      name: 'fcboardStreamingCheckSubtitle',
       desc: '',
       args: [],
     );
   }
 
   /// `Start check`
-  String get xboardStreamingStart {
+  String get fcboardStreamingStart {
     return Intl.message(
       'Start check',
-      name: 'xboardStreamingStart',
+      name: 'fcboardStreamingStart',
       desc: '',
       args: [],
     );
   }
 
   /// `Check again`
-  String get xboardStreamingRetest {
+  String get fcboardStreamingRetest {
     return Intl.message(
       'Check again',
-      name: 'xboardStreamingRetest',
+      name: 'fcboardStreamingRetest',
       desc: '',
       args: [],
     );
   }
 
   /// `Checking…`
-  String get xboardStreamingChecking {
+  String get fcboardStreamingChecking {
     return Intl.message(
       'Checking…',
-      name: 'xboardStreamingChecking',
+      name: 'fcboardStreamingChecking',
       desc: '',
       args: [],
     );
   }
 
   /// `Copy report`
-  String get xboardStreamingCopyReport {
+  String get fcboardStreamingCopyReport {
     return Intl.message(
       'Copy report',
-      name: 'xboardStreamingCopyReport',
+      name: 'fcboardStreamingCopyReport',
       desc: '',
       args: [],
     );
   }
 
   /// `Visit`
-  String get xboardStreamingVisit {
+  String get fcboardStreamingVisit {
     return Intl.message(
       'Visit',
-      name: 'xboardStreamingVisit',
+      name: 'fcboardStreamingVisit',
       desc: '',
       args: [],
     );
   }
 
   /// `VPN connected`
-  String get xboardStreamingConnected {
+  String get fcboardStreamingConnected {
     return Intl.message(
       'VPN connected',
-      name: 'xboardStreamingConnected',
+      name: 'fcboardStreamingConnected',
       desc: '',
       args: [],
     );
   }
 
   /// `VPN not connected`
-  String get xboardStreamingNotConnected {
+  String get fcboardStreamingNotConnected {
     return Intl.message(
       'VPN not connected',
-      name: 'xboardStreamingNotConnected',
+      name: 'fcboardStreamingNotConnected',
       desc: '',
       args: [],
     );
   }
 
   /// `Connect the VPN first. Streaming and AI checks must run through the current node.`
-  String get xboardStreamingConnectFirst {
+  String get fcboardStreamingConnectFirst {
     return Intl.message(
       'Connect the VPN first. Streaming and AI checks must run through the current node.',
-      name: 'xboardStreamingConnectFirst',
+      name: 'fcboardStreamingConnectFirst',
       desc: '',
       args: [],
     );
   }
 
   /// `The VPN disconnected. These results are no longer valid.`
-  String get xboardStreamingDisconnected {
+  String get fcboardStreamingDisconnected {
     return Intl.message(
       'The VPN disconnected. These results are no longer valid.',
-      name: 'xboardStreamingDisconnected',
+      name: 'fcboardStreamingDisconnected',
       desc: '',
       args: [],
     );
   }
 
   /// `The node changed during the check. Run the check again.`
-  String get xboardStreamingNodeChanged {
+  String get fcboardStreamingNodeChanged {
     return Intl.message(
       'The node changed during the check. Run the check again.',
-      name: 'xboardStreamingNodeChanged',
+      name: 'fcboardStreamingNodeChanged',
       desc: '',
       args: [],
     );
   }
 
   /// `The current node is temporarily unavailable. Try again shortly.`
-  String get xboardStreamingNodeUnavailable {
+  String get fcboardStreamingNodeUnavailable {
     return Intl.message(
       'The current node is temporarily unavailable. Try again shortly.',
-      name: 'xboardStreamingNodeUnavailable',
+      name: 'fcboardStreamingNodeUnavailable',
       desc: '',
       args: [],
     );
   }
 
   /// `Current node`
-  String get xboardStreamingCurrentNode {
+  String get fcboardStreamingCurrentNode {
     return Intl.message(
       'Current node',
-      name: 'xboardStreamingCurrentNode',
+      name: 'fcboardStreamingCurrentNode',
       desc: '',
       args: [],
     );
   }
 
   /// `Exit region`
-  String get xboardStreamingExitRegion {
+  String get fcboardStreamingExitRegion {
     return Intl.message(
       'Exit region',
-      name: 'xboardStreamingExitRegion',
+      name: 'fcboardStreamingExitRegion',
       desc: '',
       args: [],
     );
   }
 
   /// `Summary`
-  String get xboardStreamingSummary {
+  String get fcboardStreamingSummary {
     return Intl.message(
       'Summary',
-      name: 'xboardStreamingSummary',
+      name: 'fcboardStreamingSummary',
       desc: '',
       args: [],
     );
   }
 
   /// `Confirmed available`
-  String get xboardStreamingSummaryAccessible {
+  String get fcboardStreamingSummaryAccessible {
     return Intl.message(
       'Confirmed available',
-      name: 'xboardStreamingSummaryAccessible',
+      name: 'fcboardStreamingSummaryAccessible',
       desc: '',
       args: [],
     );
   }
 
   /// `Partially available`
-  String get xboardStreamingSummaryPartial {
+  String get fcboardStreamingSummaryPartial {
     return Intl.message(
       'Partially available',
-      name: 'xboardStreamingSummaryPartial',
+      name: 'fcboardStreamingSummaryPartial',
       desc: '',
       args: [],
     );
   }
 
   /// `Restricted/unavailable`
-  String get xboardStreamingSummaryRestricted {
+  String get fcboardStreamingSummaryRestricted {
     return Intl.message(
       'Restricted/unavailable',
-      name: 'xboardStreamingSummaryRestricted',
+      name: 'fcboardStreamingSummaryRestricted',
       desc: '',
       args: [],
     );
   }
 
   /// `Verification required`
-  String get xboardStreamingSummaryVerification {
+  String get fcboardStreamingSummaryVerification {
     return Intl.message(
       'Verification required',
-      name: 'xboardStreamingSummaryVerification',
+      name: 'fcboardStreamingSummaryVerification',
       desc: '',
       args: [],
     );
   }
 
   /// `Error/inconclusive`
-  String get xboardStreamingSummaryInconclusive {
+  String get fcboardStreamingSummaryInconclusive {
     return Intl.message(
       'Error/inconclusive',
-      name: 'xboardStreamingSummaryInconclusive',
+      name: 'fcboardStreamingSummaryInconclusive',
       desc: '',
       args: [],
     );
   }
 
   /// `Results`
-  String get xboardStreamingResults {
+  String get fcboardStreamingResults {
     return Intl.message(
       'Results',
-      name: 'xboardStreamingResults',
+      name: 'fcboardStreamingResults',
       desc: '',
       args: [],
     );
   }
 
   /// `Progress`
-  String get xboardStreamingProgress {
+  String get fcboardStreamingProgress {
     return Intl.message(
       'Progress',
-      name: 'xboardStreamingProgress',
+      name: 'fcboardStreamingProgress',
       desc: '',
       args: [],
     );
   }
 
   /// `Accessible services`
-  String get xboardStreamingAccessibleCount {
+  String get fcboardStreamingAccessibleCount {
     return Intl.message(
       'Accessible services',
-      name: 'xboardStreamingAccessibleCount',
+      name: 'fcboardStreamingAccessibleCount',
       desc: '',
       args: [],
     );
   }
 
   /// `Accessible`
-  String get xboardStreamingAccessible {
+  String get fcboardStreamingAccessible {
     return Intl.message(
       'Accessible',
-      name: 'xboardStreamingAccessible',
+      name: 'fcboardStreamingAccessible',
       desc: '',
       args: [],
     );
   }
 
   /// `Partially available`
-  String get xboardStreamingPartiallyAccessible {
+  String get fcboardStreamingPartiallyAccessible {
     return Intl.message(
       'Partially available',
-      name: 'xboardStreamingPartiallyAccessible',
+      name: 'fcboardStreamingPartiallyAccessible',
       desc: '',
       args: [],
     );
   }
 
   /// `Region restricted`
-  String get xboardStreamingRestricted {
+  String get fcboardStreamingRestricted {
     return Intl.message(
       'Region restricted',
-      name: 'xboardStreamingRestricted',
+      name: 'fcboardStreamingRestricted',
       desc: '',
       args: [],
     );
   }
 
   /// `IP blocked by service`
-  String get xboardStreamingBlocked {
+  String get fcboardStreamingBlocked {
     return Intl.message(
       'IP blocked by service',
-      name: 'xboardStreamingBlocked',
+      name: 'fcboardStreamingBlocked',
       desc: '',
       args: [],
     );
   }
 
   /// `Browser verification required`
-  String get xboardStreamingVerificationRequired {
+  String get fcboardStreamingVerificationRequired {
     return Intl.message(
       'Browser verification required',
-      name: 'xboardStreamingVerificationRequired',
+      name: 'fcboardStreamingVerificationRequired',
       desc: '',
       args: [],
     );
   }
 
   /// `Unable to confirm`
-  String get xboardStreamingUncertain {
+  String get fcboardStreamingUncertain {
     return Intl.message(
       'Unable to confirm',
-      name: 'xboardStreamingUncertain',
+      name: 'fcboardStreamingUncertain',
       desc: '',
       args: [],
     );
   }
 
   /// `Unavailable`
-  String get xboardStreamingUnavailable {
+  String get fcboardStreamingUnavailable {
     return Intl.message(
       'Unavailable',
-      name: 'xboardStreamingUnavailable',
+      name: 'fcboardStreamingUnavailable',
       desc: '',
       args: [],
     );
   }
 
   /// `Timed out`
-  String get xboardStreamingTimeout {
+  String get fcboardStreamingTimeout {
     return Intl.message(
       'Timed out',
-      name: 'xboardStreamingTimeout',
+      name: 'fcboardStreamingTimeout',
       desc: '',
       args: [],
     );
   }
 
   /// `Check failed`
-  String get xboardStreamingError {
+  String get fcboardStreamingError {
     return Intl.message(
       'Check failed',
-      name: 'xboardStreamingError',
+      name: 'fcboardStreamingError',
       desc: '',
       args: [],
     );
   }
 
   /// `Cancelled`
-  String get xboardStreamingCancelled {
+  String get fcboardStreamingCancelled {
     return Intl.message(
       'Cancelled',
-      name: 'xboardStreamingCancelled',
+      name: 'fcboardStreamingCancelled',
       desc: '',
       args: [],
     );
   }
 
   /// `Unknown`
-  String get xboardStreamingUnknown {
+  String get fcboardStreamingUnknown {
     return Intl.message(
       'Unknown',
-      name: 'xboardStreamingUnknown',
+      name: 'fcboardStreamingUnknown',
       desc: '',
       args: [],
     );
   }
 
   /// `FastCat Streaming & AI Check Report`
-  String get xboardStreamingReportTitle {
+  String get fcboardStreamingReportTitle {
     return Intl.message(
       'FastCat Streaming & AI Check Report',
-      name: 'xboardStreamingReportTitle',
+      name: 'fcboardStreamingReportTitle',
       desc: '',
       args: [],
     );
   }
 
   /// `Checked at`
-  String get xboardStreamingReportTime {
+  String get fcboardStreamingReportTime {
     return Intl.message(
       'Checked at',
-      name: 'xboardStreamingReportTime',
+      name: 'fcboardStreamingReportTime',
       desc: '',
       args: [],
     );
   }
 
   /// `Client version`
-  String get xboardStreamingReportVersion {
+  String get fcboardStreamingReportVersion {
     return Intl.message(
       'Client version',
-      name: 'xboardStreamingReportVersion',
+      name: 'fcboardStreamingReportVersion',
       desc: '',
       args: [],
     );
   }
 
   /// `System`
-  String get xboardStreamingReportSystem {
+  String get fcboardStreamingReportSystem {
     return Intl.message(
       'System',
-      name: 'xboardStreamingReportSystem',
+      name: 'fcboardStreamingReportSystem',
       desc: '',
       args: [],
     );
   }
 
   /// `Evidence`
-  String get xboardStreamingReportDetail {
+  String get fcboardStreamingReportDetail {
     return Intl.message(
       'Evidence',
-      name: 'xboardStreamingReportDetail',
+      name: 'fcboardStreamingReportDetail',
       desc: '',
       args: [],
     );
   }
 
   /// `Streaming and AI check report copied`
-  String get xboardStreamingReportCopied {
+  String get fcboardStreamingReportCopied {
     return Intl.message(
       'Streaming and AI check report copied',
-      name: 'xboardStreamingReportCopied',
+      name: 'fcboardStreamingReportCopied',
       desc: '',
       args: [],
     );
   }
 
   /// `Results are based on service-endpoint and public-page access through the current node and are for reference only. Service policies, account regions, sign-in status, and licensing restrictions may affect actual use.`
-  String get xboardStreamingDisclaimer {
+  String get fcboardStreamingDisclaimer {
     return Intl.message(
       'Results are based on service-endpoint and public-page access through the current node and are for reference only. Service policies, account regions, sign-in status, and licensing restrictions may affect actual use.',
-      name: 'xboardStreamingDisclaimer',
+      name: 'fcboardStreamingDisclaimer',
       desc: '',
       args: [],
     );
   }
 
   /// `Loading configuration...`
-  String get xboardLoadingConfiguration {
+  String get fcboardLoadingConfiguration {
     return Intl.message(
       'Loading configuration...',
-      name: 'xboardLoadingConfiguration',
+      name: 'fcboardLoadingConfiguration',
       desc: '',
       args: [],
     );
   }
 
   /// `Logging in...`
-  String get xboardLoggingIn {
+  String get fcboardLoggingIn {
     return Intl.message(
       'Logging in...',
-      name: 'xboardLoggingIn',
+      name: 'fcboardLoggingIn',
       desc: '',
       args: [],
     );
   }
 
   /// `Password changed successfully`
-  String get xboardPasswordChanged {
+  String get fcboardPasswordChanged {
     return Intl.message(
       'Password changed successfully',
-      name: 'xboardPasswordChanged',
+      name: 'fcboardPasswordChanged',
       desc: '',
       args: [],
     );
   }
 
   /// `Ticket details`
-  String get xboardTicketDetails {
+  String get fcboardTicketDetails {
     return Intl.message(
       'Ticket details',
-      name: 'xboardTicketDetails',
+      name: 'fcboardTicketDetails',
       desc: '',
       args: [],
     );
   }
 
   /// `Close ticket`
-  String get xboardCloseTicket {
+  String get fcboardCloseTicket {
     return Intl.message(
       'Close ticket',
-      name: 'xboardCloseTicket',
+      name: 'fcboardCloseTicket',
       desc: '',
       args: [],
     );
   }
 
   /// `Close this ticket? You will not be able to reply after it is closed.`
-  String get xboardCloseTicketConfirm {
+  String get fcboardCloseTicketConfirm {
     return Intl.message(
       'Close this ticket? You will not be able to reply after it is closed.',
-      name: 'xboardCloseTicketConfirm',
+      name: 'fcboardCloseTicketConfirm',
       desc: '',
       args: [],
     );
   }
 
   /// `Close`
-  String get xboardConfirmClose {
+  String get fcboardConfirmClose {
     return Intl.message(
       'Close',
-      name: 'xboardConfirmClose',
+      name: 'fcboardConfirmClose',
       desc: '',
       args: [],
     );
   }
 
   /// `Reply failed. Please try again later.`
-  String get xboardReplyFailedRetry {
+  String get fcboardReplyFailedRetry {
     return Intl.message(
       'Reply failed. Please try again later.',
-      name: 'xboardReplyFailedRetry',
+      name: 'fcboardReplyFailedRetry',
       desc: '',
       args: [],
     );
   }
 
   /// `No messages`
-  String get xboardNoMessages {
+  String get fcboardNoMessages {
     return Intl.message(
       'No messages',
-      name: 'xboardNoMessages',
+      name: 'fcboardNoMessages',
       desc: '',
       args: [],
     );
   }
 
   /// `Ticket closed`
-  String get xboardTicketClosedMessage {
+  String get fcboardTicketClosedMessage {
     return Intl.message(
       'Ticket closed',
-      name: 'xboardTicketClosedMessage',
+      name: 'fcboardTicketClosedMessage',
       desc: '',
       args: [],
     );
   }
 
   /// `Enter a reply...`
-  String get xboardReplyHint {
+  String get fcboardReplyHint {
     return Intl.message(
       'Enter a reply...',
-      name: 'xboardReplyHint',
+      name: 'fcboardReplyHint',
       desc: '',
       args: [],
     );
   }
 
   /// `Image upload is not configured. Contact support.`
-  String get xboardImageUploadUnavailable {
+  String get fcboardImageUploadUnavailable {
     return Intl.message(
       'Image upload is not configured. Contact support.',
-      name: 'xboardImageUploadUnavailable',
+      name: 'fcboardImageUploadUnavailable',
       desc: '',
       args: [],
     );
   }
 
   /// `Online support`
-  String get xboardOnlineSupport {
+  String get fcboardOnlineSupport {
     return Intl.message(
       'Online support',
-      name: 'xboardOnlineSupport',
+      name: 'fcboardOnlineSupport',
       desc: '',
       args: [],
     );
   }
 
   /// `Failed to load. Check your network.`
-  String get xboardLoadFailedCheckNetwork {
+  String get fcboardLoadFailedCheckNetwork {
     return Intl.message(
       'Failed to load. Check your network.',
-      name: 'xboardLoadFailedCheckNetwork',
+      name: 'fcboardLoadFailedCheckNetwork',
       desc: '',
       args: [],
     );
   }
 
   /// `TUN mode`
-  String get xboardTunModeTitle {
+  String get fcboardTunModeTitle {
     return Intl.message(
       'TUN mode',
-      name: 'xboardTunModeTitle',
+      name: 'fcboardTunModeTitle',
       desc: '',
       args: [],
     );
   }
 
   /// `TUN mode uses a virtual network interface to proxy application traffic more completely.`
-  String get xboardTunModeDescription {
+  String get fcboardTunModeDescription {
     return Intl.message(
       'TUN mode uses a virtual network interface to proxy application traffic more completely.',
-      name: 'xboardTunModeDescription',
+      name: 'fcboardTunModeDescription',
       desc: '',
       args: [],
     );
   }
 
   /// `All-traffic proxy`
-  String get xboardTunAllTraffic {
+  String get fcboardTunAllTraffic {
     return Intl.message(
       'All-traffic proxy',
-      name: 'xboardTunAllTraffic',
+      name: 'fcboardTunAllTraffic',
       desc: '',
       args: [],
     );
   }
 
   /// `Captures traffic from all apps without separate configuration.`
-  String get xboardTunAllTrafficDescription {
+  String get fcboardTunAllTrafficDescription {
     return Intl.message(
       'Captures traffic from all apps without separate configuration.',
-      name: 'xboardTunAllTrafficDescription',
+      name: 'fcboardTunAllTrafficDescription',
       desc: '',
       args: [],
     );
   }
 
   /// `Transparent proxy`
-  String get xboardTunTransparentProxy {
+  String get fcboardTunTransparentProxy {
     return Intl.message(
       'Transparent proxy',
-      name: 'xboardTunTransparentProxy',
+      name: 'fcboardTunTransparentProxy',
       desc: '',
       args: [],
     );
   }
 
   /// `Apps use the proxy without extra setup for better compatibility.`
-  String get xboardTunTransparentProxyDescription {
+  String get fcboardTunTransparentProxyDescription {
     return Intl.message(
       'Apps use the proxy without extra setup for better compatibility.',
-      name: 'xboardTunTransparentProxyDescription',
+      name: 'fcboardTunTransparentProxyDescription',
       desc: '',
       args: [],
     );
   }
 
   /// `Performance optimization`
-  String get xboardTunPerformance {
+  String get fcboardTunPerformance {
     return Intl.message(
       'Performance optimization',
-      name: 'xboardTunPerformance',
+      name: 'fcboardTunPerformance',
       desc: '',
       args: [],
     );
   }
 
   /// `Reduces proxy layers to improve network speed.`
-  String get xboardTunPerformanceDescription {
+  String get fcboardTunPerformanceDescription {
     return Intl.message(
       'Reduces proxy layers to improve network speed.',
-      name: 'xboardTunPerformanceDescription',
+      name: 'fcboardTunPerformanceDescription',
       desc: '',
       args: [],
     );
   }
 
   /// `Recommended usage`
-  String get xboardTunRecommendedUsage {
+  String get fcboardTunRecommendedUsage {
     return Intl.message(
       'Recommended usage',
-      name: 'xboardTunRecommendedUsage',
+      name: 'fcboardTunRecommendedUsage',
       desc: '',
       args: [],
     );
   }
 
   /// `Daily use: Rules + TUN for smart routing and best performance`
-  String get xboardTunRuleRecommendation {
+  String get fcboardTunRuleRecommendation {
     return Intl.message(
       'Daily use: Rules + TUN for smart routing and best performance',
-      name: 'xboardTunRuleRecommendation',
+      name: 'fcboardTunRuleRecommendation',
       desc: '',
       args: [],
     );
   }
 
   /// `Fallback: Global + TUN when rules mode does not work as expected`
-  String get xboardTunGlobalRecommendation {
+  String get fcboardTunGlobalRecommendation {
     return Intl.message(
       'Fallback: Global + TUN when rules mode does not work as expected',
-      name: 'xboardTunGlobalRecommendation',
+      name: 'fcboardTunGlobalRecommendation',
       desc: '',
       args: [],
     );
   }
 
   /// `Maybe later`
-  String get xboardMaybeLater {
+  String get fcboardMaybeLater {
     return Intl.message(
       'Maybe later',
-      name: 'xboardMaybeLater',
+      name: 'fcboardMaybeLater',
       desc: '',
       args: [],
     );
   }
 
   /// `Sign in on a new device`
-  String get xboardQrAuthorizeTitle {
+  String get fcboardQrAuthorizeTitle {
     return Intl.message(
       'Sign in on a new device',
-      name: 'xboardQrAuthorizeTitle',
+      name: 'fcboardQrAuthorizeTitle',
       desc: '',
       args: [],
     );
   }
 
   /// `Allow this computer or TV to sign in to your FastCat account?`
-  String get xboardQrAuthorizeMessage {
+  String get fcboardQrAuthorizeMessage {
     return Intl.message(
       'Allow this computer or TV to sign in to your FastCat account?',
-      name: 'xboardQrAuthorizeMessage',
+      name: 'fcboardQrAuthorizeMessage',
       desc: '',
       args: [],
     );
   }
 
   /// `Allow sign-in`
-  String get xboardQrAuthorizeConfirm {
+  String get fcboardQrAuthorizeConfirm {
     return Intl.message(
       'Allow sign-in',
-      name: 'xboardQrAuthorizeConfirm',
+      name: 'fcboardQrAuthorizeConfirm',
       desc: '',
       args: [],
     );
   }
 
   /// `Device sign-in approved`
-  String get xboardQrAuthorizeSuccess {
+  String get fcboardQrAuthorizeSuccess {
     return Intl.message(
       'Device sign-in approved',
-      name: 'xboardQrAuthorizeSuccess',
+      name: 'fcboardQrAuthorizeSuccess',
       desc: '',
       args: [],
     );
   }
 
   /// `Authorization failed. Please try again.`
-  String get xboardQrAuthorizeFailed {
+  String get fcboardQrAuthorizeFailed {
     return Intl.message(
       'Authorization failed. Please try again.',
-      name: 'xboardQrAuthorizeFailed',
+      name: 'fcboardQrAuthorizeFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `Scan to sign in on a device`
-  String get xboardQrScannerTitle {
+  String get fcboardQrScannerTitle {
     return Intl.message(
       'Scan to sign in on a device',
-      name: 'xboardQrScannerTitle',
+      name: 'fcboardQrScannerTitle',
       desc: '',
       args: [],
     );
   }
 
   /// `Scan the sign-in QR code on your computer or TV\nPinch to zoom`
-  String get xboardQrScannerHint {
+  String get fcboardQrScannerHint {
     return Intl.message(
       'Scan the sign-in QR code on your computer or TV\nPinch to zoom',
-      name: 'xboardQrScannerHint',
+      name: 'fcboardQrScannerHint',
       desc: '',
       args: [],
     );
   }
 
   /// `Scan a valid FastCat sign-in QR code on your computer or TV`
-  String get xboardQrInvalidCode {
+  String get fcboardQrInvalidCode {
     return Intl.message(
       'Scan a valid FastCat sign-in QR code on your computer or TV',
-      name: 'xboardQrInvalidCode',
+      name: 'fcboardQrInvalidCode',
       desc: '',
       args: [],
     );
   }
 
   /// `Reset the current plan's data usage`
-  String get xboardResetTrafficDescription {
+  String get fcboardResetTrafficDescription {
     return Intl.message(
       'Reset the current plan\'s data usage',
-      name: 'xboardResetTrafficDescription',
+      name: 'fcboardResetTrafficDescription',
       desc: '',
       args: [],
     );
   }
 
   /// `Online support is not configured`
-  String get xboardCustomerServiceNotConfigured {
+  String get fcboardCustomerServiceNotConfigured {
     return Intl.message(
       'Online support is not configured',
-      name: 'xboardCustomerServiceNotConfigured',
+      name: 'fcboardCustomerServiceNotConfigured',
       desc: '',
       args: [],
     );
   }
 
   /// `Loading timed out. Check your network and try again.`
-  String get xboardCustomerServiceLoadTimeout {
+  String get fcboardCustomerServiceLoadTimeout {
     return Intl.message(
       'Loading timed out. Check your network and try again.',
-      name: 'xboardCustomerServiceLoadTimeout',
+      name: 'fcboardCustomerServiceLoadTimeout',
       desc: '',
       args: [],
     );
   }
 
   /// `Your device session has changed. Please sign in again.`
-  String get xboardDeviceGatewayRelogin {
+  String get fcboardDeviceGatewayRelogin {
     return Intl.message(
       'Your device session has changed. Please sign in again.',
-      name: 'xboardDeviceGatewayRelogin',
+      name: 'fcboardDeviceGatewayRelogin',
       desc: '',
       args: [],
     );
   }
 
   /// `Password changed. Please enter your new password the next time you sign in.`
-  String get xboardPasswordChangedRememberFailed {
+  String get fcboardPasswordChangedRememberFailed {
     return Intl.message(
       'Password changed. Please enter your new password the next time you sign in.',
-      name: 'xboardPasswordChangedRememberFailed',
+      name: 'fcboardPasswordChangedRememberFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `Camera access is disabled. Allow FastCat to use the camera in system settings, then retry.`
-  String get xboardCameraPermissionDenied {
+  String get fcboardCameraPermissionDenied {
     return Intl.message(
       'Camera access is disabled. Allow FastCat to use the camera in system settings, then retry.',
-      name: 'xboardCameraPermissionDenied',
+      name: 'fcboardCameraPermissionDenied',
       desc: '',
       args: [],
     );
   }
 
   /// `Camera unavailable. Check your device and retry.`
-  String get xboardCameraUnavailable {
+  String get fcboardCameraUnavailable {
     return Intl.message(
       'Camera unavailable. Check your device and retry.',
-      name: 'xboardCameraUnavailable',
+      name: 'fcboardCameraUnavailable',
       desc: '',
       args: [],
     );
   }
 
   /// `Tutorial image unavailable. Follow the text instructions or contact support.`
-  String get xboardDocImageUnavailable {
+  String get fcboardDocImageUnavailable {
     return Intl.message(
       'Tutorial image unavailable. Follow the text instructions or contact support.',
-      name: 'xboardDocImageUnavailable',
+      name: 'fcboardDocImageUnavailable',
       desc: '',
       args: [],
     );
   }
 
   /// `Preparing…`
-  String get xboardInitPreparing {
+  String get fcboardInitPreparing {
     return Intl.message(
       'Preparing…',
-      name: 'xboardInitPreparing',
+      name: 'fcboardInitPreparing',
       desc: '',
       args: [],
     );
   }
 
   /// `Fetching configuration…`
-  String get xboardInitFetchingConfig {
+  String get fcboardInitFetchingConfig {
     return Intl.message(
       'Fetching configuration…',
-      name: 'xboardInitFetchingConfig',
+      name: 'fcboardInitFetchingConfig',
       desc: '',
       args: [],
     );
   }
 
   /// `Connecting to server…`
-  String get xboardInitConnecting {
+  String get fcboardInitConnecting {
     return Intl.message(
       'Connecting to server…',
-      name: 'xboardInitConnecting',
+      name: 'fcboardInitConnecting',
       desc: '',
       args: [],
     );
   }
 
   /// `Initializing…`
-  String get xboardInitInitializing {
+  String get fcboardInitInitializing {
     return Intl.message(
       'Initializing…',
-      name: 'xboardInitInitializing',
+      name: 'fcboardInitInitializing',
       desc: '',
       args: [],
     );
   }
 
   /// `Ready`
-  String get xboardInitReady {
-    return Intl.message('Ready', name: 'xboardInitReady', desc: '', args: []);
+  String get fcboardInitReady {
+    return Intl.message('Ready', name: 'fcboardInitReady', desc: '', args: []);
   }
 
   /// `Initialization failed`
-  String get xboardInitFailed {
+  String get fcboardInitFailed {
     return Intl.message(
       'Initialization failed',
-      name: 'xboardInitFailed',
+      name: 'fcboardInitFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `Service gateway unavailable. Please try again later.`
-  String get xboardGatewayUnavailable {
+  String get fcboardGatewayUnavailable {
     return Intl.message(
       'Service gateway unavailable. Please try again later.',
-      name: 'xboardGatewayUnavailable',
+      name: 'fcboardGatewayUnavailable',
       desc: '',
       args: [],
     );
   }
 
   /// `No valid fastcat-config-v2 signed configuration. Check the network, OSS file and signing public key.`
-  String get xboardSignedConfigUnavailable {
+  String get fcboardSignedConfigUnavailable {
     return Intl.message(
       'No valid fastcat-config-v2 signed configuration. Check the network, OSS file and signing public key.',
-      name: 'xboardSignedConfigUnavailable',
+      name: 'fcboardSignedConfigUnavailable',
       desc: '',
       args: [],
     );
   }
 
   /// `Import cancelled`
-  String get xboardImportCancelled {
+  String get fcboardImportCancelled {
     return Intl.message(
       'Import cancelled',
-      name: 'xboardImportCancelled',
+      name: 'fcboardImportCancelled',
       desc: '',
       args: [],
     );
   }
 
   /// `Announcements`
-  String get xboardNoticeTitle {
+  String get fcboardNoticeTitle {
     return Intl.message(
       'Announcements',
-      name: 'xboardNoticeTitle',
+      name: 'fcboardNoticeTitle',
       desc: '',
       args: [],
     );
   }
 
   /// `No announcements`
-  String get xboardNoNotice {
+  String get fcboardNoNotice {
     return Intl.message(
       'No announcements',
-      name: 'xboardNoNotice',
+      name: 'fcboardNoNotice',
       desc: '',
       args: [],
     );
   }
 
   /// `Loading announcements…`
-  String get xboardNoticeLoading {
+  String get fcboardNoticeLoading {
     return Intl.message(
       'Loading announcements…',
-      name: 'xboardNoticeLoading',
+      name: 'fcboardNoticeLoading',
       desc: '',
       args: [],
     );
   }
 
   /// `Announcements are temporarily unavailable`
-  String get xboardNoticeUnavailable {
+  String get fcboardNoticeUnavailable {
     return Intl.message(
       'Announcements are temporarily unavailable',
-      name: 'xboardNoticeUnavailable',
+      name: 'fcboardNoticeUnavailable',
       desc: '',
       args: [],
     );
   }
 
   /// `No new announcements`
-  String get xboardNoLatestNotice {
+  String get fcboardNoLatestNotice {
     return Intl.message(
       'No new announcements',
-      name: 'xboardNoLatestNotice',
+      name: 'fcboardNoLatestNotice',
       desc: '',
       args: [],
     );
   }
 
   /// `Disconnect failed`
-  String get xboardCoreDisconnectFailed {
+  String get fcboardCoreDisconnectFailed {
     return Intl.message(
       'Disconnect failed',
-      name: 'xboardCoreDisconnectFailed',
+      name: 'fcboardCoreDisconnectFailed',
       desc: '',
       args: [],
     );
   }
 
   /// `Verifying core connection`
-  String get xboardCoreVerifying {
+  String get fcboardCoreVerifying {
     return Intl.message(
       'Verifying core connection',
-      name: 'xboardCoreVerifying',
+      name: 'fcboardCoreVerifying',
       desc: '',
       args: [],
     );
   }
 
   /// `Restoring system VPN`
-  String get xboardCoreRestoring {
+  String get fcboardCoreRestoring {
     return Intl.message(
       'Restoring system VPN',
-      name: 'xboardCoreRestoring',
+      name: 'fcboardCoreRestoring',
       desc: '',
       args: [],
     );
   }
 
   /// `Open camera settings`
-  String get xboardOpenCameraSettings {
+  String get fcboardOpenCameraSettings {
     return Intl.message(
       'Open camera settings',
-      name: 'xboardOpenCameraSettings',
+      name: 'fcboardOpenCameraSettings',
       desc: '',
       args: [],
     );
   }
 
   /// `Unable to open settings. Enable camera access in system settings.`
-  String get xboardCameraSettingsUnavailable {
+  String get fcboardCameraSettingsUnavailable {
     return Intl.message(
       'Unable to open settings. Enable camera access in system settings.',
-      name: 'xboardCameraSettingsUnavailable',
+      name: 'fcboardCameraSettingsUnavailable',
       desc: '',
       args: [],
     );

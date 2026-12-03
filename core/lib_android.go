@@ -103,6 +103,7 @@ var (
 type androidTunRuntime struct {
 	fd        int
 	startedAt time.Time
+	listener  *sing_tun.Listener
 }
 
 func stopTunLocked() {
@@ -143,7 +144,7 @@ func handleStartTun(fd int, callback unsafe.Pointer) bool {
 		}
 		handler.listener = listener
 	}
-	tunRuntime.Store(&androidTunRuntime{fd: fd, startedAt: time.Now()})
+	tunRuntime.Store(&androidTunRuntime{fd: fd, startedAt: time.Now(), listener: handler.listener})
 	log.Infoln("tun_lifecycle event=start outcome=ready")
 	startFastCatStartupWarm()
 	return true
@@ -153,6 +154,9 @@ func androidTunHealth() ST.ForwarderHealth {
 	snapshot := tunRuntime.Load()
 	if snapshot == nil {
 		return ST.ForwarderHealth{State: "stopped"}
+	}
+	if snapshot.listener != nil && snapshot.listener.ReadFailed() {
+		return ST.ForwarderHealth{State: "failed", Reason: "packet_reader"}
 	}
 	if snapshot.fd != 0 {
 		if h, ok := ST.SystemForwarderHealth(snapshot.fd); ok {

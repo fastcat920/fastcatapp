@@ -31,6 +31,7 @@ type StackOptions struct {
 	ICMPTimeout            time.Duration
 	Handler                Handler
 	Logger                 logger.Logger
+	OnPacketReadFailure    func(error)
 	ForwarderBindInterface bool
 	IncludeAllNetworks     bool
 	InterfaceFinder        control.InterfaceFinder

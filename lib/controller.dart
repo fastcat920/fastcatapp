@@ -1,3 +1,4 @@
+import 'package:fl_clash/services/mac_tun_service.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -12,18 +13,21 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/services/app_exit_service.dart';
 import 'package:fl_clash/services/desktop_proxy_routing.dart';
 import 'package:fl_clash/services/app_profile_controller.dart';
+import 'package:fl_clash/services/connection_timing.dart';
 import 'package:fl_clash/services/core_switch_status.dart';
 import 'package:fl_clash/services/proxy_selection_sync.dart';
 import 'package:fl_clash/services/verified_connection_start.dart';
+import 'package:fl_clash/services/desktop_tun.dart';
 import 'package:fl_clash/services/live_core_groups.dart';
-import 'package:fl_clash/xboard/utils/xboard_notification.dart';
+import 'package:fl_clash/fcboard/utils/fcboard_notification.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/widgets/dialog.dart';
-import 'package:fl_clash/xboard/features/auth/services/device_heartbeat_service.dart';
-import 'package:fl_clash/xboard/features/auth/providers/session_epoch_provider.dart';
-import 'package:fl_clash/xboard/features/auth/utils/customer_service_helper.dart';
+import 'package:fl_clash/fcboard/features/auth/services/device_heartbeat_service.dart';
+import 'package:fl_clash/fcboard/features/auth/providers/session_epoch_provider.dart';
+import 'package:fl_clash/fcboard/features/auth/utils/customer_service_helper.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:yaml/yaml.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -47,15 +51,12 @@ class _TunAdminResult {
 class AppController {
   int? lastProfileModified;
 
-  /// 默认 true：启动时不自动弹 UAC，只有用户在设置中手动开启 TUN 时
-  /// 通过 resetTunAdminDenied() 重置为 false，才允许弹 UAC 提权。
-  /// 解决非管理员运行时反复弹 UAC 的问题。
-  bool _tunAdminDenied = true;
   bool _isCoreSwitching = false;
   bool _isConfigurationSwitching = false;
   bool _isConnectionRepair = false;
   Future<void>? _configUpdateFuture;
   Future<void>? _disconnectCleanupFuture;
+  int _connectionGeneration = 0;
   final _profileApplications = SerialOperationQueue();
   String? _lastConnectivityFingerprint;
   Timer? _networkRecoveryTimer;
@@ -68,7 +69,8 @@ class AppController {
   bool get isConfigurationSwitching => _isConfigurationSwitching;
 
   Future<T> runConnectionRepair<T>(Future<T> Function() repair) async {
-    if (_isCoreSwitching) {
+    if (_isCoreSwitching ||
+        (Platform.isMacOS && _ref.read(macTunSwitchingProvider))) {
       throw StateError('Core operation already in progress');
     }
     _isCoreSwitching = true;
@@ -94,16 +96,19 @@ class AppController {
         _ref.read(groupsProvider.notifier).value = groups,
   );
 
-  Future<void> synchronizeProxySelection() async {
-    final mode = _ref.read(patchClashConfigProvider).mode;
-    if (mode == Mode.direct) return;
-    final groups = getCurrentGroups();
-    await _proxySelection.synchronize(
-      saved: Map<String, String>.from(
-          _ref.read(currentProfileProvider)?.selectedMap ?? {}),
-      activeGroup: mode == Mode.global ? 'GLOBAL' : groups.firstOrNull?.name,
-    );
-  }
+  final _routeChanges = SerialOperationQueue();
+
+  Future<void> synchronizeProxySelection() => _routeChanges.run(() async {
+        final mode = _ref.read(patchClashConfigProvider).mode;
+        if (mode == Mode.direct) return;
+        final groups = getCurrentGroups();
+        await _proxySelection.synchronize(
+          saved: Map<String, String>.from(
+              _ref.read(currentProfileProvider)?.selectedMap ?? {}),
+          activeGroup:
+              mode == Mode.global ? 'GLOBAL' : groups.firstOrNull?.name,
+        );
+      });
 
   /// 订阅导入流程正在执行 applyProfile 时为 true，
   /// 防止 ClashManager 的 needSetupProvider 监听器重复触发 handleChangeProfile，
@@ -151,8 +156,12 @@ class AppController {
     }
   }
 
-  /// 用户在设置中主动开启 TUN 时调用，允许再次弹出 UAC
-  void resetTunAdminDenied() => _tunAdminDenied = false;
+  // Only a user gesture may prompt. Consume it once, even on denial.
+  bool _desktopTunAuthorizationRequested = false;
+
+  Process? _lastUnprivilegedRestart;
+
+  void resetTunAdminDenied() => _desktopTunAuthorizationRequested = true;
 
   final BuildContext context;
   final WidgetRef _ref;
@@ -198,7 +207,14 @@ class AppController {
       await updateClashConfig();
     } catch (error) {
       commonPrint.log('[Configuration] update failed: $error');
-      XBoardNotification.showError(appLocalizations.xboardConfigurationError);
+      final nativeMessage =
+          error is PlatformException && error.code.startsWith('MAC_TUN_')
+              ? error.message
+              : null;
+      FCboardNotification.showError((error is DesktopTunRouteException
+              ? error.localizedLabel(appLocalizations)
+              : nativeMessage) ??
+          appLocalizations.fcboardConfigurationError);
     }
   }
 
@@ -317,8 +333,8 @@ class AppController {
         await updateGroups();
       } catch (error) {
         commonPrint.log('[ProxySelection] failed: $error');
-        XBoardNotification.showError(
-            appLocalizations.xboardProxySelectionFailed);
+        FCboardNotification.showError(
+            appLocalizations.fcboardProxySelectionFailed);
       }
     }, args: [groupName, proxyName]);
   }
@@ -355,11 +371,31 @@ class AppController {
     await _handleDesktopCoreDisconnected();
   }
 
-  Future<void> _handleDesktopCoreDisconnected() async {
+  Future<void> handleDesktopTunReadFailure() async {
+    if (!system.isDesktop) return;
+    final generation = _connectionGeneration;
+    final state = await readDesktopTunState();
+    if (state?['readFailed'] != true ||
+        generation != _connectionGeneration ||
+        !globalState.isStart ||
+        globalState.coreSwitchStatusNotifier.value.stage ==
+            CoreSwitchStage.stopping) {
+      return;
+    }
+    final chinese = (globalState.config.appSetting.locale ?? Platform.localeName)
+        .startsWith('zh');
+    final message = chinese
+        ? '虚拟网卡连接已中断，请重新连接。'
+        : 'The TUN connection was interrupted. Please reconnect.';
+    await _handleDesktopCoreDisconnected(message: message);
+  }
+
+  Future<void> _handleDesktopCoreDisconnected({String? message}) async {
     if (!globalState.isStart) return;
     // Publish before awaiting cleanup so a new click cannot retain a fake state.
-    _markDesktopCoreStopped(suppressAuthorization: false);
-    globalState.updateCoreSwitchStatus(CoreSwitchStage.failed);
+    _markDesktopCoreStopped();
+    globalState.updateCoreSwitchStatus(CoreSwitchStage.failed, message: message);
+    if (message != null) globalState.showNotifier(message);
     final cleanup = () async {
       try {
         if (await proxy?.stopProxy() == false) {
@@ -381,38 +417,44 @@ class AppController {
     }
   }
 
-  void _markDesktopCoreStopped({bool suppressAuthorization = true}) {
+  void _markDesktopCoreStopped() {
     globalState.startTime = null;
     globalState.stopUpdateTasks();
     _ref.read(runTimeProvider.notifier).value = null;
     _ref.read(realTunEnableProvider.notifier).value = false;
-    // A failed TUN repair must not cause repeated authorization attempts.
-    if (suppressAuthorization) _tunAdminDenied = true;
   }
 
-  Future<bool> updateStatus(bool isStart) async {
-    if (_isCoreSwitching || (_isExiting && isStart)) return false;
+  Future<bool> updateStatus(bool isStart, {ConnectionTiming? timing}) async {
+    if (_isCoreSwitching || (_isExiting && isStart)) {
+      timing?.finish(ConnectionOutcome.cancelled);
+      return false;
+    }
+    final trace = timing ?? ConnectionTiming(connecting: isStart);
+    final generation = ++_connectionGeneration;
+    var outcome = ConnectionOutcome.failed;
     _isCoreSwitching = true;
     globalState.isCoreSwitchingNotifier.value = true;
-    unawaited(XBoardDeviceHeartbeatService.markActive(
+    unawaited(FCboardDeviceHeartbeatService.markActive(
       reason: isStart ? 'proxy_start' : 'proxy_stop',
       force: true,
     ));
     try {
+      final pendingCleanup = _disconnectCleanupFuture;
+      if (pendingCleanup != null) {
+        trace.begin(ConnectionPhase.previousDisconnect);
+        globalState.updateCoreSwitchStatus(isStart
+            ? CoreSwitchStage.coreConnecting
+            : CoreSwitchStage.stopping);
+        await pendingCleanup;
+      }
       if (isStart) {
-        final pendingCleanup = _disconnectCleanupFuture;
-        if (pendingCleanup != null) {
-          globalState.updateCoreSwitchStatus(
-            CoreSwitchStage.coreConnecting,
-          );
-          await pendingCleanup;
-        }
         globalState.updateCoreSwitchStatus(
           CoreSwitchStage.coreConnecting,
         );
         final started = await runVerifiedConnectionStart(
           start: () async {
             if (system.isDesktop && clashService?.isConnected != true) {
+              trace.begin(ConnectionPhase.coreRestart);
               await restartCore(restoreStart: false);
             }
             final profile = _ref.read(currentProfileProvider);
@@ -420,14 +462,19 @@ class AppController {
             final modified = await profile.profileLastModified;
             if (!Platform.isIOS &&
                 (lastProfileModified == null ||
-                    modified != lastProfileModified)) {
+                    modified != lastProfileModified ||
+                    (system.isDesktop &&
+                        _ref.read(desktopTunNeedsAuthorizationProvider)))) {
+              trace.begin(ConnectionPhase.profileApply);
               await applyProfile(silence: true);
             }
+            trace.begin(ConnectionPhase.routingStart);
             return globalState.prepareStart(
-              repairListener: Platform.isAndroid ? _repairAndroidListener : null,
+              repairListener:
+                  Platform.isAndroid ? _repairAndroidListener : null,
             );
           },
-          verify: _verifyStartedConnection,
+          verify: () => _verifyStartedConnection(timing: trace),
           commit: () =>
               globalState.commitStarted([updateRunTime, updateTraffic]),
           rollback: _rollbackFailedStart,
@@ -442,39 +489,52 @@ class AppController {
         globalState.updateCoreSwitchStatus(
           CoreSwitchStage.connected,
         );
+        outcome = ConnectionOutcome.connected;
         return true;
       } else {
         globalState.updateCoreSwitchStatus(
           CoreSwitchStage.stopping,
         );
         if (Platform.isAndroid || Platform.isIOS) {
+          trace.begin(ConnectionPhase.routingStop);
           await _stopMobileRouting();
-          _ref.read(runTimeProvider.notifier).value = null;
-          addCheckIpNumDebounce();
-          _startDisconnectCleanup();
-          return true;
+        } else {
+          trace.begin(ConnectionPhase.systemProxy);
+          if (await proxy?.stopProxy() != true) {
+            throw StateError('System proxy could not be restored');
+          }
+          trace.begin(ConnectionPhase.routingStop);
+          await globalState.handleStop();
+          if (Platform.isMacOS) {
+            trace.begin(ConnectionPhase.tunRelease);
+            await _publishAppliedTun(false, connected: true);
+          }
+          _ref.read(realTunEnableProvider.notifier).value = false;
         }
-        if (await proxy?.stopProxy() != true) {
-          throw StateError('System proxy could not be restored');
-        }
-        await globalState.handleStop();
-        await clashCore.resetTraffic();
+        _ref.read(runTimeProvider.notifier).value = null;
         _ref.read(trafficsProvider.notifier).clear();
         _ref.read(totalTrafficProvider.notifier).value = Traffic();
-        await tray.updateTrayTitle();
-        _ref.read(runTimeProvider.notifier).value = null;
         addCheckIpNumDebounce();
+        _startDisconnectCleanup(trace, generation);
+        outcome = ConnectionOutcome.disconnected;
         return true;
       }
+    } on DesktopTunRouteException catch (error) {
+      final message = error.localizedLabel(appLocalizations);
+      globalState.updateCoreSwitchStatus(CoreSwitchStage.failed,
+          message: message);
+      FCboardNotification.showError(message);
+      return false;
     } catch (_) {
       globalState.updateCoreSwitchStatus(
         CoreSwitchStage.failed,
         message: isStart
-            ? appLocalizations.xboardCoreStageFailed
-            : appLocalizations.xboardCoreDisconnectFailed,
+            ? appLocalizations.fcboardCoreStageFailed
+            : appLocalizations.fcboardCoreDisconnectFailed,
       );
       rethrow;
     } finally {
+      trace.finish(outcome);
       _isConfigurationSwitching = false;
       _isCoreSwitching = false;
       globalState.isCoreSwitchingNotifier.value = false;
@@ -485,15 +545,24 @@ class AppController {
     }
   }
 
-  Future<void> _verifyStartedConnection() async {
+  Future<void> _verifyStartedConnection({ConnectionTiming? timing}) async {
+    if (system.isDesktop) {
+      timing?.begin(ConnectionPhase.tunRoute);
+      final enabled = _ref.read(patchClashConfigProvider).tun.enable &&
+          !_ref.read(desktopTunNeedsAuthorizationProvider);
+      await _publishAppliedTun(enabled, connected: true, starting: true);
+    }
     if (Platform.isIOS) {
+      timing?.begin(ConnectionPhase.vpnStatus);
       globalState.updateCoreSwitchStatus(CoreSwitchStage.coreConnecting,
-          message: appLocalizations.xboardCoreVerifying);
+          message: appLocalizations.fcboardCoreVerifying);
       if (await service?.isVpnActuallyRunning() != true) {
         throw StateError('系统 VPN 未连接');
       }
     }
+    timing?.begin(ConnectionPhase.groups);
     await updateGroups(requireLive: true);
+    timing?.begin(ConnectionPhase.nodeSelection);
     await synchronizeProxySelection();
     if (!system.isDesktop) return;
     final proxyState = _ref.read(proxyStateProvider);
@@ -502,7 +571,10 @@ class AppController {
         (!_ref.read(realTunEnableProvider) || proxyState.systemProxy)) {
       throw StateError('Core proxy listener port is disabled');
     }
-    if (port > 0) {
+    timing?.begin(ConnectionPhase.listener);
+    if (Platform.isMacOS && port > 0) {
+      await verifyMixedProxyGreeting(port);
+    } else if (port > 0) {
       Socket? socket;
       try {
         socket = await Socket.connect(InternetAddress.loopbackIPv4, port,
@@ -513,6 +585,7 @@ class AppController {
         socket?.destroy();
       }
     }
+    timing?.begin(ConnectionPhase.systemProxy);
     await startVerifiedDesktopProxy(
       enabled: proxyState.systemProxy,
       start: () async => proxy?.startProxy(port, proxyState.bassDomain),
@@ -520,7 +593,9 @@ class AppController {
           (await proxy?.getSystemProxyStatus())?.matches('127.0.0.1', port) ==
           true,
     );
-    if (clashService?.isConnected != true) {
+    if (clashService?.isConnected != true ||
+        (_ref.read(realTunEnableProvider) &&
+            (await readDesktopTunState())?['readFailed'] == true)) {
       throw StateError('Core disconnected during routing verification');
     }
   }
@@ -558,57 +633,59 @@ class AppController {
     globalState.isDisconnectCleanup = true;
     globalState.suppressConnectionCleanupUntil =
         DateTime.now().add(const Duration(seconds: 3));
-    globalState.startTime = null;
-    globalState.stopUpdateTasks();
     try {
-      await service?.stopVpn();
+      if (await service?.stopVpn() != true) {
+        throw StateError('VPN route release was not acknowledged');
+      }
+      globalState.startTime = null;
+      globalState.stopUpdateTasks();
     } catch (_) {
       globalState.isDisconnectCleanup = false;
       rethrow;
     }
   }
 
-  void _startDisconnectCleanup() {
+  void _startDisconnectCleanup(ConnectionTiming operation, int generation) {
+    final timing = ConnectionTiming.cleanup(operation);
     late final Future<void> cleanup;
-    cleanup = _finishDisconnectCleanup().whenComplete(() {
+    cleanup = _finishDisconnectCleanup(timing).whenComplete(() {
       if (identical(_disconnectCleanupFuture, cleanup)) {
         _disconnectCleanupFuture = null;
       }
     });
     _disconnectCleanupFuture = cleanup;
-    unawaited(cleanup);
+    // The next connection waits for the old listener/counters, but the tray
+    // refresh is independent and may be skipped if the session has moved on.
+    unawaited(cleanup.then((_) async {
+      if (generation != _connectionGeneration || globalState.isStart) return;
+      try {
+        await tray.updateTrayTitle();
+      } catch (_) {
+        commonPrint.log('[Connection] stopped tray refresh failed');
+      }
+    }));
   }
 
-  Future<void> _finishDisconnectCleanup() async {
+  Future<void> _finishDisconnectCleanup(ConnectionTiming timing) async {
+    var outcome = ConnectionOutcome.failed;
     try {
       if (Platform.isAndroid) {
-        final deadline = DateTime.now().add(const Duration(seconds: 5));
-        while (
-            await clashLib?.getRunTime().timeout(const Duration(seconds: 1)) !=
-                null) {
-          if (DateTime.now().isAfter(deadline)) {
-            commonPrint.log(
-              'Android disconnect cleanup timed out waiting for TUN to stop',
-            );
-            break;
-          }
-          await Future<void>.delayed(const Duration(milliseconds: 50));
+        timing.begin(ConnectionPhase.listener);
+        if (!await clashCore.stopListener()) {
+          throw StateError('Core listener stop was not acknowledged');
         }
-        // getAndroidVpnOptions uses the same tunLock as handleStopTun. Reading
-        // it here is a completion barrier: it only returns after the old TUN
-        // handler and its file descriptor have been fully released.
-        await clashLib
-            ?.getAndroidVpnOptions()
-            .timeout(const Duration(seconds: 3));
-        await clashCore.stopListener().timeout(const Duration(seconds: 3));
       }
-      await clashCore.resetTraffic();
-      _ref.read(trafficsProvider.notifier).clear();
-      _ref.read(totalTrafficProvider.notifier).value = Traffic();
-      await tray.updateTrayTitle();
-    } catch (error) {
-      commonPrint.log('disconnect cleanup failed: $error');
+      if (!Platform.isIOS) {
+        timing.begin(ConnectionPhase.trafficReset);
+        if (!await clashCore.resetTraffic()) {
+          throw StateError('Core traffic reset was not acknowledged');
+        }
+      }
+      outcome = ConnectionOutcome.cleanedUp;
+    } catch (_) {
+      lastProfileModified = null;
     } finally {
+      timing.finish(outcome);
       globalState.isDisconnectCleanup = false;
     }
   }
@@ -767,7 +844,7 @@ class AppController {
           await _updateClashConfig();
         });
       } else {
-        // XBoard 路由或其他场景：直接执行，不依赖 homeScaffold
+        // FCboard 路由或其他场景：直接执行，不依赖 homeScaffold
         await _updateClashConfig();
       }
     } finally {
@@ -792,7 +869,7 @@ class AppController {
         _ref.read(patchClashConfigProvider),
         adminResult.enableTun,
       );
-      _ref.read(realTunEnableProvider.notifier).value = adminResult.enableTun;
+      await _publishAppliedTun(adminResult.enableTun, connected: false);
       await updateGroups();
       await updateProviders();
       if (wasStart) {
@@ -807,67 +884,128 @@ class AppController {
       ),
     );
     await _checkCoreConfigurationResult(message);
-    _ref.read(realTunEnableProvider.notifier).value = adminResult.enableTun;
+    if (Platform.isMacOS &&
+        wasStart &&
+        updateParams.mixedPort > 0 &&
+        adminResult.enableTun != _ref.read(realTunEnableProvider)) {
+      await verifyMixedProxyGreeting(updateParams.mixedPort);
+    }
+    await _publishAppliedTun(adminResult.enableTun, connected: wasStart);
+  }
+
+  Future<void> _publishAppliedTun(
+    bool enabled, {
+    required bool connected,
+    bool starting = false,
+  }) async {
+    if (system.isDesktop &&
+        connected &&
+        (enabled || (Platform.isMacOS && macTunService.hasObservedTun))) {
+      try {
+        if (Platform.isMacOS) {
+          await macTunService.confirm(enabled: enabled);
+        } else if (enabled) {
+          await confirmDesktopTunActivation();
+        }
+      } catch (_) {
+        if (enabled) _ref.read(realTunEnableProvider.notifier).value = false;
+        // A failed start already has a rollback owner. A live Windows/Linux
+        // configuration has no transaction to restore, so release its routes
+        // while the core can still respond to the stop command.
+        if (!starting && !Platform.isMacOS) {
+          try {
+            await clashCore.stopListener();
+          } catch (error) {
+            commonPrint.log('[DesktopTUN] listener cleanup failed: $error');
+          }
+          await _handleDesktopCoreDisconnected();
+        }
+        rethrow;
+      }
+    }
+    _ref.read(realTunEnableProvider.notifier).value =
+        enabled && (!system.isDesktop || connected);
   }
 
   Future<Result<_TunAdminResult>> _requestAdmin(bool enableTun) async {
-    final realTunEnable = _ref.read(realTunEnableProvider);
-    var didRestartCore = false;
-    if (enableTun != realTunEnable && realTunEnable == false) {
-      // 本会话已拒绝过 UAC，不再重复弹出
-      if (_tunAdminDenied) {
-        enableTun = false;
-      } else {
-        globalState.updateCoreSwitchStatus(
-          CoreSwitchStage.checkingHelper,
-        );
-        final code = await system.authorizeCore();
-        switch (code) {
-          case AuthorizeCode.success:
-            // 验证服务是否真的起来了（Win11 可能批准 UAC 但服务启动失败）
-            globalState.updateCoreSwitchStatus(
-              CoreSwitchStage.helperReady,
-            );
-            final isAdminNow = await system.checkIsAdmin();
-            if (!isAdminNow) {
-              _tunAdminDenied = true;
-              enableTun = false;
-              break;
-            }
-            globalState.updateCoreSwitchStatus(
-              CoreSwitchStage.coreConnecting,
-            );
-            await restartCore(
-              setupProfile: false,
-              restoreStart: false,
-              requireHelper: Platform.isWindows,
-            );
-            didRestartCore = true;
-            break;
-          case AuthorizeCode.none:
-            // Helper may be ready while the old core is still unprivileged.
-            if (Platform.isWindows) {
-              await restartCore(
-                setupProfile: false,
-                restoreStart: false,
-                requireHelper: true,
-              );
-              didRestartCore = true;
-            }
-            break;
-          case AuthorizeCode.error:
-            _tunAdminDenied = true;
-            enableTun = false;
-            break;
+    if (Platform.isMacOS) {
+      var ready = false;
+      try {
+        ready = enableTun && await macTunService.prepare(explicit: false);
+      } finally {
+        _ref.read(desktopTunAuthorizationResultProvider.notifier).state = null;
+        _ref.read(desktopTunNeedsAuthorizationProvider.notifier).state =
+            enableTun && !ready;
+      }
+      return Result.success(
+          _TunAdminResult(enableTun: ready, didRestartCore: false));
+    }
+    if (system.isDesktop) {
+      final explicit = _desktopTunAuthorizationRequested;
+      _desktopTunAuthorizationRequested = false;
+      _ref.read(desktopTunNeedsAuthorizationProvider.notifier).state = false;
+      if (!enableTun) {
+        _ref.read(desktopTunAuthorizationResultProvider.notifier).state = null;
+        _lastUnprivilegedRestart = null;
+        return Result.success(
+            const _TunAdminResult(enableTun: false, didRestartCore: false));
+      }
+      final preparation = await prepareDesktopTun(
+        coreAuthorized: Platform.isWindows
+            ? clashService?.isHelperCoreConnected == true
+            : (await readDesktopTunState())?['privileged'] == true,
+        userRequestedAuthorization: explicit,
+        canStartAuthorized: () async {
+          if (!Platform.isWindows &&
+              !explicit &&
+              _lastUnprivilegedRestart != null &&
+              identical(_lastUnprivilegedRestart, clashService?.process)) {
+            return false;
+          }
+          return system.checkIsAdmin();
+        },
+        authorize: () async {
+          final result = await system.authorizeCore();
+          _ref.read(desktopTunAuthorizationResultProvider.notifier).state =
+              result;
+          return result == AuthorizeCode.none ||
+              result == AuthorizeCode.success;
+        },
+      );
+      var blocked = preparation == DesktopTunPreparation.needsAuthorization;
+      final restart = preparation == DesktopTunPreparation.restartAuthorized;
+      if (restart) {
+        await restartCore(
+            setupProfile: false,
+            restoreStart: false,
+            requireHelper: Platform.isWindows);
+        if (!Platform.isWindows) {
+          blocked = (await readDesktopTunState())?['privileged'] != true;
+          if (blocked) {
+            _ref.read(desktopTunAuthorizationResultProvider.notifier).state =
+                AuthorizeCode.ineffective;
+          }
+          _lastUnprivilegedRestart = blocked ? clashService?.process : null;
         }
       }
+      _ref.read(desktopTunNeedsAuthorizationProvider.notifier).state = blocked;
+      commonPrint.log(
+          '[DesktopTUN] preparation=${preparation.name} authorized=${!blocked}');
+      if (!blocked) {
+        _ref.read(desktopTunAuthorizationResultProvider.notifier).state = null;
+      }
+      if (blocked && explicit) {
+        globalState.showNotifier(desktopTunAuthorizationLabel(
+            _ref.read(desktopTunAuthorizationResultProvider),
+            appLocalizations));
+      }
+      return Result.success(
+          _TunAdminResult(enableTun: !blocked, didRestartCore: restart));
     }
-    return Result.success(
-      _TunAdminResult(
-        enableTun: enableTun,
-        didRestartCore: didRestartCore,
-      ),
-    );
+    // Mobile VPN permissions are managed by the platform VPN service.
+    return Result.success(_TunAdminResult(
+        enableTun: enableTun && _ref.read(realTunEnableProvider),
+        didRestartCore: false));
   }
 
   Future<void> setupClashConfig() async {
@@ -891,7 +1029,7 @@ class AppController {
     }
     final adminResult = res.data!;
     await _setupClashConfigWithTun(patchConfig, adminResult.enableTun);
-    _ref.read(realTunEnableProvider.notifier).value = adminResult.enableTun;
+    await _publishAppliedTun(adminResult.enableTun, connected: wasStart);
     if (adminResult.didRestartCore && wasStart) {
       globalState.startTime = null;
       await _restoreVerifiedConnection();
@@ -1028,7 +1166,7 @@ class AppController {
       }
 
       // 2. Load proxy-providers: read cached provider files from disk.
-      //    XBoard subscriptions typically use proxy-providers with external
+      //    FCboard subscriptions typically use proxy-providers with external
       //    URLs. After first download, mihomo caches provider content to
       //    the path specified in each provider's config.
       final providerProxies = <String, List<Proxy>>{}; // providerName → proxies
@@ -1182,7 +1320,8 @@ class AppController {
       _profileApplications.run(() => _runProfileApplication(silence: silence));
 
   Future<void> _runProfileApplication({required bool silence}) async {
-    unawaited(XBoardDeviceHeartbeatService.markActive(reason: 'apply_profile'));
+    unawaited(
+        FCboardDeviceHeartbeatService.markActive(reason: 'apply_profile'));
     if (silence) {
       await _applyProfile();
     } else {
@@ -1308,22 +1447,24 @@ class AppController {
 
   savePreferences() => _exitService.savePreferences();
 
-  changeProxy({
+  Future<void> changeProxy({
     required String groupName,
     required String proxyName,
-  }) async {
-    if (Platform.isIOS && !globalState.isStart) {
-      updateCurrentSelectedMap(groupName, proxyName);
-      return;
-    }
-    unawaited(XBoardDeviceHeartbeatService.markActive(reason: 'change_proxy'));
-    await _proxySelection.select(groupName, proxyName);
-    updateCurrentSelectedMap(groupName, proxyName);
-    if (_ref.read(appSettingProvider).closeConnections) {
-      await clashCore.closeConnections();
-    }
-    addCheckIpNumDebounce();
-  }
+  }) =>
+      _routeChanges.run(() async {
+        if (Platform.isIOS && !globalState.isStart) {
+          _rememberRouteChoice(groupName, proxyName);
+          return;
+        }
+        unawaited(
+            FCboardDeviceHeartbeatService.markActive(reason: 'change_proxy'));
+        await _proxySelection.select(groupName, proxyName);
+        _rememberRouteChoice(groupName, proxyName);
+        if (_ref.read(appSettingProvider).closeConnections) {
+          await clashCore.closeConnections();
+        }
+        addCheckIpNumDebounce();
+      });
 
   handleBackOrExit() async {
     if (_ref.read(backBlockProvider)) {
@@ -1514,7 +1655,7 @@ class AppController {
       globalState.updateCoreSwitchStatus(CoreSwitchStage.connected);
     } else if (status == 'connecting' || status == 'recovering') {
       globalState.updateCoreSwitchStatus(CoreSwitchStage.coreConnecting,
-          message: appLocalizations.xboardCoreRestoring);
+          message: appLocalizations.fcboardCoreRestoring);
     }
   }
 
@@ -1571,7 +1712,8 @@ class AppController {
       (String url) async {
         final zh = Localizations.localeOf(context).languageCode == 'zh';
         final source = Uri.tryParse(url);
-        if (source == null || source.host.isEmpty ||
+        if (source == null ||
+            source.host.isEmpty ||
             (source.scheme != 'https' && source.scheme != 'http')) {
           globalState.showNotifier(appLocalizations.subscriptionImportFailed);
           return;
@@ -1621,6 +1763,7 @@ class AppController {
       }
       return Profile.normal(url: url, useProvidedUrl: true).update();
     }
+
     try {
       final profile = commonScaffoldState != null && commonScaffoldState.mounted
           ? await commonScaffoldState.loadingRun<Profile>(fetch,
@@ -1754,16 +1897,103 @@ class AppController {
 
   clearEffect(String profileId) => _profileController.clearEffect(profileId);
 
-  updateTun() {
-    unawaited(XBoardDeviceHeartbeatService.markActive(reason: 'toggle_tun'));
+  Future<bool> updateTun([bool? selected]) async {
+    if (Platform.isMacOS) {
+      final active = _ref.read(runTimeProvider.notifier).isStart
+          ? _ref.read(realTunEnableProvider)
+          : _ref.read(patchClashConfigProvider).tun.enable;
+      return _changeMacTun(selected ?? !active);
+    }
+    final enabled = selected ?? !_ref.read(patchClashConfigProvider).tun.enable;
+    if (system.isDesktop) _desktopTunAuthorizationRequested = enabled;
+    unawaited(FCboardDeviceHeartbeatService.markActive(reason: 'toggle_tun'));
     _ref.read(patchClashConfigProvider.notifier).updateState(
-          (state) => state.copyWith.tun(enable: !state.tun.enable),
+          (state) => state.copyWith.tun(enable: enabled),
+        );
+    return true;
+  }
+
+  Future<bool> _changeMacTun(bool enabled) async {
+    final busy = _ref.read(macTunSwitchingProvider.notifier);
+    if (busy.state || _isConnectionRepair) return false;
+    busy.state = true;
+    try {
+      if (enabled && !await macTunService.prepare(explicit: true)) {
+        throw StateError(appLocalizations.tunSetupFailed);
+      }
+      // The user can disconnect while the system authorization dialog is open.
+      // Read connection state after acquiring the same lock as connect/stop.
+      await _acquireConfigurationSwitch();
+      try {
+        await _applyMacTunSetting(enabled);
+        unawaited(
+            FCboardDeviceHeartbeatService.markActive(reason: 'toggle_tun'));
+        return true;
+      } finally {
+        _isConfigurationSwitching = false;
+        _isCoreSwitching = false;
+        globalState.isCoreSwitchingNotifier.value = false;
+        globalState.resetCoreSwitchStatus();
+      }
+    } catch (error) {
+      if (error is PlatformException && error.code == 'MAC_TUN_CANCELLED') {
+        return false;
+      }
+      commonPrint.log('[MacTUN] switch failed: $error');
+      final message = error is PlatformException ? error.message : null;
+      FCboardNotification.showError(message ??
+          (error is StateError
+              ? error.message
+              : appLocalizations.tunSetupFailed));
+      return false;
+    } finally {
+      busy.state = false;
+    }
+  }
+
+  /// The diagnostic repair already holds the connection operation lock.
+  Future<void> retryMacTunForRepair() async {
+    if (!_isConnectionRepair) throw StateError('Expected a connection repair');
+    if (!await macTunService.prepare(
+        explicit: true, resumeAfterApproval: false)) {
+      throw StateError(appLocalizations.tunSetupFailed);
+    }
+    await _applyMacTunSetting(true);
+  }
+
+  Future<void> _applyMacTunSetting(bool enabled) async {
+    if (_ref.read(runTimeProvider.notifier).isStart) {
+      final params = _ref.read(updateParamsProvider);
+      await macTunService.switchRoute(
+        enabled: enabled,
+        previous: _ref.read(realTunEnableProvider),
+        publishState: (active) =>
+            _ref.read(realTunEnableProvider.notifier).value = active,
+        apply: (target) async {
+          final message = await clashCore.updateConfig(
+            params.copyWith.tun(enable: target),
+          );
+          if (message.isNotEmpty) throw StateError(message);
+        },
+        verifyProxy: () async {
+          if (params.mixedPort > 0) {
+            await verifyMixedProxyGreeting(params.mixedPort);
+          }
+        },
+      );
+    } else {
+      // Apply the saved choice during the next start, when a route exists.
+      lastProfileModified = null;
+    }
+    _ref.read(desktopTunNeedsAuthorizationProvider.notifier).state = false;
+    _ref.read(patchClashConfigProvider.notifier).updateState(
+          (state) => state.copyWith.tun(enable: enabled),
         );
   }
 
   updateSystemProxy() {
     unawaited(
-      XBoardDeviceHeartbeatService.markActive(reason: 'toggle_system_proxy'),
+      FCboardDeviceHeartbeatService.markActive(reason: 'toggle_system_proxy'),
     );
     _ref.read(networkSettingProvider.notifier).updateState(
           (state) => state.copyWith(
@@ -1815,23 +2045,123 @@ class AppController {
         );
   }
 
-  changeMode(Mode mode) {
-    unawaited(XBoardDeviceHeartbeatService.markActive(reason: 'change_mode'));
-    _ref.read(patchClashConfigProvider.notifier).updateState(
-          (state) => state.copyWith(mode: mode),
-        );
-    if (mode == Mode.global) {
-      updateCurrentGroupName(GroupName.GLOBAL.name);
+  void _rememberRouteChoice(String groupName, String choice) {
+    final groups = _ref.read(groupsProvider);
+    final main = findMainProxyGroup(groups);
+    final profile = _ref.read(currentProfileProvider);
+    if (profile == null) return;
+    final selections = {...profile.selectedMap, groupName: choice};
+    if (main != null && (groupName == main.name || groupName == 'GLOBAL')) {
+      final peer = groupName == 'GLOBAL'
+          ? main
+          : routeSelector(groups, Mode.global, offline: !globalState.isStart);
+      if (peer?.type == GroupType.Selector &&
+          peer!.name != choice &&
+          peer.all.any((p) => p.name == choice)) {
+        selections[peer.name] = choice;
+      }
     }
-    if (mode != Mode.direct && (!Platform.isIOS || globalState.isStart)) {
-      unawaited(synchronizeProxySelection().catchError((Object error) {
-        commonPrint.log('[ProxySelection] mode sync failed: $error');
-        XBoardNotification.showError(
-            appLocalizations.xboardProxySelectionFailed);
-      }));
-    }
-    addCheckIpNumDebounce();
+    _ref
+        .read(profilesProvider.notifier)
+        .setProfile(profile.copyWith(selectedMap: selections));
   }
+
+  Future<void> changeMode(Mode mode) => _routeChanges.run(() async {
+        final previous = _ref.read(patchClashConfigProvider).mode;
+        if (previous == mode) return;
+        final profileId = _ref.read(currentProfileProvider)?.id;
+        unawaited(
+            FCboardDeviceHeartbeatService.markActive(reason: 'change_mode'));
+        try {
+          if (_isCoreSwitching) throw StateError('Core configuration is busy');
+          await _acquireConfigurationSwitch();
+          try {
+            if (profileId != _ref.read(currentProfileProvider)?.id) return;
+            final connected = globalState.isStart;
+            final offline =
+                !connected && (Platform.isIOS || !await clashCore.isInit);
+            final groups = offline
+                ? _ref.read(groupsProvider)
+                : await clashCore.getProxiesGroups();
+            final target = routeSelector(groups, mode, offline: offline);
+            String? choice;
+            if (mode != Mode.direct &&
+                previous != Mode.direct &&
+                profileId != null) {
+              final source = routeSelector(groups, previous, offline: offline);
+              if (source == null || target == null) {
+                throw const RouteNodeUnavailable();
+              }
+              choice = routeChoice(
+                  source,
+                  target,
+                  groups,
+                  offline
+                      ? _ref.read(currentProfileProvider)!.selectedMap
+                      : const {});
+            }
+            if (previous == Mode.direct && target != null) {
+              final saved =
+                  _ref.read(currentProfileProvider)?.selectedMap[target.name];
+              if (saved != null && target.all.any((p) => p.name == saved)) {
+                choice = saved;
+              }
+            }
+            if (!offline) {
+              Future<void> apply(Mode value) async {
+                await _checkCoreConfigurationResult(
+                    await clashCore.updateRoutingMode(value));
+              }
+
+              final changeSelection =
+                  target != null && choice != null && target.now != choice;
+              if (changeSelection && target.type != GroupType.Selector) {
+                throw const RouteNodeUnavailable();
+              }
+              var modeAttempted = false;
+              try {
+                if (changeSelection) {
+                  await _proxySelection.select(target.name, choice);
+                }
+                modeAttempted = true;
+                await apply(mode);
+                if (target != null && choice != null) {
+                  final actual = await clashCore.getProxiesGroups();
+                  if (actual.getGroup(target.name)?.now != choice) {
+                    throw StateError('Node changed during mode update');
+                  }
+                  _ref.read(groupsProvider.notifier).value = actual;
+                }
+              } catch (_) {
+                if (modeAttempted) await apply(previous);
+                if (changeSelection && target.now != null) {
+                  await _proxySelection.select(target.name, target.now!);
+                }
+                rethrow;
+              }
+            }
+            if (profileId != _ref.read(currentProfileProvider)?.id) return;
+            if (target != null && choice != null) {
+              _rememberRouteChoice(target.name, choice);
+            }
+            if (target != null) updateCurrentGroupName(target.name);
+            _ref
+                .read(patchClashConfigProvider.notifier)
+                .updateState((state) => state.copyWith(mode: mode));
+          } finally {
+            _isConfigurationSwitching = false;
+            _isCoreSwitching = false;
+            globalState.isCoreSwitchingNotifier.value = false;
+            globalState.resetCoreSwitchStatus();
+          }
+          addCheckIpNumDebounce();
+        } catch (error) {
+          commonPrint.log('[ProxySelection] mode switch failed: $error');
+          FCboardNotification.showError(error is RouteNodeUnavailable
+              ? appLocalizations.fcboardModeNodeUnavailable
+              : appLocalizations.fcboardProxySelectionFailed);
+        }
+      });
 
   updateAutoLaunch() {
     _ref.read(appSettingProvider.notifier).updateState(
@@ -1850,19 +2180,9 @@ class AppController {
     }
   }
 
-  updateMode() {
-    _ref.read(patchClashConfigProvider.notifier).updateState(
-      (state) {
-        final index = Mode.values.indexWhere((item) => item == state.mode);
-        if (index == -1) {
-          return null;
-        }
-        final nextIndex = index + 1 > Mode.values.length - 1 ? 0 : index + 1;
-        return state.copyWith(
-          mode: Mode.values[nextIndex],
-        );
-      },
-    );
+  Future<void> updateMode() {
+    final current = _ref.read(patchClashConfigProvider).mode;
+    return changeMode(Mode.values[(current.index + 1) % Mode.values.length]);
   }
 
   Future<bool> exportLogs() async {

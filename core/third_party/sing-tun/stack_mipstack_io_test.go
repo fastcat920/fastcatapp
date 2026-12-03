@@ -293,6 +293,80 @@ func TestMipsWindowsReadFailureExitsReadLoop(t *testing.T) {
 	}
 }
 
+type invalidPacketHandle struct {
+	*memoryTun
+	readCount int
+}
+
+func (d *invalidPacketHandle) Read([]byte) (int, error) {
+	d.readCount++
+	if d.readCount > 1 {
+		return 0, io.EOF
+	}
+	return 0, &os.PathError{Op: "read", Path: "tun", Err: syscall.EBADF}
+}
+
+type invalidBatchHandle struct{ *invalidPacketHandle }
+
+func (d invalidBatchHandle) BatchRead() ([]*buf.Buffer, error) {
+	_, err := d.Read(nil)
+	return nil, err
+}
+
+func (d invalidBatchHandle) BatchWrite([]*buf.Buffer) error { return nil }
+
+type invalidLinuxBatchHandle struct {
+	*linuxTun
+	device *invalidPacketHandle
+}
+
+func (d invalidLinuxBatchHandle) BatchRead([][]byte, int, []int) (int, error) {
+	return d.device.Read(nil)
+}
+
+func TestInvalidHandleStopsPacketReader(t *testing.T) {
+	for _, path := range []string{
+		"system", "system-darwin", "system-linux", "mips", "mips-darwin", "mips-linux",
+	} {
+		t.Run(path, func(t *testing.T) {
+			device := &invalidPacketHandle{memoryTun: newMemoryTun()}
+			var failures []error
+			onFailure := func(err error) { failures = append(failures, err) }
+			system := System{ctx: context.Background(), tun: device, mtu: 1500, logger: logger.NOP(), onPacketReadFailure: onFailure}
+			mips := Mipstack{ctx: system.ctx, tun: device, mtu: 1500, logger: logger.NOP(), onPacketReadFailure: onFailure}
+			switch path {
+			case "system":
+				system.tunLoop()
+			case "system-darwin":
+				system.batchLoopDarwin(invalidBatchHandle{device})
+			case "system-linux":
+				linux := invalidLinuxBatchHandle{&linuxTun{memoryTun: device.memoryTun, headroom: 10}, device}
+				system.batchLoopLinux(linux, linux.BatchSize())
+			case "mips":
+				mips.readLoop()
+			case "mips-darwin":
+				mips.batchLoopDarwin(invalidBatchHandle{device})
+			case "mips-linux":
+				linux := invalidLinuxBatchHandle{&linuxTun{memoryTun: device.memoryTun, headroom: 10}, device}
+				mips.batchLoopLinux(linux, linux.BatchSize())
+			}
+			if device.readCount != 1 || len(failures) != 1 || !errors.Is(failures[0], syscall.EBADF) {
+				t.Fatalf("read count %d, reported errors %v", device.readCount, failures)
+			}
+		})
+	}
+}
+
+func TestPacketReaderIgnoresErrorsDuringClose(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if !stopPacketReader(ctx, syscall.EBADF, logger.NOP(), func(error) {
+		t.Error("a deliberate close must not report a TUN failure")
+	}) {
+		t.Fatal("reader retried after stop")
+	}
+}
+
 func waitMipsStackClosed(t *testing.T, s *Mipstack) {
 	t.Helper()
 	result := make(chan error, 1)

@@ -91,13 +91,13 @@ jobs:
           PY
       - run: flutter analyze --no-pub --no-fatal-infos
       - name: SDK static analysis (independent package)
-        working-directory: lib/sdk/flutter_xboard_sdk
+        working-directory: lib/sdk/flutter_fcboard_sdk
         run: |
           flutter pub get
           flutter analyze --no-pub --no-fatal-infos
       - run: flutter test --no-pub
       - name: SDK authentication and transport regressions
-        run: flutter test --no-pub test/xboard/sdk_lifecycle_test.dart test/xboard/features/auth/auth_interceptor_test.dart test/xboard/features/auth/auth_session_ownership_test.dart
+        run: flutter test --no-pub test/fcboard/sdk_lifecycle_test.dart test/fcboard/features/auth/auth_interceptor_test.dart test/fcboard/features/auth/auth_session_ownership_test.dart
       - uses: actions/setup-go@v5
         with:
           go-version-file: core/go.mod
@@ -521,30 +521,9 @@ jobs:
             -OutFile "vc_redist.x64.exe"
           Write-Host "vc_redist arm64 downloaded as vc_redist.x64.exe for the shared installer template"
 
-          Write-Host "Copying ARM64 VC++ runtime DLLs from VS installation..."
-          $vsPath = & "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe" -latest -requires Microsoft.VisualStudio.Component.VC.Tools.ARM64 -property installationPath 2>$null
-          if (-not $vsPath) {
-            Write-Host "WARNING: vswhere returned no ARM64 VS path, trying fallback dirs..."
-            $fallback = Get-ChildItem "C:\Program Files*\Microsoft Visual Studio\*\*\VC\Redist\MSVC\*\arm64\Microsoft.VC143.CRT\*.dll" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 3
-            if ($fallback) {
-              New-Item -Force -ItemType Directory windows\vc_redist | Out-Null
-              Copy-Item $fallback windows\vc_redist\ -Force
-              Write-Host "DLLs copied via fallback"
-            }
-          } else {
-            $dllDir = Get-ChildItem "$vsPath\VC\Redist\MSVC\*\arm64\Microsoft.VC143.CRT" -Directory | Sort-Object -Descending | Select-Object -First 1
-            if ($dllDir) {
-              New-Item -Force -ItemType Directory windows\vc_redist | Out-Null
-              Copy-Item "$($dllDir.FullName)\msvcp140.dll" windows\vc_redist\ -Force -ErrorAction SilentlyContinue
-              Copy-Item "$($dllDir.FullName)\vcruntime140.dll" windows\vc_redist\ -Force -ErrorAction SilentlyContinue
-              Copy-Item "$($dllDir.FullName)\vcruntime140_1.dll" windows\vc_redist\ -Force -ErrorAction SilentlyContinue
-              Write-Host "DLLs copied from $($dllDir.FullName)"
-            } else {
-              Write-Host "WARNING: ARM64 CRT DLL directory not found under $vsPath"
-            }
-          }
-          Write-Host "=== windows/vc_redist/ contents ==="
-          if (Test-Path windows\vc_redist) { Get-ChildItem windows\vc_redist } else { Write-Host "(empty)" }
+          # The universal installer installs the complete, signed Microsoft ARM64
+          # redistributable. Its CRT directory also contains x64 compatibility
+          # DLLs, so do not copy these alongside the native ARM64 application.
 
       - name: Enable Windows desktop
         run: flutter config --enable-windows-desktop
@@ -970,6 +949,13 @@ jobs:
         with:
           lfs: true
 
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.2"
+      - name: Darwin TUN descriptor ownership regressions
+        working-directory: core
+        run: go test -race -tags with_gvisor github.com/metacubex/sing-tun -run 'TestBroker|TestDarwin|TestMixedInvalidHandle' -count=3
+
       - name: Configure Developer ID signing and notarization
         env:
           MACOS_CERTIFICATE_P12_BASE64: ${{ secrets.MACOS_CERTIFICATE_P12_BASE64 }}
@@ -1038,7 +1024,7 @@ jobs:
         run: dart run setup.dart macos --arch universal --out app --env stable
 
       - name: Verify macOS bundle
-        run: bash scripts/verify_macos_bundle.sh
+        run: bash scripts/verify_macos_bundle.sh dist/dmg-root/*.app
 
       - name: Generate update integrity metadata
         run: python3 scripts/update_manifest.py --directory dist

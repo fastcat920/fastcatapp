@@ -14,8 +14,14 @@ executable_name="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app_
 required_binaries=(
   "$app_path/Contents/MacOS/$executable_name"
   "$app_path/Contents/MacOS/fastcatCore"
+  "$app_path/Contents/MacOS/fastcatTunHelper"
   "$app_path/Contents/Frameworks/FlutterMacOS.framework/Versions/A/FlutterMacOS"
 )
+
+daemon_plist="$app_path/Contents/Library/LaunchDaemons/com.fastcat.app.tun-helper.plist"
+[[ "$(plutil -extract Label raw -o - "$daemon_plist")" == com.fastcat.app.tun-helper ]]
+[[ "$(plutil -extract BundleProgram raw -o - "$daemon_plist")" == Contents/MacOS/fastcatTunHelper ]]
+[[ ! -e "$app_path/Contents/Library/SystemExtensions/com.fastcat.app.PacketTunnel.systemextension" ]]
 
 verify_macos_minimum_version() {
   local binary="$1"
@@ -68,6 +74,13 @@ fi
 echo "Verified $mach_o_count universal Mach-O binaries"
 
 codesign --verify --deep --strict --verbose=2 "$app_path"
+
+# Availability checks run this command as the logged-in user, outside launchd.
+helper_version="$("$app_path/Contents/MacOS/fastcatTunHelper" --installation-version)"
+if [[ ! "$helper_version" =~ ^fastcat-tun-helper/[1-9][0-9]*$ ]]; then
+  echo "Unexpected TUN helper installation version: $helper_version" >&2
+  exit 1
+fi
 
 # An empty keychain access group makes an ad-hoc signed CI build pass
 # codesign verification but launchd rejects it at runtime (POSIX 163).

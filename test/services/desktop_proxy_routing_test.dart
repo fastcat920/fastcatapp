@@ -1,9 +1,35 @@
 import 'dart:async';
+import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:fl_clash/services/desktop_proxy_routing.dart';
 import 'package:fl_clash/services/verified_connection_start.dart';
 
 void main() {
+  for (final method in [0, 2, 255]) {
+    test('mixed proxy verifies method selection $method on the existing port', () async {
+      final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+      addTearDown(server.close);
+      final peer = server.first.then((socket) async {
+        try {
+          final greeting = await socket.first;
+          expect(greeting, [5, 2, 0, 2]);
+          socket.add([5]);
+          await socket.flush();
+          socket.add([method]);
+          await socket.flush();
+        } finally {
+          socket.destroy();
+        }
+      });
+      final check = verifyMixedProxyGreeting(server.port);
+      if (method == 255) {
+        await expectLater(check, throwsStateError);
+      } else {
+        await check;
+      }
+      await peer;
+    });
+  }
   test('connection stays unpublished until OS proxy readback succeeds',
       () async {
     final gate = Completer<bool>();

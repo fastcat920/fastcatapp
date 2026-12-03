@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:fl_clash/clash/clash.dart';
 import 'package:fl_clash/common/common.dart';
@@ -46,6 +47,23 @@ class _ClashContainerState extends ConsumerState<ClashManager>
     ref.listenManual(updateParamsProvider, (prev, next) async {
       if (prev != next) {
         if (Platform.isIOS && !globalState.isStart) return;
+        // Interactive Mac TUN changes are published after the core confirms
+        // the switch. Reapplying the same change would touch live listeners.
+        if (Platform.isMacOS &&
+            prev != null &&
+            prev.tun.enable != next.tun.enable &&
+            prev.copyWith.tun(enable: next.tun.enable) == next &&
+            (ref.read(macTunSwitchingProvider) ||
+                (globalState.isStart &&
+                    ref.read(realTunEnableProvider) == next.tun.enable))) {
+          return;
+        }
+        // changeMode already applies and verifies the live configuration before publishing.
+        if (prev != null &&
+            prev.mode != next.mode &&
+            prev.copyWith(mode: next.mode) == next) {
+          return;
+        }
         if (prev != null && prev.copyWith(logLevel: next.logLevel) == next) {
           try {
             final error = await clashCore.updateLogLevel(next.logLevel);
@@ -120,12 +138,21 @@ class _ClashContainerState extends ConsumerState<ClashManager>
           normalizedPayload.contains('connection refused') ||
           normalizedPayload.contains('i/o timeout') ||
           normalizedPayload.contains('connectex:') ||
-          normalizedPayload.contains('no such host');
+          normalizedPayload.contains('no such host') ||
+          // Older core binaries can emit this on every read after teardown.
+          normalizedPayload.trimRight().endsWith(
+                'read packet: bad file descriptor',
+              );
       if (!isTestNoise) {
         globalState.showNotifier(SensitiveMasker.maskText(payload));
       }
     }
     super.onLog(log);
+  }
+
+  @override
+  void onTunReadFailure() {
+    unawaited(globalState.appController.handleDesktopTunReadFailure());
   }
 
   @override

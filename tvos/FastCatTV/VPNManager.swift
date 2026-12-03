@@ -44,16 +44,12 @@ class VPNManager: NSObject {
   }
 
   var statusString: String {
-    if manager?.connection.status == .connecting { return "connecting" }
-    if isTrafficActive {
-      switch manager?.connection.status {
-      case .connected:     return "connected"
-      case .connecting:    return "connecting"
-      case .disconnecting: return "disconnecting"
-      default:             return "disconnected"
-      }
+    switch manager?.connection.status {
+    case .connected where isTrafficActive: return "connected"
+    case .connecting: return "connecting"
+    case .disconnecting: return "disconnecting"
+    default: return "disconnected"
     }
-    return "disconnected"
   }
 
   private override init() {
@@ -334,17 +330,35 @@ class VPNManager: NSObject {
       completion(true)
       return
     }
-    mgr.isOnDemandEnabled = false
-    mgr.onDemandRules = []
-    mgr.saveToPreferences { saveError in
-      if let saveError = saveError {
-        NSLog("[VPNManager] disconnect save error: %@", saveError.localizedDescription)
+    if mgr.isOnDemandEnabled || !(mgr.onDemandRules?.isEmpty ?? true) {
+      mgr.isOnDemandEnabled = false
+      mgr.onDemandRules = []
+      mgr.saveToPreferences { saveError in
+        if let saveError {
+          NSLog("[VPNManager] disconnect save error: %@", saveError.localizedDescription)
+        }
       }
     }
-    mgr.connection.stopVPNTunnel()
-    isTrafficActive = false
-    notifyStatusChange()
-    completion(true)
+    let connection = mgr.connection
+    connection.stopVPNTunnel()
+    waitForTunnelStop(connection, deadline: .now() + .seconds(5), completion: completion)
+  }
+
+  private func waitForTunnelStop(
+    _ connection: NEVPNConnection, deadline: DispatchTime, completion: @escaping (Bool) -> Void
+  ) {
+    if connection.status == .disconnected || connection.status == .invalid {
+      isTrafficActive = false
+      notifyStatusChange()
+      completion(true)
+    } else if DispatchTime.now() >= deadline {
+      notifyStatusChange()
+      completion(false)
+    } else {
+      DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(100)) {
+        self.waitForTunnelStop(connection, deadline: deadline, completion: completion)
+      }
+    }
   }
 
   /// Fully stop the tunnel (kills mihomo). Used on app termination or explicit request.

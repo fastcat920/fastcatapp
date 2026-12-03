@@ -34,119 +34,119 @@ class MessageLookup extends MessageLookupByLibrary {
 
   static String m6(label) => "${label}当前已存在";
 
-  static String m7(error) => "退出失败：${error}";
+  static String m7(amount) => "¥${amount}";
 
-  static String m8(amount) => "最大可划转: ¥${amount}";
+  static String m8(index) => "业务 API ${index}";
 
-  static String m9(label) => "暂无${label}";
+  static String m9(count, limit) => "活跃 ${count} 台 · 限额 ${limit}";
 
-  static String m10(label) => "${label}必须为数字";
+  static String m10(count) => "${count}台";
 
-  static String m11(statusCode) => "获取消息失败: ${statusCode}";
+  static String m11(date) => "已于 ${date} 到期";
 
-  static String m12(error) => "选择图片失败: ${error}";
+  static String m12(date) => "有效期至 ${date}";
 
-  static String m13(method) => "不支持的HTTP方法: ${method}";
+  static String m13(date, days) => "于 ${date} 到期，距离到期还有 ${days} 天";
 
-  static String m14(error) => "上传失败: ${error}";
+  static String m14(index) => "网关 API ${index}";
 
-  static String m15(amount) => "订单金额: ${amount}";
+  static String m15(count) => "${count} 个候选";
 
-  static String m16(orderNo) => "订单: ${orderNo}";
+  static String m16(amount) => "账户余额 ¥${amount}";
 
-  static String m17(page) => "第 ${page} 页";
+  static String m17(name, days) => "${name}（${days} 天）";
 
-  static String m18(label) => "${label} 必须在 1024 到 49151 之间";
+  static String m18(days) => "套餐（${days} 天）";
 
-  static String m19(e) => "注册失败: ${e}";
+  static String m19(amount) => "${amount} GB 套餐流量";
 
-  static String m20(count) => "已选择 ${count} 项";
+  static String m20(days) => "${days} 天订阅时长";
 
-  static String m21(e) => "发送验证码失败: ${e}";
+  static String m21(message) => "订阅导入：${message}";
 
-  static String m22(date) => "套餐已于 ${date} 过期，请续费后继续使用";
+  static String m22(count) => "${count} 个节点";
 
-  static String m23(days) => "套餐将在 ${days} 天后过期，建议及时续费";
+  static String m23(time) => "${time}秒后过期";
 
-  static String m24(days) => "订阅将在 ${days} 天后过期";
+  static String m24(time) => "登录二维码，${time}秒后过期，按确认键刷新二维码";
 
-  static String m25(count) => "共 ${count} 条记录";
+  static String m25(error) => "兑换失败：${error}";
 
-  static String m26(amount) => "划转金额不能超过 ¥${amount}";
+  static String m26(days) => "已用流量将在 ${days} 天后重置";
 
-  static String m27(error) => "划转失败：${error}";
+  static String m27(time) => "运行时间: ${time}";
 
-  static String m28(amount) => "划转成功！已划转 ¥${amount} 到钱包";
+  static String m28(healthy, total) => "${healthy}/${total} 可用";
 
-  static String m29(version) => "当前版本: ${version}";
+  static String m29(index) => "备用接口 ${index}";
 
-  static String m30(version) => "强制更新: ${version}";
+  static String m30(seconds) => "${seconds} 秒后重新检测";
 
-  static String m31(version) => "发现新版本: ${version}";
+  static String m31(latency) => "${latency}ms";
 
-  static String m32(statusCode) => "服务器返回错误状态码 ${statusCode}";
+  static String m32(current, required) => "恢复进度 ${current}/${required}";
 
-  static String m33(label) => "${label}必须为URL";
+  static String m33(amount) => "提现金额不能超过 ${amount}";
 
-  static String m34(email) => "验证码已发送到 ${email}，请查收并输入验证码和新密码";
+  static String m34(error) => "退出失败：${error}";
 
-  static String m35(error) => "提交失败：${error}";
+  static String m35(amount) => "可划转金额：${amount}";
 
-  static String m36(amount) => "可提现金额: ${amount}";
+  static String m36(label) => "暂无${label}";
 
-  static String m37(amount) => "¥${amount}";
+  static String m37(label) => "${label}必须为数字";
 
-  static String m38(index) => "业务 API ${index}";
+  static String m38(statusCode) => "获取消息失败: ${statusCode}";
 
-  static String m39(count, limit) => "活跃 ${count} 台 · 限额 ${limit}";
+  static String m39(error) => "选择图片失败: ${error}";
 
-  static String m40(count) => "${count}台";
+  static String m40(method) => "不支持的HTTP方法: ${method}";
 
-  static String m41(date) => "已于 ${date} 到期";
+  static String m41(error) => "上传失败: ${error}";
 
-  static String m42(date) => "有效期至 ${date}";
+  static String m42(amount) => "订单金额: ${amount}";
 
-  static String m43(date, days) => "于 ${date} 到期，距离到期还有 ${days} 天";
+  static String m43(orderNo) => "订单: ${orderNo}";
 
-  static String m44(index) => "网关 API ${index}";
+  static String m44(page) => "第 ${page} 页";
 
-  static String m45(count) => "${count} 个候选";
+  static String m45(label) => "${label} 必须在 1024 到 49151 之间";
 
-  static String m46(amount) => "账户余额 ¥${amount}";
+  static String m46(e) => "注册失败: ${e}";
 
-  static String m47(name, days) => "${name}（${days} 天）";
+  static String m47(count) => "已选择 ${count} 项";
 
-  static String m48(days) => "套餐（${days} 天）";
+  static String m48(e) => "发送验证码失败: ${e}";
 
-  static String m49(amount) => "${amount} GB 套餐流量";
+  static String m49(date) => "套餐已于 ${date} 过期，请续费后继续使用";
 
-  static String m50(days) => "${days} 天订阅时长";
+  static String m50(days) => "套餐将在 ${days} 天后过期，建议及时续费";
 
-  static String m51(message) => "订阅导入：${message}";
+  static String m51(days) => "订阅将在 ${days} 天后过期";
 
-  static String m52(count) => "${count} 个节点";
+  static String m52(count) => "共 ${count} 条记录";
 
-  static String m53(time) => "${time}秒后过期";
+  static String m53(amount) => "划转金额不能超过 ${amount}";
 
-  static String m54(time) => "登录二维码，${time}秒后过期，按确认键刷新二维码";
+  static String m54(error) => "划转失败：${error}";
 
-  static String m55(error) => "兑换失败：${error}";
+  static String m55(amount) => "划转成功！已划转 ${amount} 到钱包";
 
-  static String m56(days) => "已用流量将在 ${days} 天后重置";
+  static String m56(version) => "当前版本: ${version}";
 
-  static String m57(time) => "运行时间: ${time}";
+  static String m57(version) => "强制更新: ${version}";
 
-  static String m58(healthy, total) => "${healthy}/${total} 可用";
+  static String m58(version) => "发现新版本: ${version}";
 
-  static String m59(index) => "备用接口 ${index}";
+  static String m59(statusCode) => "服务器返回错误状态码 ${statusCode}";
 
-  static String m60(seconds) => "${seconds} 秒后重新检测";
+  static String m60(label) => "${label}必须为URL";
 
-  static String m61(latency) => "${latency}ms";
+  static String m61(email) => "验证码已发送到 ${email}，请查收并输入验证码和新密码";
 
-  static String m62(current, required) => "恢复进度 ${current}/${required}";
+  static String m62(error) => "提交失败：${error}";
 
-  static String m63(amount) => "提现金额不能超过 ¥${amount}";
+  static String m63(amount) => "可提现金额: ${amount}";
 
   final messages = _notInlinedMessages(_notInlinedMessages);
   static Map<String, Function> _notInlinedMessages(_) => <String, Function>{
@@ -433,6 +433,19 @@ class MessageLookup extends MessageLookupByLibrary {
     "deleteMultipTip": m3,
     "deleteTip": m4,
     "desc": MessageLookupByLibrary.simpleMessage("基于ClashMeta的多平台代理客户端"),
+    "desktopTunAuthorize": MessageLookupByLibrary.simpleMessage("授权启用"),
+    "desktopTunAuthorizeHint": MessageLookupByLibrary.simpleMessage(
+      "请打开首页的虚拟网卡开关菜单，点击「授权启用」。",
+    ),
+    "desktopTunRouteOther": MessageLookupByLibrary.simpleMessage(
+      "系统测试路由经过其他网卡",
+    ),
+    "desktopTunRouteSelected": MessageLookupByLibrary.simpleMessage(
+      "系统测试路由经过 TUN 网卡",
+    ),
+    "desktopTunRouteUnknown": MessageLookupByLibrary.simpleMessage(
+      "未能确认系统测试路由",
+    ),
     "detectionTip": MessageLookupByLibrary.simpleMessage("依赖第三方api，仅供参考"),
     "developerMode": MessageLookupByLibrary.simpleMessage("开发者模式"),
     "developerModeEnableTip": MessageLookupByLibrary.simpleMessage("开发者模式已启用。"),
@@ -484,6 +497,1545 @@ class MessageLookup extends MessageLookupByLibrary {
     "fallback": MessageLookupByLibrary.simpleMessage("Fallback"),
     "fallbackDesc": MessageLookupByLibrary.simpleMessage("一般情况下使用境外DNS"),
     "fallbackFilter": MessageLookupByLibrary.simpleMessage("Fallback过滤"),
+    "fcboard": MessageLookupByLibrary.simpleMessage("首页"),
+    "fcboard24HourCustomerService": MessageLookupByLibrary.simpleMessage(
+      "24小时客服支持",
+    ),
+    "fcboardAccountBalance": MessageLookupByLibrary.simpleMessage("余额"),
+    "fcboardAccountBanned": MessageLookupByLibrary.simpleMessage("账号已封禁"),
+    "fcboardAccountBannedDetail": MessageLookupByLibrary.simpleMessage(
+      "当前账号已被封禁，请联系客服处理。",
+    ),
+    "fcboardAccountInfo": MessageLookupByLibrary.simpleMessage("我的账号"),
+    "fcboardAccountLogin": MessageLookupByLibrary.simpleMessage("账号登录"),
+    "fcboardAccountManagement": MessageLookupByLibrary.simpleMessage("账号管理"),
+    "fcboardActualPaidAmount": MessageLookupByLibrary.simpleMessage("应付金额"),
+    "fcboardAddLinkToConfig": MessageLookupByLibrary.simpleMessage(
+      "在配置文件中添加此订阅链接",
+    ),
+    "fcboardAddingToConfigList": MessageLookupByLibrary.simpleMessage(
+      "添加到配置列表",
+    ),
+    "fcboardAfterPurchasingPlan": MessageLookupByLibrary.simpleMessage(
+      "购买套餐后您将享受：",
+    ),
+    "fcboardApiUrlNotConfigured": MessageLookupByLibrary.simpleMessage(
+      "API地址未配置",
+    ),
+    "fcboardAutoCheckEvery5Seconds": MessageLookupByLibrary.simpleMessage(
+      "系统每5秒自动检查一次，支付完成后会自动跳转",
+    ),
+    "fcboardAutoDetectPaymentStatus": MessageLookupByLibrary.simpleMessage(
+      "自动检测支付状态",
+    ),
+    "fcboardAutoOpeningPaymentPage": MessageLookupByLibrary.simpleMessage(
+      "正在自动打开支付页面，完成支付后请返回应用",
+    ),
+    "fcboardAutoRenewal": MessageLookupByLibrary.simpleMessage("自动续费"),
+    "fcboardAutoRenewalDescription": MessageLookupByLibrary.simpleMessage(
+      "套餐到期前将使用账户余额自动续费，请确保余额充足。",
+    ),
+    "fcboardAutoRenewalDisabled": MessageLookupByLibrary.simpleMessage(
+      "自动续费已关闭",
+    ),
+    "fcboardAutoRenewalEnabled": MessageLookupByLibrary.simpleMessage(
+      "自动续费已开启",
+    ),
+    "fcboardAutoRenewalNoPlan": MessageLookupByLibrary.simpleMessage(
+      "购买套餐后可开启自动续费。",
+    ),
+    "fcboardAutoRenewalUpdateFailed": MessageLookupByLibrary.simpleMessage(
+      "自动续费设置更新失败，请稍后重试",
+    ),
+    "fcboardAutoRunDescription": MessageLookupByLibrary.simpleMessage(
+      "应用打开自动连接代理",
+    ),
+    "fcboardAutoTesting": MessageLookupByLibrary.simpleMessage("自动测试中"),
+    "fcboardBack": MessageLookupByLibrary.simpleMessage("返回"),
+    "fcboardBalancePay": MessageLookupByLibrary.simpleMessage("余额支付"),
+    "fcboardBalanceWithAmount": m7,
+    "fcboardBrowserNotOpenedTip": MessageLookupByLibrary.simpleMessage(
+      "如果浏览器未自动打开，可以点击\\\"重新打开\\\"或复制链接手动打开",
+    ),
+    "fcboardBusinessApiLabel": m8,
+    "fcboardBuyMoreTrafficOrUpgrade": MessageLookupByLibrary.simpleMessage(
+      "请购买更多流量或升级套餐",
+    ),
+    "fcboardBuyNow": MessageLookupByLibrary.simpleMessage("立即购买"),
+    "fcboardBuyPlan": MessageLookupByLibrary.simpleMessage("购买套餐"),
+    "fcboardBuyoutPlan": MessageLookupByLibrary.simpleMessage("买断制"),
+    "fcboardCameraPermissionDenied": MessageLookupByLibrary.simpleMessage(
+      "相机权限已关闭，请在系统设置中允许 FastCat 使用相机后重试。",
+    ),
+    "fcboardCameraSettingsUnavailable": MessageLookupByLibrary.simpleMessage(
+      "无法打开设置，请手动前往系统设置开启相机权限。",
+    ),
+    "fcboardCameraUnavailable": MessageLookupByLibrary.simpleMessage(
+      "相机暂不可用，请检查设备后重试。",
+    ),
+    "fcboardCancel": MessageLookupByLibrary.simpleMessage("取消"),
+    "fcboardCancelOrder": MessageLookupByLibrary.simpleMessage("取消订单"),
+    "fcboardCancelPayment": MessageLookupByLibrary.simpleMessage("取消支付"),
+    "fcboardCanceling": MessageLookupByLibrary.simpleMessage("取消中..."),
+    "fcboardChangePassword": MessageLookupByLibrary.simpleMessage("修改密码"),
+    "fcboardCheckOrders": MessageLookupByLibrary.simpleMessage("查看订单"),
+    "fcboardCheckPaymentFailed": MessageLookupByLibrary.simpleMessage(
+      "检查支付状态失败",
+    ),
+    "fcboardCheckPaymentStatus": MessageLookupByLibrary.simpleMessage("检查支付状态"),
+    "fcboardCheckStatus": MessageLookupByLibrary.simpleMessage("检查状态"),
+    "fcboardChecking": MessageLookupByLibrary.simpleMessage("检查中"),
+    "fcboardCheckingCachedSubscription": MessageLookupByLibrary.simpleMessage(
+      "离线模式，正在检查本地订阅",
+    ),
+    "fcboardCheckingSubscription": MessageLookupByLibrary.simpleMessage("检查订阅"),
+    "fcboardCleaningOldConfig": MessageLookupByLibrary.simpleMessage("清理旧配置"),
+    "fcboardClearError": MessageLookupByLibrary.simpleMessage("清除错误"),
+    "fcboardClickToCopy": MessageLookupByLibrary.simpleMessage("点击复制"),
+    "fcboardClickToSetupNodes": MessageLookupByLibrary.simpleMessage("点击设置节点"),
+    "fcboardCloseTicket": MessageLookupByLibrary.simpleMessage("关闭工单"),
+    "fcboardCloseTicketConfirm": MessageLookupByLibrary.simpleMessage(
+      "确定要关闭此工单吗？关闭后将无法继续回复。",
+    ),
+    "fcboardCommissionConfirmed": MessageLookupByLibrary.simpleMessage("已确认"),
+    "fcboardCommissionIssuing": MessageLookupByLibrary.simpleMessage("发放中"),
+    "fcboardCommissionOffsetAmount": MessageLookupByLibrary.simpleMessage(
+      "佣金折抵金额",
+    ),
+    "fcboardCompletePaymentInBrowser": MessageLookupByLibrary.simpleMessage(
+      "2. 请在浏览器中完成支付操作",
+    ),
+    "fcboardConfigDownloadFailed": MessageLookupByLibrary.simpleMessage(
+      "配置文件下载失败，请检查套餐是否正常",
+    ),
+    "fcboardConfigFormatError": MessageLookupByLibrary.simpleMessage(
+      "配置文件格式错误，请联系服务提供商",
+    ),
+    "fcboardConfigSaveFailed": MessageLookupByLibrary.simpleMessage(
+      "保存配置失败，请检查存储空间",
+    ),
+    "fcboardConfigurationError": MessageLookupByLibrary.simpleMessage("配置错误"),
+    "fcboardConfirm": MessageLookupByLibrary.simpleMessage("确定"),
+    "fcboardConfirmAction": MessageLookupByLibrary.simpleMessage("确定"),
+    "fcboardConfirmChange": MessageLookupByLibrary.simpleMessage("确认修改"),
+    "fcboardConfirmClose": MessageLookupByLibrary.simpleMessage("确认关闭"),
+    "fcboardConfirmNewPeriod": MessageLookupByLibrary.simpleMessage(
+      "确认开启下一个流量周期？",
+    ),
+    "fcboardConfirmPassword": MessageLookupByLibrary.simpleMessage("确认密码"),
+    "fcboardConfirmPurchase": MessageLookupByLibrary.simpleMessage("确认购买"),
+    "fcboardConfirmRenewPlan": MessageLookupByLibrary.simpleMessage("确认续费套餐"),
+    "fcboardConfirmResetTraffic": MessageLookupByLibrary.simpleMessage(
+      "确认重置流量",
+    ),
+    "fcboardCongratulationsSubscriptionActivated":
+        MessageLookupByLibrary.simpleMessage("恭喜！您的套餐已成功购买并生效"),
+    "fcboardConnectGlobalQualityNodes": MessageLookupByLibrary.simpleMessage(
+      "连接全球优质节点",
+    ),
+    "fcboardConnecting": MessageLookupByLibrary.simpleMessage("正在连接"),
+    "fcboardConnectionHealth": MessageLookupByLibrary.simpleMessage("连接健康"),
+    "fcboardConnectionHealthSubtitle": MessageLookupByLibrary.simpleMessage(
+      "检查服务器、订阅、节点和设备状态",
+    ),
+    "fcboardConnectionTimeout": MessageLookupByLibrary.simpleMessage(
+      "连接超时，请检查网络连接",
+    ),
+    "fcboardContactCustomerService": MessageLookupByLibrary.simpleMessage(
+      "联系客服",
+    ),
+    "fcboardCopyDiagnosticBundle": MessageLookupByLibrary.simpleMessage(
+      "复制诊断包",
+    ),
+    "fcboardCopyFailed": MessageLookupByLibrary.simpleMessage("复制失败"),
+    "fcboardCopyInviteCode": MessageLookupByLibrary.simpleMessage("复制邀请码"),
+    "fcboardCopyInviteLink": MessageLookupByLibrary.simpleMessage("复制链接"),
+    "fcboardCopyLink": MessageLookupByLibrary.simpleMessage("复制链接"),
+    "fcboardCopyPaymentLink": MessageLookupByLibrary.simpleMessage("复制链接"),
+    "fcboardCopySubscriptionLinkAbove": MessageLookupByLibrary.simpleMessage(
+      "复制上方的订阅链接",
+    ),
+    "fcboardCoreDisconnectFailed": MessageLookupByLibrary.simpleMessage("断开失败"),
+    "fcboardCoreRestoring": MessageLookupByLibrary.simpleMessage("系统 VPN 正在恢复"),
+    "fcboardCoreStageCheckingHelper": MessageLookupByLibrary.simpleMessage(
+      "检查 helper",
+    ),
+    "fcboardCoreStageConnected": MessageLookupByLibrary.simpleMessage("已连接"),
+    "fcboardCoreStageCoreConnecting": MessageLookupByLibrary.simpleMessage(
+      "核心回连",
+    ),
+    "fcboardCoreStageFailed": MessageLookupByLibrary.simpleMessage("连接失败"),
+    "fcboardCoreStageHelperReady": MessageLookupByLibrary.simpleMessage(
+      "helper 已复用",
+    ),
+    "fcboardCoreStageStartingService": MessageLookupByLibrary.simpleMessage(
+      "启动服务",
+    ),
+    "fcboardCoreStageStopping": MessageLookupByLibrary.simpleMessage("正在断开"),
+    "fcboardCoreStageTunApplying": MessageLookupByLibrary.simpleMessage(
+      "应用 TUN",
+    ),
+    "fcboardCoreVerifying": MessageLookupByLibrary.simpleMessage("正在确认内核连接"),
+    "fcboardCouponExpired": MessageLookupByLibrary.simpleMessage("优惠券已过期"),
+    "fcboardCouponNotYetActive": MessageLookupByLibrary.simpleMessage(
+      "优惠券尚未生效",
+    ),
+    "fcboardCouponOptional": MessageLookupByLibrary.simpleMessage("优惠券（可选）"),
+    "fcboardCreateTicket": MessageLookupByLibrary.simpleMessage("创建工单"),
+    "fcboardCreateTicketHint": MessageLookupByLibrary.simpleMessage(
+      "遇到问题可以创建工单联系客服。",
+    ),
+    "fcboardCreatedAt": MessageLookupByLibrary.simpleMessage("创建时间"),
+    "fcboardCreatingOrder": MessageLookupByLibrary.simpleMessage("正在创建订单"),
+    "fcboardCreatingOrderPleaseWait": MessageLookupByLibrary.simpleMessage(
+      "我们正在为您创建新订单，请稍候",
+    ),
+    "fcboardCreditedAmount": MessageLookupByLibrary.simpleMessage("到账金额"),
+    "fcboardCurrentBalance": MessageLookupByLibrary.simpleMessage("当前余额"),
+    "fcboardCurrentBusinessApi": MessageLookupByLibrary.simpleMessage(
+      "当前业务API",
+    ),
+    "fcboardCurrentDomain": MessageLookupByLibrary.simpleMessage("当前域名"),
+    "fcboardCurrentGateway": MessageLookupByLibrary.simpleMessage("当前网关"),
+    "fcboardCurrentNode": MessageLookupByLibrary.simpleMessage("当前节点"),
+    "fcboardCurrentPassword": MessageLookupByLibrary.simpleMessage("当前密码"),
+    "fcboardCurrentPlanBased": MessageLookupByLibrary.simpleMessage("基于当前套餐"),
+    "fcboardCurrentVersion": MessageLookupByLibrary.simpleMessage("当前版本"),
+    "fcboardCustomRechargeAmount": MessageLookupByLibrary.simpleMessage(
+      "自定义充值金额",
+    ),
+    "fcboardCustomerServiceLoadTimeout": MessageLookupByLibrary.simpleMessage(
+      "加载超时，请检查网络后重试",
+    ),
+    "fcboardCustomerServiceNotConfigured": MessageLookupByLibrary.simpleMessage(
+      "未配置在线客服",
+    ),
+    "fcboardDays": MessageLookupByLibrary.simpleMessage("天"),
+    "fcboardDeductedBalance": MessageLookupByLibrary.simpleMessage("已抵扣余额"),
+    "fcboardDeductibleBalance": MessageLookupByLibrary.simpleMessage("可使用余额"),
+    "fcboardDeductibleDuringPayment": MessageLookupByLibrary.simpleMessage(
+      "支付时可抵扣",
+    ),
+    "fcboardDeviceAutoOfflineHint": MessageLookupByLibrary.simpleMessage(
+      "离线超过30天的设备会被自动移除",
+    ),
+    "fcboardDeviceCurrentDeviceLabel": MessageLookupByLibrary.simpleMessage(
+      "当前设备",
+    ),
+    "fcboardDeviceExpired": MessageLookupByLibrary.simpleMessage("已过期"),
+    "fcboardDeviceGatewayRelogin": MessageLookupByLibrary.simpleMessage(
+      "设备登录会话已变化，请重新登录",
+    ),
+    "fcboardDeviceHealth": MessageLookupByLibrary.simpleMessage("设备状态"),
+    "fcboardDeviceHistory": MessageLookupByLibrary.simpleMessage("历史设备"),
+    "fcboardDeviceHistoryHint": MessageLookupByLibrary.simpleMessage(
+      "仅保留 90 天内的移除记录，超期设备将自动清理",
+    ),
+    "fcboardDeviceKickedContent": MessageLookupByLibrary.simpleMessage(
+      "当前账号已在其他设备登录，本设备已断开连接。请重新登录或前往设备管理处理。",
+    ),
+    "fcboardDeviceKickedTitle": MessageLookupByLibrary.simpleMessage("本设备已下线"),
+    "fcboardDeviceLabelId": MessageLookupByLibrary.simpleMessage("设备标识"),
+    "fcboardDeviceLabelLastIp": MessageLookupByLibrary.simpleMessage("最近 IP"),
+    "fcboardDeviceLabelLastOnline": MessageLookupByLibrary.simpleMessage(
+      "最后在线",
+    ),
+    "fcboardDeviceLabelOsVersion": MessageLookupByLibrary.simpleMessage("系统版本"),
+    "fcboardDeviceLabelRegion": MessageLookupByLibrary.simpleMessage("归属地"),
+    "fcboardDeviceLabelRevokedAt": MessageLookupByLibrary.simpleMessage("移除时间"),
+    "fcboardDeviceLabelRevokedBy": MessageLookupByLibrary.simpleMessage("移除来源"),
+    "fcboardDeviceManagement": MessageLookupByLibrary.simpleMessage("设备管理"),
+    "fcboardDeviceNoRecords": MessageLookupByLibrary.simpleMessage("暂无设备记录"),
+    "fcboardDeviceNoRecordsHint": MessageLookupByLibrary.simpleMessage(
+      "登录过的设备会显示在这里，方便你随时移除。",
+    ),
+    "fcboardDeviceOffline": MessageLookupByLibrary.simpleMessage("离线"),
+    "fcboardDeviceOnline": MessageLookupByLibrary.simpleMessage("在线"),
+    "fcboardDeviceRemoveCurrentConfirm": MessageLookupByLibrary.simpleMessage(
+      "这台设备是当前登录设备，移除后会立即退出登录。",
+    ),
+    "fcboardDeviceRemoveTitle": MessageLookupByLibrary.simpleMessage("移除设备"),
+    "fcboardDeviceRemoved": MessageLookupByLibrary.simpleMessage("设备已移除"),
+    "fcboardDeviceRevoked": MessageLookupByLibrary.simpleMessage("已移除"),
+    "fcboardDeviceSessionRevokedContent": MessageLookupByLibrary.simpleMessage(
+      "本设备的登录权限已被移除，连接已断开。请重新登录以继续使用。",
+    ),
+    "fcboardDeviceSessionRevokedTitle": MessageLookupByLibrary.simpleMessage(
+      "设备已被移除",
+    ),
+    "fcboardDeviceSummary": m9,
+    "fcboardDeviceUnit": m10,
+    "fcboardDeviceUnknown": MessageLookupByLibrary.simpleMessage("未知"),
+    "fcboardDeviceUnknownVersion": MessageLookupByLibrary.simpleMessage("未知版本"),
+    "fcboardDeviceUnlimited": MessageLookupByLibrary.simpleMessage("无限制"),
+    "fcboardDiagnosticBundleCopied": MessageLookupByLibrary.simpleMessage(
+      "诊断包已复制",
+    ),
+    "fcboardDiagnosticBusinessServices": MessageLookupByLibrary.simpleMessage(
+      "业务服务",
+    ),
+    "fcboardDiagnosticHealthyAccount": MessageLookupByLibrary.simpleMessage(
+      "账户与订阅可用",
+    ),
+    "fcboardDiagnosticHealthyCore": MessageLookupByLibrary.simpleMessage(
+      "代理核心运行正常",
+    ),
+    "fcboardDiagnosticHealthyGateway": MessageLookupByLibrary.simpleMessage(
+      "当前业务网关可用",
+    ),
+    "fcboardDiagnosticHealthyHeartbeat": MessageLookupByLibrary.simpleMessage(
+      "设备心跳成功",
+    ),
+    "fcboardDiagnosticHealthyItems": MessageLookupByLibrary.simpleMessage(
+      "正常项目",
+    ),
+    "fcboardDiagnosticHealthyNodes": MessageLookupByLibrary.simpleMessage(
+      "可用代理节点",
+    ),
+    "fcboardDiagnosticHealthyProxy": MessageLookupByLibrary.simpleMessage(
+      "系统代理运行端口",
+    ),
+    "fcboardDiagnosticIssueCore": MessageLookupByLibrary.simpleMessage(
+      "代理核心未运行",
+    ),
+    "fcboardDiagnosticIssueGateway": MessageLookupByLibrary.simpleMessage(
+      "没有可用的业务网关",
+    ),
+    "fcboardDiagnosticIssueNodes": MessageLookupByLibrary.simpleMessage(
+      "没有可用的代理节点",
+    ),
+    "fcboardDiagnosticIssueProxy": MessageLookupByLibrary.simpleMessage(
+      "系统代理已开启但没有运行",
+    ),
+    "fcboardDiagnosticLatestNetwork": MessageLookupByLibrary.simpleMessage(
+      "最近一次网络连通性检测",
+    ),
+    "fcboardDiagnosticNetworkConnectivity":
+        MessageLookupByLibrary.simpleMessage("网络连通性"),
+    "fcboardDiagnosticNetworkNotRun": MessageLookupByLibrary.simpleMessage(
+      "尚未执行网络连通性检测",
+    ),
+    "fcboardDiagnosticNetworkSnapshotTime":
+        MessageLookupByLibrary.simpleMessage("检测时间"),
+    "fcboardDiagnosticNoticeGateways": MessageLookupByLibrary.simpleMessage(
+      "尚未验证的备用网关",
+    ),
+    "fcboardDiagnosticNoticeTun": MessageLookupByLibrary.simpleMessage(
+      "TUN 已配置但当前未生效，流量正在使用其他代理模式",
+    ),
+    "fcboardDiagnosticNotices": MessageLookupByLibrary.simpleMessage("注意项目"),
+    "fcboardDiagnosticOverall": MessageLookupByLibrary.simpleMessage("总体状态"),
+    "fcboardDiagnosticOverallAbnormal": MessageLookupByLibrary.simpleMessage(
+      "发现异常",
+    ),
+    "fcboardDiagnosticOverallAttention": MessageLookupByLibrary.simpleMessage(
+      "基本正常，但有需要注意的项目",
+    ),
+    "fcboardDiagnosticOverallHealthy": MessageLookupByLibrary.simpleMessage(
+      "正常",
+    ),
+    "fcboardDiagnosticOverallServiceHealthy":
+        MessageLookupByLibrary.simpleMessage("服务与系统代理状态正常，网络连通性尚未验证"),
+    "fcboardDiagnosticPlatform": MessageLookupByLibrary.simpleMessage("平台"),
+    "fcboardDiagnosticProblems": MessageLookupByLibrary.simpleMessage("异常项目"),
+    "fcboardDiagnosticProxyAndSystem": MessageLookupByLibrary.simpleMessage(
+      "代理与系统",
+    ),
+    "fcboardDiagnosticServiceStatus": MessageLookupByLibrary.simpleMessage(
+      "服务状态",
+    ),
+    "fcboardDiagnosticSuggestion": MessageLookupByLibrary.simpleMessage("建议"),
+    "fcboardDiagnosticSuggestionNetwork": MessageLookupByLibrary.simpleMessage(
+      "请先检查 Wi-Fi、网线或系统网络设置，恢复网络后重新检测。",
+    ),
+    "fcboardDiagnosticSuggestionNode": MessageLookupByLibrary.simpleMessage(
+      "本地网络可用，但当前节点链路异常；请切换节点后重新检测。",
+    ),
+    "fcboardDiagnosticSuggestionNone": MessageLookupByLibrary.simpleMessage(
+      "当前连接工作正常，无需处理。",
+    ),
+    "fcboardDiagnosticSuggestionRepair": MessageLookupByLibrary.simpleMessage(
+      "请先刷新状态或使用一键修复，然后重新检测网络并复制报告。",
+    ),
+    "fcboardDiagnosticSuggestionRunNetwork":
+        MessageLookupByLibrary.simpleMessage(
+          "服务和系统代理配置正常；如需确认节点入口、TLS 和代理链路，请执行网络连通性检测。",
+        ),
+    "fcboardDiagnosticSuggestionTun": MessageLookupByLibrary.simpleMessage(
+      "当前连接可以使用；只有部分应用无法使用系统代理时才需要启用 TUN。",
+    ),
+    "fcboardDiagnosticSummaryTitle": MessageLookupByLibrary.simpleMessage(
+      "FastCat 诊断报告",
+    ),
+    "fcboardDiagnosticsCenter": MessageLookupByLibrary.simpleMessage("诊断中心"),
+    "fcboardDiagnosticsCenterSubtitle": MessageLookupByLibrary.simpleMessage(
+      "检查服务状态、代理配置和网络连通性",
+    ),
+    "fcboardDisconnecting": MessageLookupByLibrary.simpleMessage("正在断开"),
+    "fcboardDiscountAmount": MessageLookupByLibrary.simpleMessage("优惠金额"),
+    "fcboardDiscounted": MessageLookupByLibrary.simpleMessage("已优惠"),
+    "fcboardDiscountedPrice": MessageLookupByLibrary.simpleMessage("优惠后价格"),
+    "fcboardDocImageUnavailable": MessageLookupByLibrary.simpleMessage(
+      "教程图片暂不可用，请参考文字步骤或联系在线客服。",
+    ),
+    "fcboardDocsCenter": MessageLookupByLibrary.simpleMessage("使用文档"),
+    "fcboardDownloadingConfig": MessageLookupByLibrary.simpleMessage("下载配置文件"),
+    "fcboardEmail": MessageLookupByLibrary.simpleMessage("邮箱"),
+    "fcboardEmailUnavailable": MessageLookupByLibrary.simpleMessage("邮箱不可用"),
+    "fcboardEnableTun": MessageLookupByLibrary.simpleMessage("开启 TUN"),
+    "fcboardEnjoyFastNetworkExperience": MessageLookupByLibrary.simpleMessage(
+      "享受极速网络体验",
+    ),
+    "fcboardEnterAmount": MessageLookupByLibrary.simpleMessage("请输入金额"),
+    "fcboardEnterCouponCode": MessageLookupByLibrary.simpleMessage("请输入优惠券代码"),
+    "fcboardEnterGiftCardCode": MessageLookupByLibrary.simpleMessage(
+      "请输入礼品卡兑换码",
+    ),
+    "fcboardEnterGiftCardCodeHint": MessageLookupByLibrary.simpleMessage(
+      "请输入礼品卡兑换码",
+    ),
+    "fcboardEnterWithdrawAmount": MessageLookupByLibrary.simpleMessage(
+      "请输入提现金额",
+    ),
+    "fcboardExcellent": MessageLookupByLibrary.simpleMessage("优秀"),
+    "fcboardExpiredOnDate": m11,
+    "fcboardExpiresOnDate": m12,
+    "fcboardExpiresOnWithDays": m13,
+    "fcboardExpiryTime": MessageLookupByLibrary.simpleMessage("过期时间"),
+    "fcboardFailedToCheckPaymentStatus": MessageLookupByLibrary.simpleMessage(
+      "检查支付状态失败",
+    ),
+    "fcboardFailedToGetSubscriptionInfo": MessageLookupByLibrary.simpleMessage(
+      "获取订阅信息失败",
+    ),
+    "fcboardFailedToOpenPaymentLink": MessageLookupByLibrary.simpleMessage(
+      "打开支付链接失败",
+    ),
+    "fcboardFailedToOpenPaymentPage": MessageLookupByLibrary.simpleMessage(
+      "打开支付页面失败",
+    ),
+    "fcboardFair": MessageLookupByLibrary.simpleMessage("一般"),
+    "fcboardForceUpdate": MessageLookupByLibrary.simpleMessage("强制更新"),
+    "fcboardForgotPassword": MessageLookupByLibrary.simpleMessage("忘记密码"),
+    "fcboardGatewayApiLabel": m14,
+    "fcboardGatewayCandidateCount": m15,
+    "fcboardGatewayStatus": MessageLookupByLibrary.simpleMessage("网关状态"),
+    "fcboardGatewayUnavailable": MessageLookupByLibrary.simpleMessage(
+      "业务网关暂不可用，请稍后重试",
+    ),
+    "fcboardGetGroupLinkFailed": MessageLookupByLibrary.simpleMessage(
+      "获取群组链接失败",
+    ),
+    "fcboardGettingIP": MessageLookupByLibrary.simpleMessage("获取中..."),
+    "fcboardGiftCardAlreadyUsedByUser": MessageLookupByLibrary.simpleMessage(
+      "兑换失败：该礼品卡已被该用户使用",
+    ),
+    "fcboardGiftCardBalanceValue": m16,
+    "fcboardGiftCardCode": MessageLookupByLibrary.simpleMessage("礼品卡兑换码"),
+    "fcboardGiftCardCodeLabel": MessageLookupByLibrary.simpleMessage("礼品卡码"),
+    "fcboardGiftCardNotFound": MessageLookupByLibrary.simpleMessage(
+      "兑换失败：该礼品卡不存在",
+    ),
+    "fcboardGiftCardPlanDuration": m17,
+    "fcboardGiftCardPlanDurationFallback": m18,
+    "fcboardGiftCardPlanTraffic": m19,
+    "fcboardGiftCardRedeem": MessageLookupByLibrary.simpleMessage("礼品卡兑换"),
+    "fcboardGiftCardRedeemSuccessRefreshed":
+        MessageLookupByLibrary.simpleMessage("兑换成功：已自动刷新用户信息"),
+    "fcboardGiftCardRedeemTitle": MessageLookupByLibrary.simpleMessage("礼品卡兑换"),
+    "fcboardGiftCardRedemptionRecords": MessageLookupByLibrary.simpleMessage(
+      "兑换记录",
+    ),
+    "fcboardGiftCardRedemptionsLoadFailed":
+        MessageLookupByLibrary.simpleMessage("兑换记录加载失败"),
+    "fcboardGiftCardResetPlanTraffic": MessageLookupByLibrary.simpleMessage(
+      "重置套餐流量",
+    ),
+    "fcboardGiftCardSubscriptionDuration": m20,
+    "fcboardGiftCardUsageGuideItem1": MessageLookupByLibrary.simpleMessage(
+      "1. 使用礼品卡可以兑换余额、流量、套餐时长等。",
+    ),
+    "fcboardGiftCardUsageGuideItem2": MessageLookupByLibrary.simpleMessage(
+      "2. 礼品卡仅限本账户使用。",
+    ),
+    "fcboardGiftCardUsageGuideItem3": MessageLookupByLibrary.simpleMessage(
+      "3. 兑换后无法撤销。",
+    ),
+    "fcboardGlobalNodes": MessageLookupByLibrary.simpleMessage("全球节点"),
+    "fcboardGlobalProxy": MessageLookupByLibrary.simpleMessage("全局代理"),
+    "fcboardGood": MessageLookupByLibrary.simpleMessage("良好"),
+    "fcboardGotIt": MessageLookupByLibrary.simpleMessage("知道了"),
+    "fcboardGroup": MessageLookupByLibrary.simpleMessage("所属组"),
+    "fcboardGroupLinkNotConfigured": MessageLookupByLibrary.simpleMessage(
+      "未配置群组链接",
+    ),
+    "fcboardHalfYearlyPayment": MessageLookupByLibrary.simpleMessage("半年付"),
+    "fcboardHandleLater": MessageLookupByLibrary.simpleMessage("稍后再说"),
+    "fcboardHandlingFee": MessageLookupByLibrary.simpleMessage("手续费"),
+    "fcboardHealthCoreRunning": MessageLookupByLibrary.simpleMessage("运行中"),
+    "fcboardHealthDisabled": MessageLookupByLibrary.simpleMessage("未开启"),
+    "fcboardHealthDns": MessageLookupByLibrary.simpleMessage("DNS"),
+    "fcboardHealthDnsCustom": MessageLookupByLibrary.simpleMessage("使用自定义 DNS"),
+    "fcboardHealthDnsDefault": MessageLookupByLibrary.simpleMessage("使用默认 DNS"),
+    "fcboardHealthEnabled": MessageLookupByLibrary.simpleMessage("已开启"),
+    "fcboardHealthHelper": MessageLookupByLibrary.simpleMessage("Helper"),
+    "fcboardHealthHelperAvailable": MessageLookupByLibrary.simpleMessage("可用"),
+    "fcboardHealthHelperCheckFailed": MessageLookupByLibrary.simpleMessage(
+      "检查失败",
+    ),
+    "fcboardHealthHelperChecking": MessageLookupByLibrary.simpleMessage("检查中"),
+    "fcboardHealthHelperNoResponse": MessageLookupByLibrary.simpleMessage(
+      "helper HTTP 未响应",
+    ),
+    "fcboardHealthHelperNotRequired": MessageLookupByLibrary.simpleMessage(
+      "当前平台不需要 Windows helper",
+    ),
+    "fcboardHealthHelperUnavailable": MessageLookupByLibrary.simpleMessage(
+      "不可用",
+    ),
+    "fcboardHealthLastEvent": MessageLookupByLibrary.simpleMessage("最近事件"),
+    "fcboardHealthSubscriptionImport": m21,
+    "fcboardHealthTunApplied": MessageLookupByLibrary.simpleMessage("已应用"),
+    "fcboardHealthTunPending": MessageLookupByLibrary.simpleMessage("等待应用"),
+    "fcboardHealthy": MessageLookupByLibrary.simpleMessage("正常"),
+    "fcboardHigh": MessageLookupByLibrary.simpleMessage("高"),
+    "fcboardHighSpeedNetwork": MessageLookupByLibrary.simpleMessage("高速网络"),
+    "fcboardHome": MessageLookupByLibrary.simpleMessage("首页"),
+    "fcboardImageUploadUnavailable": MessageLookupByLibrary.simpleMessage(
+      "图片上传未配置，请联系管理员",
+    ),
+    "fcboardImportCancelled": MessageLookupByLibrary.simpleMessage("导入已取消"),
+    "fcboardImportFailed": MessageLookupByLibrary.simpleMessage("导入失败"),
+    "fcboardImportSuccess": MessageLookupByLibrary.simpleMessage("导入成功"),
+    "fcboardImportingSubscription": MessageLookupByLibrary.simpleMessage(
+      "正在导入订阅",
+    ),
+    "fcboardInitConnecting": MessageLookupByLibrary.simpleMessage("正在连接服务器…"),
+    "fcboardInitFailed": MessageLookupByLibrary.simpleMessage("初始化失败"),
+    "fcboardInitFetchingConfig": MessageLookupByLibrary.simpleMessage(
+      "正在获取配置…",
+    ),
+    "fcboardInitInitializing": MessageLookupByLibrary.simpleMessage("正在初始化…"),
+    "fcboardInitPreparing": MessageLookupByLibrary.simpleMessage("正在准备初始化…"),
+    "fcboardInitReady": MessageLookupByLibrary.simpleMessage("初始化完成"),
+    "fcboardInitializing": MessageLookupByLibrary.simpleMessage("正在初始化"),
+    "fcboardInsufficientBalance": MessageLookupByLibrary.simpleMessage("余额不足"),
+    "fcboardInvalidCredentials": MessageLookupByLibrary.simpleMessage(
+      "用户名或密码错误",
+    ),
+    "fcboardInvalidOrExpiredCoupon": MessageLookupByLibrary.simpleMessage(
+      "优惠券代码无效或已过期",
+    ),
+    "fcboardInvalidResponseFormat": MessageLookupByLibrary.simpleMessage(
+      "服务器返回数据格式错误",
+    ),
+    "fcboardInvalidWithdrawAmount": MessageLookupByLibrary.simpleMessage(
+      "请输入大于 0 且最多两位小数的提现金额",
+    ),
+    "fcboardInviteCode": MessageLookupByLibrary.simpleMessage("邀请码"),
+    "fcboardJoinGroup": MessageLookupByLibrary.simpleMessage("加入群组"),
+    "fcboardKeepSubscriptionLinkSafe": MessageLookupByLibrary.simpleMessage(
+      "请妥善保管您的订阅链接，不要分享给他人",
+    ),
+    "fcboardLatencyTestFailed": MessageLookupByLibrary.simpleMessage("测速失败"),
+    "fcboardLater": MessageLookupByLibrary.simpleMessage("稍后处理"),
+    "fcboardLoadFailedCheckNetwork": MessageLookupByLibrary.simpleMessage(
+      "加载失败，请检查网络",
+    ),
+    "fcboardLoadingConfiguration": MessageLookupByLibrary.simpleMessage(
+      "正在加载配置...",
+    ),
+    "fcboardLoadingFailed": MessageLookupByLibrary.simpleMessage("加载失败"),
+    "fcboardLoadingPaymentPage": MessageLookupByLibrary.simpleMessage(
+      "正在加载支付页面",
+    ),
+    "fcboardLocalIP": MessageLookupByLibrary.simpleMessage("本机IP"),
+    "fcboardLoggedIn": MessageLookupByLibrary.simpleMessage("已登录"),
+    "fcboardLoggingIn": MessageLookupByLibrary.simpleMessage("登录中..."),
+    "fcboardLogin": MessageLookupByLibrary.simpleMessage("登录"),
+    "fcboardLoginErrorConfigLoad": MessageLookupByLibrary.simpleMessage(
+      "配置加载失败，请稍后再试",
+    ),
+    "fcboardLoginErrorCredentials": MessageLookupByLibrary.simpleMessage(
+      "账号或密码错误，请先检查账号密码",
+    ),
+    "fcboardLoginErrorDeviceLimit": MessageLookupByLibrary.simpleMessage(
+      "登录设备已达到上限，请先释放离线设备",
+    ),
+    "fcboardLoginErrorLimited": MessageLookupByLibrary.simpleMessage(
+      "登录尝试过于频繁，请稍后再试",
+    ),
+    "fcboardLoginErrorNetwork": MessageLookupByLibrary.simpleMessage(
+      "服务暂时不可用，请稍后重试",
+    ),
+    "fcboardLoginExpired": MessageLookupByLibrary.simpleMessage("登录已过期，请重新登录"),
+    "fcboardLoginFailed": MessageLookupByLibrary.simpleMessage("登录失败"),
+    "fcboardLoginSuccess": MessageLookupByLibrary.simpleMessage("登录成功"),
+    "fcboardLoginToViewSubscription": MessageLookupByLibrary.simpleMessage(
+      "请登录后查看套餐使用情况",
+    ),
+    "fcboardLogout": MessageLookupByLibrary.simpleMessage("退出登录"),
+    "fcboardLogoutConfirmContent": MessageLookupByLibrary.simpleMessage(
+      "确定要退出当前账户吗？退出后需要重新登录。",
+    ),
+    "fcboardLogoutConfirmTitle": MessageLookupByLibrary.simpleMessage("确认退出"),
+    "fcboardLogoutFailed": MessageLookupByLibrary.simpleMessage("退出失败"),
+    "fcboardLogoutForceAction": MessageLookupByLibrary.simpleMessage("仍然退出"),
+    "fcboardLogoutForceConfirmContent": MessageLookupByLibrary.simpleMessage(
+      "强制退出会清除本地登录状态和节点缓存，服务恢复前可能无法再次登录。确定继续吗？",
+    ),
+    "fcboardLogoutForceConfirmTitle": MessageLookupByLibrary.simpleMessage(
+      "确认强制退出",
+    ),
+    "fcboardLogoutProtectedContent": MessageLookupByLibrary.simpleMessage(
+      "当前服务连接异常，退出后可能暂时无法重新登录。建议保留当前登录状态，等待服务恢复。",
+    ),
+    "fcboardLogoutProtectedTitle": MessageLookupByLibrary.simpleMessage(
+      "登录保护已开启",
+    ),
+    "fcboardLogoutSuccess": MessageLookupByLibrary.simpleMessage("已退出登录"),
+    "fcboardLow": MessageLookupByLibrary.simpleMessage("低"),
+    "fcboardManageDevices": MessageLookupByLibrary.simpleMessage("管理设备"),
+    "fcboardMaybeLater": MessageLookupByLibrary.simpleMessage("稍后再说"),
+    "fcboardMedium": MessageLookupByLibrary.simpleMessage("中"),
+    "fcboardMine": MessageLookupByLibrary.simpleMessage("我的"),
+    "fcboardMissingRequiredField": MessageLookupByLibrary.simpleMessage(
+      "缺少必要字段",
+    ),
+    "fcboardModeNodeUnavailable": MessageLookupByLibrary.simpleMessage(
+      "当前节点不支持目标模式，请先选择其他节点。",
+    ),
+    "fcboardMonthlyPayment": MessageLookupByLibrary.simpleMessage("月付"),
+    "fcboardMonthlyRenewal": MessageLookupByLibrary.simpleMessage("每月续费"),
+    "fcboardMustUpdate": MessageLookupByLibrary.simpleMessage("必须更新"),
+    "fcboardMyServices": MessageLookupByLibrary.simpleMessage("我的服务"),
+    "fcboardMyTickets": MessageLookupByLibrary.simpleMessage("我的工单"),
+    "fcboardMyWallet": MessageLookupByLibrary.simpleMessage("我的钱包"),
+    "fcboardNeedsAttention": MessageLookupByLibrary.simpleMessage("需要处理"),
+    "fcboardNetworkConnectionFailed": MessageLookupByLibrary.simpleMessage(
+      "网络连接失败，请检查网络设置",
+    ),
+    "fcboardNetworkDiagnostics": MessageLookupByLibrary.simpleMessage("网络诊断"),
+    "fcboardNetworkDiagnosticsConclusion": MessageLookupByLibrary.simpleMessage(
+      "诊断结论",
+    ),
+    "fcboardNetworkDiagnosticsConclusionConfiguration":
+        MessageLookupByLibrary.simpleMessage(
+          "代理配置尚未成功应用，或当前节点不在内核中。请先重新加载订阅或配置；这不代表本地网络或节点 DNS 故障。",
+        ),
+    "fcboardNetworkDiagnosticsConclusionCoreUnavailable":
+        MessageLookupByLibrary.simpleMessage(
+          "未获得可用的内核诊断结果。请先检查核心及配置状态，再重新检测；不能据此判断本地网络故障。",
+        ),
+    "fcboardNetworkDiagnosticsConclusionDisconnectedDns":
+        MessageLookupByLibrary.simpleMessage(
+          "VPN 尚未连接，且基础网络 DNS 结果异常；请先修复本地网络或 DNS，再诊断节点链路。",
+        ),
+    "fcboardNetworkDiagnosticsConclusionDisconnectedHealthy":
+        MessageLookupByLibrary.simpleMessage(
+          "VPN 尚未连接；基础网络工作正常，连接 VPN 后可继续诊断节点链路。",
+        ),
+    "fcboardNetworkDiagnosticsConclusionDisconnectedNetwork":
+        MessageLookupByLibrary.simpleMessage("VPN 尚未连接，且基础网络可能异常或无法连接外网。"),
+    "fcboardNetworkDiagnosticsConclusionDns":
+        MessageLookupByLibrary.simpleMessage("DNS 解析结果异常，请检查 DNS 设置或当前网络。"),
+    "fcboardNetworkDiagnosticsConclusionHealthy":
+        MessageLookupByLibrary.simpleMessage("DNS 与网络链路工作正常。"),
+    "fcboardNetworkDiagnosticsConclusionNetwork":
+        MessageLookupByLibrary.simpleMessage("本地网络可能异常或无法连接外网。"),
+    "fcboardNetworkDiagnosticsConclusionNoNetwork":
+        MessageLookupByLibrary.simpleMessage(
+          "当前设备没有可用网络连接。代理内核虽然正在运行，但无法访问本地网络或互联网；请检查 Wi-Fi、网线或系统网络设置。",
+        ),
+    "fcboardNetworkDiagnosticsConclusionNodeDns":
+        MessageLookupByLibrary.simpleMessage("当前网络无法解析所选节点的入口域名。"),
+    "fcboardNetworkDiagnosticsConclusionNodeUnknown":
+        MessageLookupByLibrary.simpleMessage("VPN 已连接，但无法识别当前使用的节点。"),
+    "fcboardNetworkDiagnosticsConclusionProtocol":
+        MessageLookupByLibrary.simpleMessage("节点入口可达，但代理协议握手失败，请检查传输方式和鉴权参数。"),
+    "fcboardNetworkDiagnosticsConclusionProxy":
+        MessageLookupByLibrary.simpleMessage("当前代理节点或代理链路不可用。"),
+    "fcboardNetworkDiagnosticsConclusionProxyWorking":
+        MessageLookupByLibrary.simpleMessage("代理链路正常，当前网络部分直连目标受限，不影响代理使用。"),
+    "fcboardNetworkDiagnosticsConclusionRouteUncertain":
+        MessageLookupByLibrary.simpleMessage(
+          "本机基准与节点检测均未通过，但 VPN/TUN 可能影响系统路由；目前无法区分本地网络与代理链路故障。请先检查核心、配置和 TUN 状态。",
+        ),
+    "fcboardNetworkDiagnosticsConclusionTcp":
+        MessageLookupByLibrary.simpleMessage(
+          "本机 HTTPS 基准可达，但所选节点的 TCP 入口连接超时；该入口可能不可达或受到当前网络限制。",
+        ),
+    "fcboardNetworkDiagnosticsConclusionTcpRefused":
+        MessageLookupByLibrary.simpleMessage("所选节点拒绝 TCP 连接，请检查服务器进程和监听端口。"),
+    "fcboardNetworkDiagnosticsConclusionTls":
+        MessageLookupByLibrary.simpleMessage(
+          "TCP 连接成功，但节点 TLS 握手失败，请检查 SNI、证书或当前网络的 TLS 过滤。",
+        ),
+    "fcboardNetworkDiagnosticsConclusionUdp":
+        MessageLookupByLibrary.simpleMessage(
+          "本机 HTTPS 基准可达，但 UDP 节点测试超时；当前网络可能不支持或限制 UDP。",
+        ),
+    "fcboardNetworkDiagnosticsConnectFirst":
+        MessageLookupByLibrary.simpleMessage("请先连接 VPN，再进行网络连通性诊断。"),
+    "fcboardNetworkDiagnosticsConnected": MessageLookupByLibrary.simpleMessage(
+      "已连接",
+    ),
+    "fcboardNetworkDiagnosticsCopied": MessageLookupByLibrary.simpleMessage(
+      "诊断报告已复制",
+    ),
+    "fcboardNetworkDiagnosticsCopyReport": MessageLookupByLibrary.simpleMessage(
+      "复制报告",
+    ),
+    "fcboardNetworkDiagnosticsCoreUnavailable":
+        MessageLookupByLibrary.simpleMessage(
+          "未获得可用的内核分层诊断结果；未执行的项目已跳过，本机 HTTPS 结果单独展示。",
+        ),
+    "fcboardNetworkDiagnosticsDescription":
+        MessageLookupByLibrary.simpleMessage(
+          "DNS 检测使用系统解析器；节点诊断会继续检测实际入口 DNS、TCP 或 UDP 传输、代理握手及 HTTP 连通性。",
+        ),
+    "fcboardNetworkDiagnosticsDeviceHttp": MessageLookupByLibrary.simpleMessage(
+      "本机 HTTP 204",
+    ),
+    "fcboardNetworkDiagnosticsDirectHttps":
+        MessageLookupByLibrary.simpleMessage("本机 HTTPS（不经内核测试接口）"),
+    "fcboardNetworkDiagnosticsDisconnected":
+        MessageLookupByLibrary.simpleMessage("未连接"),
+    "fcboardNetworkDiagnosticsDisconnectedInvalidated":
+        MessageLookupByLibrary.simpleMessage("VPN 已断开，网络诊断已停止，当前结果已清除。"),
+    "fcboardNetworkDiagnosticsDns": MessageLookupByLibrary.simpleMessage(
+      "DNS 解析",
+    ),
+    "fcboardNetworkDiagnosticsDomain": MessageLookupByLibrary.simpleMessage(
+      "域名",
+    ),
+    "fcboardNetworkDiagnosticsDownloadAverageSpeed":
+        MessageLookupByLibrary.simpleMessage("平均下载速度"),
+    "fcboardNetworkDiagnosticsDownloadCancel":
+        MessageLookupByLibrary.simpleMessage("停止测速"),
+    "fcboardNetworkDiagnosticsDownloadCancelled":
+        MessageLookupByLibrary.simpleMessage("测速已停止"),
+    "fcboardNetworkDiagnosticsDownloadFailed":
+        MessageLookupByLibrary.simpleMessage("未能测得下载速度"),
+    "fcboardNetworkDiagnosticsDownloadNoNode":
+        MessageLookupByLibrary.simpleMessage("已跳过 · 当前没有可测速的代理节点"),
+    "fcboardNetworkDiagnosticsDownloadRunning":
+        MessageLookupByLibrary.simpleMessage("正在测量下载速度…"),
+    "fcboardNetworkDiagnosticsDownloadSampleTime":
+        MessageLookupByLibrary.simpleMessage("采样用时"),
+    "fcboardNetworkDiagnosticsDownloadSecondsUnit":
+        MessageLookupByLibrary.simpleMessage("秒"),
+    "fcboardNetworkDiagnosticsDownloadShort":
+        MessageLookupByLibrary.simpleMessage("采样时间较短"),
+    "fcboardNetworkDiagnosticsDownloadSpeed":
+        MessageLookupByLibrary.simpleMessage("下载测速"),
+    "fcboardNetworkDiagnosticsDownloadTotalBytes":
+        MessageLookupByLibrary.simpleMessage("总下载量"),
+    "fcboardNetworkDiagnosticsDownloadTrafficNote":
+        MessageLookupByLibrary.simpleMessage(
+          "诊断会通过当前节点进行下载测速，最多持续 10 秒，可能消耗最多 100 MB 流量。",
+        ),
+    "fcboardNetworkDiagnosticsEmptyResult":
+        MessageLookupByLibrary.simpleMessage("返回结果为空"),
+    "fcboardNetworkDiagnosticsEndpointUnavailable":
+        MessageLookupByLibrary.simpleMessage("无法获取节点入口信息"),
+    "fcboardNetworkDiagnosticsExpectedFakeIp":
+        MessageLookupByLibrary.simpleMessage("当前 fake-ip 模式的正常结果"),
+    "fcboardNetworkDiagnosticsHttpFailed": MessageLookupByLibrary.simpleMessage(
+      "代理已连接，但 HTTP 测试失败",
+    ),
+    "fcboardNetworkDiagnosticsHttps": MessageLookupByLibrary.simpleMessage(
+      "HTTPS 连通性",
+    ),
+    "fcboardNetworkDiagnosticsIpConnectivity":
+        MessageLookupByLibrary.simpleMessage("本机 IPv4 / IPv6（系统路由）"),
+    "fcboardNetworkDiagnosticsLocalProxy": MessageLookupByLibrary.simpleMessage(
+      "实际代理链路（经本地代理端口）",
+    ),
+    "fcboardNetworkDiagnosticsLocalProxyFailed":
+        MessageLookupByLibrary.simpleMessage(
+          "所选节点测试通过，但实际代理链路失败，请检查代理组实际选择后重试。",
+        ),
+    "fcboardNetworkDiagnosticsNativeRouteNote":
+        MessageLookupByLibrary.simpleMessage("经系统路由测试，可能受 VPN 影响。"),
+    "fcboardNetworkDiagnosticsNetworkEthernet":
+        MessageLookupByLibrary.simpleMessage("有线网络"),
+    "fcboardNetworkDiagnosticsNetworkMobile":
+        MessageLookupByLibrary.simpleMessage("移动网络"),
+    "fcboardNetworkDiagnosticsNetworkNone":
+        MessageLookupByLibrary.simpleMessage("无网络连接"),
+    "fcboardNetworkDiagnosticsNetworkOther":
+        MessageLookupByLibrary.simpleMessage("其他网络"),
+    "fcboardNetworkDiagnosticsNetworkType":
+        MessageLookupByLibrary.simpleMessage("网络类型"),
+    "fcboardNetworkDiagnosticsNode": MessageLookupByLibrary.simpleMessage(
+      "当前节点",
+    ),
+    "fcboardNetworkDiagnosticsNodeDns": MessageLookupByLibrary.simpleMessage(
+      "节点 DNS",
+    ),
+    "fcboardNetworkDiagnosticsNodeDnsFailed":
+        MessageLookupByLibrary.simpleMessage("节点域名解析失败"),
+    "fcboardNetworkDiagnosticsNodeDnsSuccess":
+        MessageLookupByLibrary.simpleMessage("节点域名解析成功"),
+    "fcboardNetworkDiagnosticsNodeEndpoint":
+        MessageLookupByLibrary.simpleMessage("节点入口"),
+    "fcboardNetworkDiagnosticsNodeHandshake":
+        MessageLookupByLibrary.simpleMessage("TLS / 代理握手 / HTTP"),
+    "fcboardNetworkDiagnosticsNodeHttpSuccess":
+        MessageLookupByLibrary.simpleMessage("节点握手与 HTTP 测试成功"),
+    "fcboardNetworkDiagnosticsNodeLayers": MessageLookupByLibrary.simpleMessage(
+      "节点分层检测",
+    ),
+    "fcboardNetworkDiagnosticsNodeTcp": MessageLookupByLibrary.simpleMessage(
+      "TCP 端口",
+    ),
+    "fcboardNetworkDiagnosticsNodeTls": MessageLookupByLibrary.simpleMessage(
+      "TLS 握手",
+    ),
+    "fcboardNetworkDiagnosticsProtocolFailed":
+        MessageLookupByLibrary.simpleMessage("节点入口可达，但代理协议握手失败"),
+    "fcboardNetworkDiagnosticsProxyHttps": MessageLookupByLibrary.simpleMessage(
+      "节点代理 HTTPS（境外参考）",
+    ),
+    "fcboardNetworkDiagnosticsReachable": MessageLookupByLibrary.simpleMessage(
+      "可连接",
+    ),
+    "fcboardNetworkDiagnosticsReportTitle":
+        MessageLookupByLibrary.simpleMessage("FastCat 网络诊断报告"),
+    "fcboardNetworkDiagnosticsRunning": MessageLookupByLibrary.simpleMessage(
+      "诊断中…",
+    ),
+    "fcboardNetworkDiagnosticsRunningTime":
+        MessageLookupByLibrary.simpleMessage("运行时间"),
+    "fcboardNetworkDiagnosticsSkippedPrerequisite":
+        MessageLookupByLibrary.simpleMessage("前置条件未满足，此项未执行"),
+    "fcboardNetworkDiagnosticsStart": MessageLookupByLibrary.simpleMessage(
+      "开始诊断",
+    ),
+    "fcboardNetworkDiagnosticsSubtitle": MessageLookupByLibrary.simpleMessage(
+      "检查 VPN 状态、DNS 解析和 HTTPS 连通性",
+    ),
+    "fcboardNetworkDiagnosticsSuspiciousAddress":
+        MessageLookupByLibrary.simpleMessage("疑似 DNS 污染：私网或保留地址"),
+    "fcboardNetworkDiagnosticsTargetBaidu":
+        MessageLookupByLibrary.simpleMessage("百度"),
+    "fcboardNetworkDiagnosticsTargetHuawei204":
+        MessageLookupByLibrary.simpleMessage("华为 204"),
+    "fcboardNetworkDiagnosticsTargetVivo204":
+        MessageLookupByLibrary.simpleMessage("vivo 204"),
+    "fcboardNetworkDiagnosticsTargetXiaomi204":
+        MessageLookupByLibrary.simpleMessage("小米 204"),
+    "fcboardNetworkDiagnosticsTcpRefused": MessageLookupByLibrary.simpleMessage(
+      "TCP 连接被拒绝，服务器端口可能未监听",
+    ),
+    "fcboardNetworkDiagnosticsTcpSkippedUdp":
+        MessageLookupByLibrary.simpleMessage("当前节点基于 UDP，不适用 TCP 端口检测"),
+    "fcboardNetworkDiagnosticsTcpSuccess": MessageLookupByLibrary.simpleMessage(
+      "TCP 连接成功",
+    ),
+    "fcboardNetworkDiagnosticsTcpTimeout": MessageLookupByLibrary.simpleMessage(
+      "TCP 连接超时，节点入口可能不可达或受到当前网络限制",
+    ),
+    "fcboardNetworkDiagnosticsTcpUnreachable":
+        MessageLookupByLibrary.simpleMessage("没有到节点入口的可用路由"),
+    "fcboardNetworkDiagnosticsTestDomain": MessageLookupByLibrary.simpleMessage(
+      "测试域名",
+    ),
+    "fcboardNetworkDiagnosticsTime": MessageLookupByLibrary.simpleMessage("时间"),
+    "fcboardNetworkDiagnosticsTimeout": MessageLookupByLibrary.simpleMessage(
+      "请求超时",
+    ),
+    "fcboardNetworkDiagnosticsTlsFailed": MessageLookupByLibrary.simpleMessage(
+      "TCP 已连接，但 TLS 握手失败",
+    ),
+    "fcboardNetworkDiagnosticsUdpFailed": MessageLookupByLibrary.simpleMessage(
+      "UDP 节点测试超时，当前网络可能不支持或限制 UDP",
+    ),
+    "fcboardNetworkDiagnosticsUnavailable":
+        MessageLookupByLibrary.simpleMessage("不可用"),
+    "fcboardNetworkDiagnosticsUnreachable":
+        MessageLookupByLibrary.simpleMessage("无法连接"),
+    "fcboardNetworkDiagnosticsViaNode": MessageLookupByLibrary.simpleMessage(
+      "经当前节点",
+    ),
+    "fcboardNetworkDiagnosticsVpnRequired":
+        MessageLookupByLibrary.simpleMessage(
+          "VPN 尚未连接，已跳过节点 DNS、端口、TLS 和代理链路检测。",
+        ),
+    "fcboardNetworkDiagnosticsVpnStatus": MessageLookupByLibrary.simpleMessage(
+      "VPN 状态",
+    ),
+    "fcboardNewPeriodCheckingResult": MessageLookupByLibrary.simpleMessage(
+      "正在检查操作结果",
+    ),
+    "fcboardNewPeriodConfirmContent": MessageLookupByLibrary.simpleMessage(
+      "开启后将重置已使用流量，并扣除当前流量周期剩余的套餐时长。此操作无法撤销，是否继续？",
+    ),
+    "fcboardNewPeriodFailed": MessageLookupByLibrary.simpleMessage(
+      "开启新的流量周期失败，请稍后重试",
+    ),
+    "fcboardNewPeriodInsufficientDuration":
+        MessageLookupByLibrary.simpleMessage("套餐剩余时长不足，无法开启新周期"),
+    "fcboardNewPeriodNotAllowed": MessageLookupByLibrary.simpleMessage(
+      "当前套餐不支持开启新周期",
+    ),
+    "fcboardNewPeriodResultUncertainContent":
+        MessageLookupByLibrary.simpleMessage(
+          "网络响应异常，暂时无法确认新的流量周期是否已开启。请检查结果，不要重复提交。",
+        ),
+    "fcboardNewPeriodResultUncertainTitle":
+        MessageLookupByLibrary.simpleMessage("暂时无法确认操作结果"),
+    "fcboardNewPeriodStarting": MessageLookupByLibrary.simpleMessage(
+      "正在开启新的流量周期",
+    ),
+    "fcboardNewPeriodSuccess": MessageLookupByLibrary.simpleMessage(
+      "新的流量周期已开启",
+    ),
+    "fcboardNewPeriodTrafficExhaustedDetail":
+        MessageLookupByLibrary.simpleMessage("套餐流量已用完，点击「开启下一周期」查看是否可提前开启。"),
+    "fcboardNewVersionFound": MessageLookupByLibrary.simpleMessage("发现新版本"),
+    "fcboardNext": MessageLookupByLibrary.simpleMessage("下一条"),
+    "fcboardNoAvailableNodes": MessageLookupByLibrary.simpleMessage("暂无可用节点"),
+    "fcboardNoAvailablePlan": MessageLookupByLibrary.simpleMessage("无可用套餐"),
+    "fcboardNoAvailableSubscription": MessageLookupByLibrary.simpleMessage(
+      "无可用套餐",
+    ),
+    "fcboardNoDocuments": MessageLookupByLibrary.simpleMessage("暂无文档"),
+    "fcboardNoGatewayActive": MessageLookupByLibrary.simpleMessage("暂无可用网关"),
+    "fcboardNoGiftCardRedemptions": MessageLookupByLibrary.simpleMessage(
+      "暂无兑换记录",
+    ),
+    "fcboardNoInternetConnection": MessageLookupByLibrary.simpleMessage(
+      "无网络连接，请检查网络设置",
+    ),
+    "fcboardNoLatestNotice": MessageLookupByLibrary.simpleMessage("当前没有最新公告"),
+    "fcboardNoMessages": MessageLookupByLibrary.simpleMessage("暂无消息"),
+    "fcboardNoNotice": MessageLookupByLibrary.simpleMessage("暂无公告"),
+    "fcboardNoOrderRecords": MessageLookupByLibrary.simpleMessage("暂无订单记录"),
+    "fcboardNoPaymentMethods": MessageLookupByLibrary.simpleMessage("暂无可用支付方式"),
+    "fcboardNoPlansAvailable": MessageLookupByLibrary.simpleMessage("暂无套餐信息"),
+    "fcboardNoSubscriptionInfo": MessageLookupByLibrary.simpleMessage("暂无套餐信息"),
+    "fcboardNoSubscriptionPlans": MessageLookupByLibrary.simpleMessage(
+      "暂无套餐信息",
+    ),
+    "fcboardNoTicketRecords": MessageLookupByLibrary.simpleMessage("暂无工单记录"),
+    "fcboardNoTrafficRecords": MessageLookupByLibrary.simpleMessage("暂无流量记录"),
+    "fcboardNodeCount": m22,
+    "fcboardNodeHealth": MessageLookupByLibrary.simpleMessage("节点状态"),
+    "fcboardNodeName": MessageLookupByLibrary.simpleMessage("节点名称"),
+    "fcboardNodeSelection": MessageLookupByLibrary.simpleMessage("节点选择"),
+    "fcboardNone": MessageLookupByLibrary.simpleMessage("无"),
+    "fcboardNormal": MessageLookupByLibrary.simpleMessage("普通"),
+    "fcboardNotLoggedIn": MessageLookupByLibrary.simpleMessage("未登录"),
+    "fcboardNoticeLoading": MessageLookupByLibrary.simpleMessage("正在加载公告…"),
+    "fcboardNoticeTitle": MessageLookupByLibrary.simpleMessage("公告"),
+    "fcboardNoticeUnavailable": MessageLookupByLibrary.simpleMessage(
+      "暂时无法获取公告",
+    ),
+    "fcboardOfflineButActive": MessageLookupByLibrary.simpleMessage("离线占用"),
+    "fcboardOneClickRepair": MessageLookupByLibrary.simpleMessage("一键修复"),
+    "fcboardOneTimePayment": MessageLookupByLibrary.simpleMessage("一次性"),
+    "fcboardOnlineSupport": MessageLookupByLibrary.simpleMessage("在线客服"),
+    "fcboardOpenCameraSettings": MessageLookupByLibrary.simpleMessage(
+      "去设置开启相机",
+    ),
+    "fcboardOpenPaymentFailed": MessageLookupByLibrary.simpleMessage(
+      "打开支付页面失败",
+    ),
+    "fcboardOpenPaymentLinkFailed": MessageLookupByLibrary.simpleMessage(
+      "打开支付链接失败",
+    ),
+    "fcboardOperationFailed": MessageLookupByLibrary.simpleMessage("操作失败"),
+    "fcboardOperationTips": MessageLookupByLibrary.simpleMessage("操作提示"),
+    "fcboardOrderAmount": MessageLookupByLibrary.simpleMessage("订单金额"),
+    "fcboardOrderCreationFailed": MessageLookupByLibrary.simpleMessage(
+      "创建订单失败",
+    ),
+    "fcboardOrderInfo": MessageLookupByLibrary.simpleMessage("订单信息"),
+    "fcboardOrderLoadingFailed": MessageLookupByLibrary.simpleMessage("订单加载失败"),
+    "fcboardOrderNotFound": MessageLookupByLibrary.simpleMessage("订单不存在"),
+    "fcboardOrderNumber": MessageLookupByLibrary.simpleMessage("订单号"),
+    "fcboardOrderRecords": MessageLookupByLibrary.simpleMessage("订单记录"),
+    "fcboardOrderStatus": MessageLookupByLibrary.simpleMessage("订单状态"),
+    "fcboardOrderStatusCancelled": MessageLookupByLibrary.simpleMessage("已取消"),
+    "fcboardOrderStatusCompleted": MessageLookupByLibrary.simpleMessage("已完成"),
+    "fcboardOrderStatusOffset": MessageLookupByLibrary.simpleMessage("已抵扣"),
+    "fcboardOrderStatusOpening": MessageLookupByLibrary.simpleMessage("开通中"),
+    "fcboardOrderStatusPending": MessageLookupByLibrary.simpleMessage("待支付"),
+    "fcboardOriginalPrice": MessageLookupByLibrary.simpleMessage("原价"),
+    "fcboardPackageAmount": MessageLookupByLibrary.simpleMessage("套餐金额"),
+    "fcboardPassword": MessageLookupByLibrary.simpleMessage("密码"),
+    "fcboardPasswordChanged": MessageLookupByLibrary.simpleMessage("密码修改成功"),
+    "fcboardPasswordChangedRememberFailed":
+        MessageLookupByLibrary.simpleMessage("密码已修改，下次登录请手动输入新密码"),
+    "fcboardPayNow": MessageLookupByLibrary.simpleMessage("立即支付"),
+    "fcboardPayableAmount": MessageLookupByLibrary.simpleMessage("应付金额"),
+    "fcboardPaymentCancelled": MessageLookupByLibrary.simpleMessage("支付已取消"),
+    "fcboardPaymentComplete": MessageLookupByLibrary.simpleMessage("支付完成"),
+    "fcboardPaymentCompleted": MessageLookupByLibrary.simpleMessage("支付完成！"),
+    "fcboardPaymentFailed": MessageLookupByLibrary.simpleMessage("支付失败"),
+    "fcboardPaymentGateway": MessageLookupByLibrary.simpleMessage("支付网关"),
+    "fcboardPaymentInfo": MessageLookupByLibrary.simpleMessage("支付信息"),
+    "fcboardPaymentInstructions1": MessageLookupByLibrary.simpleMessage(
+      "1. 系统已自动为您打开支付页面",
+    ),
+    "fcboardPaymentInstructions2": MessageLookupByLibrary.simpleMessage(
+      "2. 请在浏览器中完成支付操作",
+    ),
+    "fcboardPaymentInstructions3": MessageLookupByLibrary.simpleMessage(
+      "3. 支付完成后返回应用，系统将自动检测",
+    ),
+    "fcboardPaymentLink": MessageLookupByLibrary.simpleMessage("支付链接"),
+    "fcboardPaymentLinkCopied": MessageLookupByLibrary.simpleMessage(
+      "支付链接已复制到剪贴板",
+    ),
+    "fcboardPaymentMethodVerified": MessageLookupByLibrary.simpleMessage(
+      "支付方式验证通过",
+    ),
+    "fcboardPaymentMethodVerifiedPreparing":
+        MessageLookupByLibrary.simpleMessage("支付方式已验证，准备跳转到支付页面"),
+    "fcboardPaymentMethods": MessageLookupByLibrary.simpleMessage("支付方式"),
+    "fcboardPaymentPageAutoOpened": MessageLookupByLibrary.simpleMessage(
+      "1. 系统已自动为您打开支付页面",
+    ),
+    "fcboardPaymentPageOpenedCompleteAndReturn":
+        MessageLookupByLibrary.simpleMessage("支付页面已打开，请完成支付并返回应用"),
+    "fcboardPaymentPageOpenedInBrowser": MessageLookupByLibrary.simpleMessage(
+      "已在浏览器中打开支付页面，完成支付后请返回应用",
+    ),
+    "fcboardPaymentSuccess": MessageLookupByLibrary.simpleMessage("支付成功"),
+    "fcboardPaymentSuccessful": MessageLookupByLibrary.simpleMessage(
+      "🎉 支付成功！",
+    ),
+    "fcboardPendingOrdersHint": MessageLookupByLibrary.simpleMessage(
+      "如已支付未到账，可在订单页刷新状态",
+    ),
+    "fcboardPeriod": MessageLookupByLibrary.simpleMessage("周期"),
+    "fcboardPlanBased": MessageLookupByLibrary.simpleMessage("基于套餐"),
+    "fcboardPlanExpiryReminder": MessageLookupByLibrary.simpleMessage(
+      "套餐到期邮件提醒",
+    ),
+    "fcboardPlanInfo": MessageLookupByLibrary.simpleMessage("购买订阅"),
+    "fcboardPlanName": MessageLookupByLibrary.simpleMessage("套餐名称"),
+    "fcboardPlanNotFound": MessageLookupByLibrary.simpleMessage("套餐不存在"),
+    "fcboardPlans": MessageLookupByLibrary.simpleMessage("商店"),
+    "fcboardPleaseEnterGiftCardCode": MessageLookupByLibrary.simpleMessage(
+      "请输入礼品卡码",
+    ),
+    "fcboardPleaseSelectPaymentPeriod": MessageLookupByLibrary.simpleMessage(
+      "请选择购买周期",
+    ),
+    "fcboardPleaseWait": MessageLookupByLibrary.simpleMessage("请稍候"),
+    "fcboardPoor": MessageLookupByLibrary.simpleMessage("较差"),
+    "fcboardPreparingImport": MessageLookupByLibrary.simpleMessage("准备导入"),
+    "fcboardPreparingPaymentPage": MessageLookupByLibrary.simpleMessage(
+      "正在准备支付页面，即将跳转",
+    ),
+    "fcboardPrevious": MessageLookupByLibrary.simpleMessage("上一条"),
+    "fcboardPriority": MessageLookupByLibrary.simpleMessage("优先级"),
+    "fcboardProcessing": MessageLookupByLibrary.simpleMessage("处理中..."),
+    "fcboardProductInfo": MessageLookupByLibrary.simpleMessage("商品信息"),
+    "fcboardProfessionalSupport": MessageLookupByLibrary.simpleMessage("专业客服"),
+    "fcboardProfile": MessageLookupByLibrary.simpleMessage("配置文件"),
+    "fcboardProtectNetworkPrivacy": MessageLookupByLibrary.simpleMessage(
+      "保护您的网络隐私",
+    ),
+    "fcboardProxy": MessageLookupByLibrary.simpleMessage("代理"),
+    "fcboardProxyActualAddress": MessageLookupByLibrary.simpleMessage("系统实际地址"),
+    "fcboardProxyClientSetting": MessageLookupByLibrary.simpleMessage("客户端设置"),
+    "fcboardProxyExpectedAddress": MessageLookupByLibrary.simpleMessage("期望地址"),
+    "fcboardProxyListening": MessageLookupByLibrary.simpleMessage("监听正常"),
+    "fcboardProxyLocalPort": MessageLookupByLibrary.simpleMessage("本地端口"),
+    "fcboardProxyMode": MessageLookupByLibrary.simpleMessage("代理模式"),
+    "fcboardProxyModeDirectDescription": MessageLookupByLibrary.simpleMessage(
+      "所有流量都直接连接，不使用代理",
+    ),
+    "fcboardProxyModeGlobalDescription": MessageLookupByLibrary.simpleMessage(
+      "全球网络均通过代理进行访问（建议特殊网址无法访问时使用）",
+    ),
+    "fcboardProxyModeRuleDescription": MessageLookupByLibrary.simpleMessage(
+      "智能区分目标网络地区实现加速（推荐使用）",
+    ),
+    "fcboardProxyNotListening": MessageLookupByLibrary.simpleMessage("未监听"),
+    "fcboardProxyRepairCoreNotRunning": MessageLookupByLibrary.simpleMessage(
+      "代理核心未运行，已停止残留系统代理。请先连接后再执行一键修复。",
+    ),
+    "fcboardProxyRepairHelperFailed": MessageLookupByLibrary.simpleMessage(
+      "TUN 修复失败：Helper 不可用或未获得授权，请检查权限和 Helper 服务状态。",
+    ),
+    "fcboardProxyRepairPortUnavailable": MessageLookupByLibrary.simpleMessage(
+      "本地代理端口未监听，已停止残留系统代理，请重新连接。",
+    ),
+    "fcboardProxyRepairTimeout": MessageLookupByLibrary.simpleMessage(
+      "连接修复超时，请重新连接；如仍失败，请复制运行日志排查。",
+    ),
+    "fcboardProxyRepairVerifyFailed": MessageLookupByLibrary.simpleMessage(
+      "修复后回读验证失败，系统代理 IP 或端口仍不匹配。",
+    ),
+    "fcboardProxyRepairWriteFailed": MessageLookupByLibrary.simpleMessage(
+      "写入设备系统代理设置失败。",
+    ),
+    "fcboardProxySelectionFailed": MessageLookupByLibrary.simpleMessage(
+      "节点选择未生效，请重新选择节点。",
+    ),
+    "fcboardProxyStatusClientDisabled": MessageLookupByLibrary.simpleMessage(
+      "客户端系统代理设置未开启",
+    ),
+    "fcboardProxyStatusMismatch": MessageLookupByLibrary.simpleMessage(
+      "系统代理 IP 或端口与客户端不一致",
+    ),
+    "fcboardProxyStatusPortUnavailable": MessageLookupByLibrary.simpleMessage(
+      "本地代理端口未监听",
+    ),
+    "fcboardProxyStatusReadFailed": MessageLookupByLibrary.simpleMessage(
+      "无法读取系统代理状态",
+    ),
+    "fcboardProxyStatusSource": MessageLookupByLibrary.simpleMessage("系统来源"),
+    "fcboardProxyStatusStale": MessageLookupByLibrary.simpleMessage(
+      "代理核心已停止，但系统仍残留代理设置",
+    ),
+    "fcboardProxyStatusSystemDisabled": MessageLookupByLibrary.simpleMessage(
+      "设备系统代理未开启",
+    ),
+    "fcboardProxyStatusTunActive": MessageLookupByLibrary.simpleMessage(
+      "TUN 已生效，无需开启系统代理",
+    ),
+    "fcboardPurchasePlan": MessageLookupByLibrary.simpleMessage("购买套餐"),
+    "fcboardPurchaseSubscription": MessageLookupByLibrary.simpleMessage("购买套餐"),
+    "fcboardPurchaseSubscriptionToUse": MessageLookupByLibrary.simpleMessage(
+      "请购买套餐后使用",
+    ),
+    "fcboardPurchaseTraffic": MessageLookupByLibrary.simpleMessage("购买流量"),
+    "fcboardQrAuthorizeConfirm": MessageLookupByLibrary.simpleMessage("确认登录"),
+    "fcboardQrAuthorizeFailed": MessageLookupByLibrary.simpleMessage(
+      "授权失败，请重试",
+    ),
+    "fcboardQrAuthorizeMessage": MessageLookupByLibrary.simpleMessage(
+      "确认允许这台电脑或电视登录你的快猫账号吗？",
+    ),
+    "fcboardQrAuthorizeSuccess": MessageLookupByLibrary.simpleMessage(
+      "已允许设备登录",
+    ),
+    "fcboardQrAuthorizeTitle": MessageLookupByLibrary.simpleMessage("登录新设备"),
+    "fcboardQrExpired": MessageLookupByLibrary.simpleMessage("二维码已过期"),
+    "fcboardQrExpiredSemantics": MessageLookupByLibrary.simpleMessage(
+      "二维码已过期，按确认键刷新二维码",
+    ),
+    "fcboardQrExpiresIn": m23,
+    "fcboardQrGenerating": MessageLookupByLibrary.simpleMessage("正在生成二维码…"),
+    "fcboardQrInvalidCode": MessageLookupByLibrary.simpleMessage(
+      "请扫描有效的快猫电脑或电视登录二维码",
+    ),
+    "fcboardQrLoadFailed": MessageLookupByLibrary.simpleMessage("二维码加载失败"),
+    "fcboardQrLogin": MessageLookupByLibrary.simpleMessage("扫码登录"),
+    "fcboardQrLoginDescription": MessageLookupByLibrary.simpleMessage(
+      "使用已登录快猫的手机扫描并确认",
+    ),
+    "fcboardQrLoginFailed": MessageLookupByLibrary.simpleMessage("登录失败，请刷新二维码"),
+    "fcboardQrReadySemantics": m24,
+    "fcboardQrRefresh": MessageLookupByLibrary.simpleMessage("刷新二维码"),
+    "fcboardQrRefreshFailed": MessageLookupByLibrary.simpleMessage(
+      "二维码刷新失败，请稍后重试",
+    ),
+    "fcboardQrScannerHint": MessageLookupByLibrary.simpleMessage(
+      "扫描电脑或电视上的登录二维码\n可双指缩放",
+    ),
+    "fcboardQrScannerTitle": MessageLookupByLibrary.simpleMessage("扫一扫登录设备"),
+    "fcboardQrUnavailable": MessageLookupByLibrary.simpleMessage("二维码不可用"),
+    "fcboardQuarterlyPayment": MessageLookupByLibrary.simpleMessage("季付"),
+    "fcboardRecharge": MessageLookupByLibrary.simpleMessage("充值"),
+    "fcboardRechargeAmount": MessageLookupByLibrary.simpleMessage("充值金额"),
+    "fcboardRechargeBalance": MessageLookupByLibrary.simpleMessage("余额充值"),
+    "fcboardRechargeBalanceTip": MessageLookupByLibrary.simpleMessage(
+      "充值金额将进入账户余额，可用于购买套餐或支付订单。",
+    ),
+    "fcboardRechargeBonus": MessageLookupByLibrary.simpleMessage("充值奖励"),
+    "fcboardRechargeNow": MessageLookupByLibrary.simpleMessage("立即充值"),
+    "fcboardRedeemFailed": MessageLookupByLibrary.simpleMessage("兑换失败"),
+    "fcboardRedeemFailedWithError": m25,
+    "fcboardRedeemNow": MessageLookupByLibrary.simpleMessage("立即兑换"),
+    "fcboardRedeemSuccess": MessageLookupByLibrary.simpleMessage("兑换成功"),
+    "fcboardRefresh": MessageLookupByLibrary.simpleMessage("刷新"),
+    "fcboardRefreshFailedHint": MessageLookupByLibrary.simpleMessage(
+      "订阅配置刷新失败，请稍后手动刷新",
+    ),
+    "fcboardRefreshStatus": MessageLookupByLibrary.simpleMessage("刷新状态"),
+    "fcboardRefundAmount": MessageLookupByLibrary.simpleMessage("退回钱包金额"),
+    "fcboardRegister": MessageLookupByLibrary.simpleMessage("注册"),
+    "fcboardRegisterFailed": MessageLookupByLibrary.simpleMessage("注册失败"),
+    "fcboardRegisterSuccess": MessageLookupByLibrary.simpleMessage(
+      "注册成功！正在跳转到登录页面...",
+    ),
+    "fcboardReleaseOfflineDevices": MessageLookupByLibrary.simpleMessage(
+      "释放离线设备",
+    ),
+    "fcboardReleaseOfflineDevicesConfirm": MessageLookupByLibrary.simpleMessage(
+      "将移除离线但仍占用名额的设备，不会影响当前设备。继续吗？",
+    ),
+    "fcboardReload": MessageLookupByLibrary.simpleMessage("重新获取"),
+    "fcboardReloadNodes": MessageLookupByLibrary.simpleMessage("重新加载"),
+    "fcboardRelogin": MessageLookupByLibrary.simpleMessage("重新登录"),
+    "fcboardRemainingBalance": MessageLookupByLibrary.simpleMessage("剩余"),
+    "fcboardRememberPassword": MessageLookupByLibrary.simpleMessage("记住密码"),
+    "fcboardRenewPlan": MessageLookupByLibrary.simpleMessage("续费套餐"),
+    "fcboardRenewToContinue": MessageLookupByLibrary.simpleMessage("请续费后继续使用"),
+    "fcboardReopen": MessageLookupByLibrary.simpleMessage("重新打开"),
+    "fcboardReopenPayment": MessageLookupByLibrary.simpleMessage("重新打开"),
+    "fcboardReopenPaymentPageTip": MessageLookupByLibrary.simpleMessage(
+      "如需重新打开，可点击下方\\\"重新打开\\\"按钮",
+    ),
+    "fcboardRepairCompleted": MessageLookupByLibrary.simpleMessage("修复完成"),
+    "fcboardReplyFailedRetry": MessageLookupByLibrary.simpleMessage(
+      "回复失败，请稍后重试",
+    ),
+    "fcboardReplyHint": MessageLookupByLibrary.simpleMessage("输入回复内容..."),
+    "fcboardResetCurrentPlanTraffic": MessageLookupByLibrary.simpleMessage(
+      "重置当前套餐流量",
+    ),
+    "fcboardResetTraffic": MessageLookupByLibrary.simpleMessage("重置流量"),
+    "fcboardResetTrafficByPlanCycle": MessageLookupByLibrary.simpleMessage(
+      "按套餐周期重置流量",
+    ),
+    "fcboardResetTrafficConfirmContent": MessageLookupByLibrary.simpleMessage(
+      "此操作将重置已使用的流量，但不会增加套餐时长，是否继续？",
+    ),
+    "fcboardResetTrafficDescription": MessageLookupByLibrary.simpleMessage(
+      "重置当前套餐流量",
+    ),
+    "fcboardResetTrafficInDays": m26,
+    "fcboardResetTrafficToday": MessageLookupByLibrary.simpleMessage(
+      "已用流量已在今天重置",
+    ),
+    "fcboardRetry": MessageLookupByLibrary.simpleMessage("重试"),
+    "fcboardRetryGet": MessageLookupByLibrary.simpleMessage("重新获取"),
+    "fcboardReturn": MessageLookupByLibrary.simpleMessage("返回"),
+    "fcboardReturnAfterPaymentAutoDetect": MessageLookupByLibrary.simpleMessage(
+      "3. 支付完成后返回应用，系统将自动检测",
+    ),
+    "fcboardRunDiagnosis": MessageLookupByLibrary.simpleMessage("运行自检"),
+    "fcboardRunningTime": m27,
+    "fcboardScan": MessageLookupByLibrary.simpleMessage("扫码"),
+    "fcboardSecureEncryption": MessageLookupByLibrary.simpleMessage("安全加密"),
+    "fcboardSelectPaymentMethod": MessageLookupByLibrary.simpleMessage(
+      "选择支付方式",
+    ),
+    "fcboardSelectPaymentPeriod": MessageLookupByLibrary.simpleMessage(
+      "选择购买周期",
+    ),
+    "fcboardSelectPeriod": MessageLookupByLibrary.simpleMessage("请选择购买周期"),
+    "fcboardSelectRechargeAmount": MessageLookupByLibrary.simpleMessage(
+      "选择充值金额",
+    ),
+    "fcboardSendVerificationCode": MessageLookupByLibrary.simpleMessage(
+      "发送验证码",
+    ),
+    "fcboardServerError": MessageLookupByLibrary.simpleMessage("服务器错误"),
+    "fcboardServerStatus": MessageLookupByLibrary.simpleMessage("服务器状态"),
+    "fcboardServiceAvailableCount": m28,
+    "fcboardServiceBackup": m29,
+    "fcboardServiceCheckedAt": MessageLookupByLibrary.simpleMessage("检测时间"),
+    "fcboardServiceCheckingEndpoints": MessageLookupByLibrary.simpleMessage(
+      "正在检测所有接口",
+    ),
+    "fcboardServiceCircuitRemaining": m30,
+    "fcboardServiceConnectionDegraded": MessageLookupByLibrary.simpleMessage(
+      "服务连接不稳定",
+    ),
+    "fcboardServiceDegradedTooltip": MessageLookupByLibrary.simpleMessage(
+      "业务请求出现异常，客户端正在确认本地网络和业务网关状态。",
+    ),
+    "fcboardServiceInUse": MessageLookupByLibrary.simpleMessage("正在使用"),
+    "fcboardServiceLatency": m31,
+    "fcboardServiceNetworkRestricted": MessageLookupByLibrary.simpleMessage(
+      "网络连接受限",
+    ),
+    "fcboardServiceNetworkRestrictedTooltip":
+        MessageLookupByLibrary.simpleMessage(
+          "当前网络或代理连接异常，暂时无法访问服务。请尝试更换节点；若仍未恢复，请检查 Wi-Fi、移动数据或 DNS 设置，也可运行网络诊断。",
+        ),
+    "fcboardServiceNoNetwork": MessageLookupByLibrary.simpleMessage("本地网络不可用"),
+    "fcboardServiceNoNetworkTooltip": MessageLookupByLibrary.simpleMessage(
+      "当前设备没有可用的网络连接，代理也无法正常使用。请检查 Wi-Fi、移动数据或有线网络。",
+    ),
+    "fcboardServiceOfflineCacheMode": MessageLookupByLibrary.simpleMessage(
+      "离线缓存模式",
+    ),
+    "fcboardServiceOfflineCacheTooltip": MessageLookupByLibrary.simpleMessage(
+      "本地网络正常，但暂时无法连接业务服务器。当前代理可继续使用已缓存的订阅和节点，登录、套餐、支付等功能可能暂不可用。网络或网关恢复后会自动退出离线缓存模式。",
+    ),
+    "fcboardServicePrimary": MessageLookupByLibrary.simpleMessage("主接口"),
+    "fcboardServiceRecovering": MessageLookupByLibrary.simpleMessage("正在恢复连接"),
+    "fcboardServiceRecoveringTooltip": MessageLookupByLibrary.simpleMessage(
+      "网络已恢复，客户端正在重新确认业务网关状态。",
+    ),
+    "fcboardServiceRecoveryProgress": m32,
+    "fcboardServiceStateCircuitOpen": MessageLookupByLibrary.simpleMessage(
+      "熔断中",
+    ),
+    "fcboardServiceStateHealthy": MessageLookupByLibrary.simpleMessage("正常"),
+    "fcboardServiceStateRecovering": MessageLookupByLibrary.simpleMessage(
+      "恢复确认中",
+    ),
+    "fcboardServiceStateServerError": MessageLookupByLibrary.simpleMessage(
+      "服务异常",
+    ),
+    "fcboardServiceStateTimeout": MessageLookupByLibrary.simpleMessage("连接超时"),
+    "fcboardServiceStateUnavailable": MessageLookupByLibrary.simpleMessage(
+      "不可用",
+    ),
+    "fcboardServiceStateUnknown": MessageLookupByLibrary.simpleMessage("待检测"),
+    "fcboardServiceStateUnreachable": MessageLookupByLibrary.simpleMessage(
+      "无法连接",
+    ),
+    "fcboardServiceStatusSource": MessageLookupByLibrary.simpleMessage("状态来源"),
+    "fcboardServiceStatusUnavailable": MessageLookupByLibrary.simpleMessage(
+      "暂时无法获取详细状态",
+    ),
+    "fcboardServiceStatusUnsupported": MessageLookupByLibrary.simpleMessage(
+      "当前网关版本不支持详细检测",
+    ),
+    "fcboardSetup": MessageLookupByLibrary.simpleMessage("设置"),
+    "fcboardSignedConfigUnavailable": MessageLookupByLibrary.simpleMessage(
+      "没有可用的 fastcat-config-v2 签名配置，请检查网络、OSS文件和签名公钥",
+    ),
+    "fcboardSixMonthCycle": MessageLookupByLibrary.simpleMessage("6个月周期"),
+    "fcboardSmartLatencyStarted": MessageLookupByLibrary.simpleMessage(
+      "已开始智能测速",
+    ),
+    "fcboardSmartRouting": MessageLookupByLibrary.simpleMessage("智能分流"),
+    "fcboardSoftwareSettings": MessageLookupByLibrary.simpleMessage("软件设置"),
+    "fcboardSpeedLimit": MessageLookupByLibrary.simpleMessage("限速"),
+    "fcboardStartNewPeriod": MessageLookupByLibrary.simpleMessage("开启新周期"),
+    "fcboardStartProxy": MessageLookupByLibrary.simpleMessage("启动代理"),
+    "fcboardStartup": MessageLookupByLibrary.simpleMessage("自启动"),
+    "fcboardStartupDescription": MessageLookupByLibrary.simpleMessage(
+      "开机启动与自动连接代理",
+    ),
+    "fcboardStop": MessageLookupByLibrary.simpleMessage("停止"),
+    "fcboardStopProxy": MessageLookupByLibrary.simpleMessage("停止代理"),
+    "fcboardStreamingAccessible": MessageLookupByLibrary.simpleMessage("可访问"),
+    "fcboardStreamingAccessibleCount": MessageLookupByLibrary.simpleMessage(
+      "可访问服务",
+    ),
+    "fcboardStreamingBlocked": MessageLookupByLibrary.simpleMessage("IP 被平台限制"),
+    "fcboardStreamingCancelled": MessageLookupByLibrary.simpleMessage("已取消"),
+    "fcboardStreamingCheck": MessageLookupByLibrary.simpleMessage("流媒体与 AI 检测"),
+    "fcboardStreamingCheckSubtitle": MessageLookupByLibrary.simpleMessage(
+      "检测当前节点对常用流媒体与 AI 服务的访问状态",
+    ),
+    "fcboardStreamingChecking": MessageLookupByLibrary.simpleMessage("检测中…"),
+    "fcboardStreamingConnectFirst": MessageLookupByLibrary.simpleMessage(
+      "请先连接 VPN，流媒体与 AI 检测必须通过当前节点进行。",
+    ),
+    "fcboardStreamingConnected": MessageLookupByLibrary.simpleMessage(
+      "VPN 已连接",
+    ),
+    "fcboardStreamingCopyReport": MessageLookupByLibrary.simpleMessage("复制报告"),
+    "fcboardStreamingCurrentNode": MessageLookupByLibrary.simpleMessage("当前节点"),
+    "fcboardStreamingDisclaimer": MessageLookupByLibrary.simpleMessage(
+      "检测结果基于当前节点对服务接口和公开页面的访问情况，仅供参考；服务策略、账号地区、登录状态和版权限制都可能影响实际使用。",
+    ),
+    "fcboardStreamingDisconnected": MessageLookupByLibrary.simpleMessage(
+      "VPN 已断开，当前检测结果已失效。",
+    ),
+    "fcboardStreamingError": MessageLookupByLibrary.simpleMessage("检测失败"),
+    "fcboardStreamingExitRegion": MessageLookupByLibrary.simpleMessage("出口地区"),
+    "fcboardStreamingNodeChanged": MessageLookupByLibrary.simpleMessage(
+      "检测期间节点发生变化，当前结果已失效，请重新检测。",
+    ),
+    "fcboardStreamingNodeUnavailable": MessageLookupByLibrary.simpleMessage(
+      "暂时无法获取当前节点，请稍后重试。",
+    ),
+    "fcboardStreamingNotConnected": MessageLookupByLibrary.simpleMessage(
+      "VPN 未连接",
+    ),
+    "fcboardStreamingPartiallyAccessible": MessageLookupByLibrary.simpleMessage(
+      "部分可用",
+    ),
+    "fcboardStreamingProgress": MessageLookupByLibrary.simpleMessage("检测进度"),
+    "fcboardStreamingReportCopied": MessageLookupByLibrary.simpleMessage(
+      "流媒体与 AI 检测报告已复制",
+    ),
+    "fcboardStreamingReportDetail": MessageLookupByLibrary.simpleMessage(
+      "判定依据",
+    ),
+    "fcboardStreamingReportSystem": MessageLookupByLibrary.simpleMessage("系统"),
+    "fcboardStreamingReportTime": MessageLookupByLibrary.simpleMessage("检测时间"),
+    "fcboardStreamingReportTitle": MessageLookupByLibrary.simpleMessage(
+      "FastCat 流媒体与 AI 检测报告",
+    ),
+    "fcboardStreamingReportVersion": MessageLookupByLibrary.simpleMessage(
+      "客户端版本",
+    ),
+    "fcboardStreamingRestricted": MessageLookupByLibrary.simpleMessage("地区受限"),
+    "fcboardStreamingResults": MessageLookupByLibrary.simpleMessage("检测结果"),
+    "fcboardStreamingRetest": MessageLookupByLibrary.simpleMessage("重新检测"),
+    "fcboardStreamingStart": MessageLookupByLibrary.simpleMessage("开始检测"),
+    "fcboardStreamingSummary": MessageLookupByLibrary.simpleMessage("检测汇总"),
+    "fcboardStreamingSummaryAccessible": MessageLookupByLibrary.simpleMessage(
+      "确认可用",
+    ),
+    "fcboardStreamingSummaryInconclusive": MessageLookupByLibrary.simpleMessage(
+      "异常/无法确认",
+    ),
+    "fcboardStreamingSummaryPartial": MessageLookupByLibrary.simpleMessage(
+      "部分可用",
+    ),
+    "fcboardStreamingSummaryRestricted": MessageLookupByLibrary.simpleMessage(
+      "明确受限/不可用",
+    ),
+    "fcboardStreamingSummaryVerification": MessageLookupByLibrary.simpleMessage(
+      "需要验证",
+    ),
+    "fcboardStreamingTimeout": MessageLookupByLibrary.simpleMessage("检测超时"),
+    "fcboardStreamingUnavailable": MessageLookupByLibrary.simpleMessage("不可访问"),
+    "fcboardStreamingUncertain": MessageLookupByLibrary.simpleMessage("无法确认"),
+    "fcboardStreamingUnknown": MessageLookupByLibrary.simpleMessage("未知"),
+    "fcboardStreamingVerificationRequired":
+        MessageLookupByLibrary.simpleMessage("需要浏览器验证"),
+    "fcboardStreamingVisit": MessageLookupByLibrary.simpleMessage("访问"),
+    "fcboardSubmitOrder": MessageLookupByLibrary.simpleMessage("提交订单"),
+    "fcboardSubmitTicket": MessageLookupByLibrary.simpleMessage("提交工单"),
+    "fcboardSubmitting": MessageLookupByLibrary.simpleMessage("提交中..."),
+    "fcboardSubscription": MessageLookupByLibrary.simpleMessage("订阅"),
+    "fcboardSubscriptionCopied": MessageLookupByLibrary.simpleMessage(
+      "订阅链接已复制到剪贴板",
+    ),
+    "fcboardSubscriptionExpired": MessageLookupByLibrary.simpleMessage("订阅已过期"),
+    "fcboardSubscriptionHasExpired": MessageLookupByLibrary.simpleMessage(
+      "订阅已过期",
+    ),
+    "fcboardSubscriptionHealth": MessageLookupByLibrary.simpleMessage("订阅状态"),
+    "fcboardSubscriptionInfo": MessageLookupByLibrary.simpleMessage("订阅信息"),
+    "fcboardSubscriptionLink": MessageLookupByLibrary.simpleMessage("订阅链接"),
+    "fcboardSubscriptionLinkCopied": MessageLookupByLibrary.simpleMessage(
+      "订阅链接已复制到剪贴板",
+    ),
+    "fcboardSubscriptionPurchase": MessageLookupByLibrary.simpleMessage("订阅购买"),
+    "fcboardSubscriptionSlowUsingCache": MessageLookupByLibrary.simpleMessage(
+      "后端响应较慢，正在使用缓存",
+    ),
+    "fcboardSubscriptionStatus": MessageLookupByLibrary.simpleMessage("订阅状态"),
+    "fcboardSurplusAmount": MessageLookupByLibrary.simpleMessage("旧套餐折抵金额"),
+    "fcboardSwitch": MessageLookupByLibrary.simpleMessage("切换"),
+    "fcboardSyncingSubscription": MessageLookupByLibrary.simpleMessage(
+      "正在同步账号订阅信息...",
+    ),
+    "fcboardTestCurrentNode": MessageLookupByLibrary.simpleMessage("测试当前节点"),
+    "fcboardTestLatency": MessageLookupByLibrary.simpleMessage("测试延迟"),
+    "fcboardTesting": MessageLookupByLibrary.simpleMessage("测试中"),
+    "fcboardThirtySixMonthCycle": MessageLookupByLibrary.simpleMessage(
+      "36个月周期",
+    ),
+    "fcboardThreeMonthCycle": MessageLookupByLibrary.simpleMessage("3个月周期"),
+    "fcboardThreeYearPayment": MessageLookupByLibrary.simpleMessage("三年付"),
+    "fcboardTicketClosed": MessageLookupByLibrary.simpleMessage("已关闭"),
+    "fcboardTicketClosedMessage": MessageLookupByLibrary.simpleMessage("工单已关闭"),
+    "fcboardTicketDescription": MessageLookupByLibrary.simpleMessage("问题描述"),
+    "fcboardTicketDescriptionHint": MessageLookupByLibrary.simpleMessage(
+      "请详细描述你遇到的问题",
+    ),
+    "fcboardTicketDetails": MessageLookupByLibrary.simpleMessage("工单详情"),
+    "fcboardTicketPendingProcessing": MessageLookupByLibrary.simpleMessage(
+      "待处理",
+    ),
+    "fcboardTicketPendingReply": MessageLookupByLibrary.simpleMessage("待回复"),
+    "fcboardTicketReplied": MessageLookupByLibrary.simpleMessage("已回复"),
+    "fcboardTicketTitle": MessageLookupByLibrary.simpleMessage("工单标题"),
+    "fcboardTicketTitleHint": MessageLookupByLibrary.simpleMessage("请输入工单标题"),
+    "fcboardTimeout": MessageLookupByLibrary.simpleMessage("超时"),
+    "fcboardTokenExpiredContent": MessageLookupByLibrary.simpleMessage(
+      "您的登录状态已过期，请重新登录以继续使用。",
+    ),
+    "fcboardTokenExpiredTitle": MessageLookupByLibrary.simpleMessage("登录已过期"),
+    "fcboardToolsSettings": MessageLookupByLibrary.simpleMessage("工具设置"),
+    "fcboardTotal": MessageLookupByLibrary.simpleMessage("总计"),
+    "fcboardTotalTraffic": MessageLookupByLibrary.simpleMessage("总计"),
+    "fcboardTraffic": MessageLookupByLibrary.simpleMessage("流量"),
+    "fcboardTrafficDetails": MessageLookupByLibrary.simpleMessage("流量明细"),
+    "fcboardTrafficExhausted": MessageLookupByLibrary.simpleMessage("流量已用完"),
+    "fcboardTrafficExhaustedRenewConfirmContent":
+        MessageLookupByLibrary.simpleMessage(
+          "续费套餐不会立即重置流量，如需立即使用可以重置流量或更换套餐，是否继续？",
+        ),
+    "fcboardTrafficLogHint": MessageLookupByLibrary.simpleMessage(
+      "仅显示近一个月的流量明细",
+    ),
+    "fcboardTrafficReminder": MessageLookupByLibrary.simpleMessage("流量使用邮件提醒"),
+    "fcboardTrafficUsedUp": MessageLookupByLibrary.simpleMessage("流量已用完"),
+    "fcboardTunAllTraffic": MessageLookupByLibrary.simpleMessage("全流量代理"),
+    "fcboardTunAllTrafficDescription": MessageLookupByLibrary.simpleMessage(
+      "捕获所有应用的网络流量，无需单独配置。",
+    ),
+    "fcboardTunEnabled": MessageLookupByLibrary.simpleMessage("TUN已启用"),
+    "fcboardTunGlobalRecommendation": MessageLookupByLibrary.simpleMessage(
+      "备用方案：全局 + TUN，规则模式异常时使用",
+    ),
+    "fcboardTunModeDescription": MessageLookupByLibrary.simpleMessage(
+      "TUN 模式通过虚拟网络接口实现更完整的应用流量代理。",
+    ),
+    "fcboardTunModeTitle": MessageLookupByLibrary.simpleMessage("TUN 模式"),
+    "fcboardTunPerformance": MessageLookupByLibrary.simpleMessage("性能优化"),
+    "fcboardTunPerformanceDescription": MessageLookupByLibrary.simpleMessage(
+      "减少代理层级，提升网络访问速度。",
+    ),
+    "fcboardTunRecommendedUsage": MessageLookupByLibrary.simpleMessage(
+      "推荐使用方式",
+    ),
+    "fcboardTunRuleRecommendation": MessageLookupByLibrary.simpleMessage(
+      "日常使用：规则 + TUN，智能分流且性能最佳",
+    ),
+    "fcboardTunTransparentProxy": MessageLookupByLibrary.simpleMessage("透明代理"),
+    "fcboardTunTransparentProxyDescription":
+        MessageLookupByLibrary.simpleMessage("应用无需额外设置即可使用代理，兼容性更好。"),
+    "fcboardTwelveMonthCycle": MessageLookupByLibrary.simpleMessage("12个月周期"),
+    "fcboardTwentyFourMonthCycle": MessageLookupByLibrary.simpleMessage(
+      "24个月周期",
+    ),
+    "fcboardTwoYearPayment": MessageLookupByLibrary.simpleMessage("两年付"),
+    "fcboardUnauthorizedAccess": MessageLookupByLibrary.simpleMessage(
+      "未授权访问，请先登录",
+    ),
+    "fcboardUnknownErrorRetry": MessageLookupByLibrary.simpleMessage(
+      "未知错误，请重试",
+    ),
+    "fcboardUnknownPeriod": MessageLookupByLibrary.simpleMessage("未知周期"),
+    "fcboardUnknownPlan": MessageLookupByLibrary.simpleMessage("未知套餐"),
+    "fcboardUnknownUser": MessageLookupByLibrary.simpleMessage("未知用户"),
+    "fcboardUnlimited": MessageLookupByLibrary.simpleMessage("不限速"),
+    "fcboardUnlimitedSpeed": MessageLookupByLibrary.simpleMessage("不限速"),
+    "fcboardUnselected": MessageLookupByLibrary.simpleMessage("未选择"),
+    "fcboardUnsupportedCouponType": MessageLookupByLibrary.simpleMessage(
+      "不支持的优惠券类型",
+    ),
+    "fcboardUpdateContent": MessageLookupByLibrary.simpleMessage("更新内容："),
+    "fcboardUpdateLater": MessageLookupByLibrary.simpleMessage("稍后更新"),
+    "fcboardUpdateNodes": MessageLookupByLibrary.simpleMessage("更新节点"),
+    "fcboardUpdateNow": MessageLookupByLibrary.simpleMessage("立即更新"),
+    "fcboardUpdateSubscriptionRegularly": MessageLookupByLibrary.simpleMessage(
+      "定期更新订阅获取最新节点",
+    ),
+    "fcboardUploadImage": MessageLookupByLibrary.simpleMessage("上传图片"),
+    "fcboardUsageInstructions": MessageLookupByLibrary.simpleMessage("使用说明"),
+    "fcboardUseBalance": MessageLookupByLibrary.simpleMessage("使用余额"),
+    "fcboardUsed": MessageLookupByLibrary.simpleMessage("已用"),
+    "fcboardUsedTraffic": MessageLookupByLibrary.simpleMessage("已用"),
+    "fcboardValidatingConfigFormat": MessageLookupByLibrary.simpleMessage(
+      "验证配置格式",
+    ),
+    "fcboardValidationFailed": MessageLookupByLibrary.simpleMessage("验证失败"),
+    "fcboardValidityPeriod": MessageLookupByLibrary.simpleMessage("有效期"),
+    "fcboardVerify": MessageLookupByLibrary.simpleMessage("核验"),
+    "fcboardVeryPoor": MessageLookupByLibrary.simpleMessage("很差"),
+    "fcboardWaitingForPayment": MessageLookupByLibrary.simpleMessage("正在等待支付"),
+    "fcboardWaitingPaymentCompletion": MessageLookupByLibrary.simpleMessage(
+      "等待支付完成",
+    ),
+    "fcboardWalletBalance": MessageLookupByLibrary.simpleMessage("钱包余额"),
+    "fcboardWithdrawAmount": MessageLookupByLibrary.simpleMessage("提现金额"),
+    "fcboardWithdrawAmountExceeded": m33,
+    "fcboardYearlyPayment": MessageLookupByLibrary.simpleMessage("年付"),
     "fidelityScheme": MessageLookupByLibrary.simpleMessage("高保真"),
     "file": MessageLookupByLibrary.simpleMessage("文件"),
     "fileDesc": MessageLookupByLibrary.simpleMessage("直接上传配置文件"),
@@ -574,7 +2126,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "logoutConfirmMsg": MessageLookupByLibrary.simpleMessage(
       "确定要退出当前账户吗？退出后需要重新登录。",
     ),
-    "logoutFailed": m7,
+    "logoutFailed": m34,
     "logs": MessageLookupByLibrary.simpleMessage("日志"),
     "logsCleared": MessageLookupByLibrary.simpleMessage("日志和请求记录已清空"),
     "logsDesc": MessageLookupByLibrary.simpleMessage("日志捕获记录"),
@@ -582,7 +2134,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "loopback": MessageLookupByLibrary.simpleMessage("回环解锁工具"),
     "loopbackDesc": MessageLookupByLibrary.simpleMessage("用于UWP回环解锁"),
     "loose": MessageLookupByLibrary.simpleMessage("宽松"),
-    "maxTransferable": m8,
+    "macTunFirstAuthorization": MessageLookupByLibrary.simpleMessage(
+      "首次启用 TUN 需要管理员验证。",
+    ),
+    "maxTransferable": m35,
     "memoryInfo": MessageLookupByLibrary.simpleMessage("内存信息"),
     "messageTest": MessageLookupByLibrary.simpleMessage("消息测试"),
     "messageTestTip": MessageLookupByLibrary.simpleMessage("这是一条消息。"),
@@ -627,8 +2182,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "notConnected": MessageLookupByLibrary.simpleMessage("未连接"),
     "notSelectedTip": MessageLookupByLibrary.simpleMessage("当前代理组无法选中"),
     "nullProfileDesc": MessageLookupByLibrary.simpleMessage("没有配置文件,请先添加配置文件"),
-    "nullTip": m9,
-    "numberTip": m10,
+    "nullTip": m36,
+    "numberTip": m37,
     "officialWebsite": MessageLookupByLibrary.simpleMessage("官网"),
     "oneColumn": MessageLookupByLibrary.simpleMessage("一列"),
     "onlineSupport": MessageLookupByLibrary.simpleMessage("在线客服"),
@@ -651,7 +2206,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "连接错误",
     ),
     "onlineSupportDisconnected": MessageLookupByLibrary.simpleMessage("已断开"),
-    "onlineSupportGetMessagesFailed": m11,
+    "onlineSupportGetMessagesFailed": m38,
     "onlineSupportInputHint": MessageLookupByLibrary.simpleMessage(
       "请输入您的问题...",
     ),
@@ -659,7 +2214,7 @@ class MessageLookup extends MessageLookupByLibrary {
       "暂无消息，发送消息开始咨询",
     ),
     "onlineSupportSelectImages": MessageLookupByLibrary.simpleMessage("选择图片"),
-    "onlineSupportSelectImagesFailed": m12,
+    "onlineSupportSelectImagesFailed": m39,
     "onlineSupportSend": MessageLookupByLibrary.simpleMessage("发送"),
     "onlineSupportSendImage": MessageLookupByLibrary.simpleMessage("发送图片"),
     "onlineSupportSendMessageFailed": MessageLookupByLibrary.simpleMessage(
@@ -672,8 +2227,8 @@ class MessageLookup extends MessageLookupByLibrary {
     "onlineSupportTokenNotFound": MessageLookupByLibrary.simpleMessage(
       "未找到认证token",
     ),
-    "onlineSupportUnsupportedHttpMethod": m13,
-    "onlineSupportUploadFailed": m14,
+    "onlineSupportUnsupportedHttpMethod": m40,
+    "onlineSupportUploadFailed": m41,
     "onlineSupportWebSocketConfigNotFound":
         MessageLookupByLibrary.simpleMessage("在线客服WebSocket配置未找到，请检查配置"),
     "onlyIcon": MessageLookupByLibrary.simpleMessage("仅图标"),
@@ -684,8 +2239,8 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "openWebFailed": MessageLookupByLibrary.simpleMessage("打开网页失败，请手动访问网页版"),
     "options": MessageLookupByLibrary.simpleMessage("选项"),
-    "orderAmount": m15,
-    "orderNumber": m16,
+    "orderAmount": m42,
+    "orderNumber": m43,
     "other": MessageLookupByLibrary.simpleMessage("其他"),
     "otherContributors": MessageLookupByLibrary.simpleMessage("其他贡献者"),
     "outboundMode": MessageLookupByLibrary.simpleMessage("出站模式"),
@@ -695,7 +2250,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "overrideDnsDesc": MessageLookupByLibrary.simpleMessage("开启后将覆盖配置中的DNS选项"),
     "overrideInvalidTip": MessageLookupByLibrary.simpleMessage("在脚本模式下不生效"),
     "overrideOriginRules": MessageLookupByLibrary.simpleMessage("覆盖原始规则"),
-    "pageNumber": m17,
+    "pageNumber": m44,
     "palette": MessageLookupByLibrary.simpleMessage("调色板"),
     "password": MessageLookupByLibrary.simpleMessage("密码"),
     "passwordMin8Chars": MessageLookupByLibrary.simpleMessage("密码至少需要8位字符"),
@@ -759,7 +2314,7 @@ class MessageLookup extends MessageLookupByLibrary {
     ),
     "port": MessageLookupByLibrary.simpleMessage("端口"),
     "portConflictTip": MessageLookupByLibrary.simpleMessage("请输入不同的端口"),
-    "portTip": m18,
+    "portTip": m45,
     "preferH3Desc": MessageLookupByLibrary.simpleMessage("优先使用DOH的http/3"),
     "pressKeyboard": MessageLookupByLibrary.simpleMessage("请按下按键"),
     "preview": MessageLookupByLibrary.simpleMessage("预览"),
@@ -812,7 +2367,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "registerSuccessSaveCredentials": MessageLookupByLibrary.simpleMessage(
       "注册成功 - 保存凭据:",
     ),
-    "registrationFailed": m19,
+    "registrationFailed": m46,
     "rememberPassword": MessageLookupByLibrary.simpleMessage("记起密码了？"),
     "remote": MessageLookupByLibrary.simpleMessage("远程"),
     "remoteBackupDesc": MessageLookupByLibrary.simpleMessage("备份数据到WebDAV"),
@@ -853,10 +2408,10 @@ class MessageLookup extends MessageLookupByLibrary {
     "selectAll": MessageLookupByLibrary.simpleMessage("全选"),
     "selectTheme": MessageLookupByLibrary.simpleMessage("选择主题"),
     "selected": MessageLookupByLibrary.simpleMessage("已选择"),
-    "selectedCountTitle": m20,
+    "selectedCountTitle": m47,
     "sendCodeFailed": MessageLookupByLibrary.simpleMessage("发送验证码失败"),
     "sendVerificationCode": MessageLookupByLibrary.simpleMessage("发送验证码"),
-    "sendVerificationCodeFailed": m21,
+    "sendVerificationCodeFailed": m48,
     "setNewPassword": MessageLookupByLibrary.simpleMessage("设置新密码"),
     "settings": MessageLookupByLibrary.simpleMessage("设置"),
     "show": MessageLookupByLibrary.simpleMessage("显示窗口"),
@@ -880,7 +2435,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "subRule": MessageLookupByLibrary.simpleMessage("子规则"),
     "submit": MessageLookupByLibrary.simpleMessage("提交"),
     "subscriptionExpired": MessageLookupByLibrary.simpleMessage("订阅已过期"),
-    "subscriptionExpiredDetail": m22,
+    "subscriptionExpiredDetail": m49,
     "subscriptionExpiresToday": MessageLookupByLibrary.simpleMessage("订阅今日过期"),
     "subscriptionExpiresTodayDetail": MessageLookupByLibrary.simpleMessage(
       "套餐将在今日过期，请立即续费以免影响使用",
@@ -888,7 +2443,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "subscriptionExpiringInDays": MessageLookupByLibrary.simpleMessage(
       "订阅即将过期",
     ),
-    "subscriptionExpiringInDaysDetail": m23,
+    "subscriptionExpiringInDaysDetail": m50,
     "subscriptionImportFailed": MessageLookupByLibrary.simpleMessage("订阅导入失败"),
     "subscriptionImportSuccess": MessageLookupByLibrary.simpleMessage("订阅导入成功"),
     "subscriptionNoSubscription": MessageLookupByLibrary.simpleMessage("无订阅套餐"),
@@ -908,7 +2463,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "subscriptionUpdateFailed": MessageLookupByLibrary.simpleMessage("订阅更新失败"),
     "subscriptionUpdateSuccess": MessageLookupByLibrary.simpleMessage("订阅更新成功"),
     "subscriptionValid": MessageLookupByLibrary.simpleMessage("订阅有效"),
-    "subscriptionValidDetail": m24,
+    "subscriptionValidDetail": m51,
     "switchTheme": MessageLookupByLibrary.simpleMessage("切换主题"),
     "sync": MessageLookupByLibrary.simpleMessage("同步"),
     "system": MessageLookupByLibrary.simpleMessage("系统"),
@@ -936,22 +2491,36 @@ class MessageLookup extends MessageLookupByLibrary {
     "tools": MessageLookupByLibrary.simpleMessage("工具"),
     "totalCommission": MessageLookupByLibrary.simpleMessage("累计佣金"),
     "totalInvites": MessageLookupByLibrary.simpleMessage("总邀请数"),
-    "totalRecords": m25,
+    "totalRecords": m52,
     "tproxyPort": MessageLookupByLibrary.simpleMessage("Tproxy端口"),
     "trafficUsage": MessageLookupByLibrary.simpleMessage("流量统计"),
     "transfer": MessageLookupByLibrary.simpleMessage("划转"),
     "transferAmount": MessageLookupByLibrary.simpleMessage("划转金额"),
-    "transferAmountExceeded": m26,
-    "transferFailed": m27,
+    "transferAmountExceeded": m53,
+    "transferFailed": m54,
     "transferNote": MessageLookupByLibrary.simpleMessage("划转到钱包的余额可以抵扣app内消费"),
     "transferSuccess": MessageLookupByLibrary.simpleMessage("划转成功！"),
-    "transferSuccessMsg": m28,
+    "transferSuccessMsg": m55,
     "transferToWallet": MessageLookupByLibrary.simpleMessage("划转到钱包"),
     "transferring": MessageLookupByLibrary.simpleMessage("正在划转..."),
     "trayDisconnect": MessageLookupByLibrary.simpleMessage("断开连接"),
     "trayStartConnection": MessageLookupByLibrary.simpleMessage("启动连接"),
     "tun": MessageLookupByLibrary.simpleMessage("虚拟网卡（TUN）"),
-    "tunDesc": MessageLookupByLibrary.simpleMessage("仅在管理员模式生效"),
+    "tunAuthorizationCancelled": MessageLookupByLibrary.simpleMessage(
+      "已取消 TUN 授权",
+    ),
+    "tunDesc": MessageLookupByLibrary.simpleMessage("需管理员身份验证"),
+    "tunPrivilegesIneffective": MessageLookupByLibrary.simpleMessage(
+      "内核重启后仍无 TUN 权限。",
+    ),
+    "tunReadOnly": MessageLookupByLibrary.simpleMessage(
+      "内核位于只读文件系统，无法设置 TUN 权限。",
+    ),
+    "tunSetupFailed": MessageLookupByLibrary.simpleMessage("设置 TUN 权限失败。"),
+    "tunSystemDenied": MessageLookupByLibrary.simpleMessage("系统策略阻止设置 TUN 权限。"),
+    "tunToolsMissing": MessageLookupByLibrary.simpleMessage(
+      "缺少 TUN 授权工具，请安装 sudo 和 libcap 工具。",
+    ),
     "twoColumns": MessageLookupByLibrary.simpleMessage("两列"),
     "unableToUpdateCurrentProfileDesc": MessageLookupByLibrary.simpleMessage(
       "无法更新当前配置文件",
@@ -965,15 +2534,15 @@ class MessageLookup extends MessageLookupByLibrary {
     "updateCheckAllServersUnavailable": MessageLookupByLibrary.simpleMessage(
       "所有配置的更新服务器都不可用",
     ),
-    "updateCheckCurrentVersion": m29,
-    "updateCheckForceUpdate": m30,
+    "updateCheckCurrentVersion": m56,
+    "updateCheckForceUpdate": m57,
     "updateCheckMustUpdate": MessageLookupByLibrary.simpleMessage("必须更新"),
-    "updateCheckNewVersionFound": m31,
+    "updateCheckNewVersionFound": m58,
     "updateCheckNoServerUrlsConfigured": MessageLookupByLibrary.simpleMessage(
       "未配置任何更新服务器URL，请检查配置",
     ),
     "updateCheckReleaseNotes": MessageLookupByLibrary.simpleMessage("更新内容："),
-    "updateCheckServerError": m32,
+    "updateCheckServerError": m59,
     "updateCheckServerTemporarilyUnavailable":
         MessageLookupByLibrary.simpleMessage("服务器暂时不可用，请稍后重试"),
     "updateCheckServerUrlNotConfigured": MessageLookupByLibrary.simpleMessage(
@@ -984,7 +2553,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "upload": MessageLookupByLibrary.simpleMessage("上传"),
     "url": MessageLookupByLibrary.simpleMessage("URL"),
     "urlDesc": MessageLookupByLibrary.simpleMessage("通过URL获取配置文件"),
-    "urlTip": m33,
+    "urlTip": m60,
     "useHosts": MessageLookupByLibrary.simpleMessage("使用Hosts"),
     "useSystemHosts": MessageLookupByLibrary.simpleMessage("使用系统Hosts"),
     "userCenter": MessageLookupByLibrary.simpleMessage("个人中心"),
@@ -999,7 +2568,7 @@ class MessageLookup extends MessageLookupByLibrary {
     "verificationCodeSentCheckEmail": MessageLookupByLibrary.simpleMessage(
       "验证码已发送，请查收邮箱",
     ),
-    "verificationCodeSentTo": m34,
+    "verificationCodeSentTo": m61,
     "vibrantScheme": MessageLookupByLibrary.simpleMessage("活力"),
     "view": MessageLookupByLibrary.simpleMessage("查看"),
     "viewHistory": MessageLookupByLibrary.simpleMessage("查看历史记录"),
@@ -1016,8 +2585,13 @@ class MessageLookup extends MessageLookupByLibrary {
     "walletDetails": MessageLookupByLibrary.simpleMessage("钱包详情"),
     "webDAVConfiguration": MessageLookupByLibrary.simpleMessage("WebDAV配置"),
     "whitelistMode": MessageLookupByLibrary.simpleMessage("白名单模式"),
+    "windowsTunAdapterDown": MessageLookupByLibrary.simpleMessage("TUN 网卡未启动"),
+    "windowsTunAuthorization": MessageLookupByLibrary.simpleMessage(
+      "TUN 需要管理员授权",
+    ),
     "withdraw": MessageLookupByLibrary.simpleMessage("提现"),
     "withdrawAccount": MessageLookupByLibrary.simpleMessage("提现账号"),
+    "withdrawAlipay": MessageLookupByLibrary.simpleMessage("支付宝"),
     "withdrawCommission": MessageLookupByLibrary.simpleMessage("提现佣金"),
     "withdrawMethod": MessageLookupByLibrary.simpleMessage("提现方式"),
     "withdrawRequestSubmitted": MessageLookupByLibrary.simpleMessage("提现申请已提交"),
@@ -1025,1506 +2599,13 @@ class MessageLookup extends MessageLookupByLibrary {
       "提现申请已提交，请等待审核",
     ),
     "withdrawSubmissionFailed": MessageLookupByLibrary.simpleMessage("提交失败"),
-    "withdrawSubmissionFailedWithError": m35,
+    "withdrawSubmissionFailedWithError": m62,
     "withdrawSubmissionNote": MessageLookupByLibrary.simpleMessage(
       "提现申请将通过工单系统提交，请等待管理员审核。",
     ),
-    "withdrawableAmount": m36,
+    "withdrawWechat": MessageLookupByLibrary.simpleMessage("微信支付"),
+    "withdrawableAmount": m63,
     "withdrawalAvailable": MessageLookupByLibrary.simpleMessage("可用佣金可申请提现"),
-    "xboard": MessageLookupByLibrary.simpleMessage("首页"),
-    "xboard24HourCustomerService": MessageLookupByLibrary.simpleMessage(
-      "24小时客服支持",
-    ),
-    "xboardAccountBalance": MessageLookupByLibrary.simpleMessage("余额"),
-    "xboardAccountBanned": MessageLookupByLibrary.simpleMessage("账号已封禁"),
-    "xboardAccountBannedDetail": MessageLookupByLibrary.simpleMessage(
-      "当前账号已被封禁，请联系客服处理。",
-    ),
-    "xboardAccountInfo": MessageLookupByLibrary.simpleMessage("我的账号"),
-    "xboardAccountLogin": MessageLookupByLibrary.simpleMessage("账号登录"),
-    "xboardAccountManagement": MessageLookupByLibrary.simpleMessage("账号管理"),
-    "xboardActualPaidAmount": MessageLookupByLibrary.simpleMessage("应付金额"),
-    "xboardAddLinkToConfig": MessageLookupByLibrary.simpleMessage(
-      "在配置文件中添加此订阅链接",
-    ),
-    "xboardAddingToConfigList": MessageLookupByLibrary.simpleMessage("添加到配置列表"),
-    "xboardAfterPurchasingPlan": MessageLookupByLibrary.simpleMessage(
-      "购买套餐后您将享受：",
-    ),
-    "xboardApiUrlNotConfigured": MessageLookupByLibrary.simpleMessage(
-      "API地址未配置",
-    ),
-    "xboardAutoCheckEvery5Seconds": MessageLookupByLibrary.simpleMessage(
-      "系统每5秒自动检查一次，支付完成后会自动跳转",
-    ),
-    "xboardAutoDetectPaymentStatus": MessageLookupByLibrary.simpleMessage(
-      "自动检测支付状态",
-    ),
-    "xboardAutoOpeningPaymentPage": MessageLookupByLibrary.simpleMessage(
-      "正在自动打开支付页面，完成支付后请返回应用",
-    ),
-    "xboardAutoRenewal": MessageLookupByLibrary.simpleMessage("自动续费"),
-    "xboardAutoRenewalDescription": MessageLookupByLibrary.simpleMessage(
-      "套餐到期前将使用账户余额自动续费，请确保余额充足。",
-    ),
-    "xboardAutoRenewalDisabled": MessageLookupByLibrary.simpleMessage(
-      "自动续费已关闭",
-    ),
-    "xboardAutoRenewalEnabled": MessageLookupByLibrary.simpleMessage("自动续费已开启"),
-    "xboardAutoRenewalNoPlan": MessageLookupByLibrary.simpleMessage(
-      "购买套餐后可开启自动续费。",
-    ),
-    "xboardAutoRenewalUpdateFailed": MessageLookupByLibrary.simpleMessage(
-      "自动续费设置更新失败，请稍后重试",
-    ),
-    "xboardAutoRunDescription": MessageLookupByLibrary.simpleMessage(
-      "应用打开自动连接代理",
-    ),
-    "xboardAutoTesting": MessageLookupByLibrary.simpleMessage("自动测试中"),
-    "xboardBack": MessageLookupByLibrary.simpleMessage("返回"),
-    "xboardBalancePay": MessageLookupByLibrary.simpleMessage("余额支付"),
-    "xboardBalanceWithAmount": m37,
-    "xboardBrowserNotOpenedTip": MessageLookupByLibrary.simpleMessage(
-      "如果浏览器未自动打开，可以点击\\\"重新打开\\\"或复制链接手动打开",
-    ),
-    "xboardBusinessApiLabel": m38,
-    "xboardBuyMoreTrafficOrUpgrade": MessageLookupByLibrary.simpleMessage(
-      "请购买更多流量或升级套餐",
-    ),
-    "xboardBuyNow": MessageLookupByLibrary.simpleMessage("立即购买"),
-    "xboardBuyPlan": MessageLookupByLibrary.simpleMessage("购买套餐"),
-    "xboardBuyoutPlan": MessageLookupByLibrary.simpleMessage("买断制"),
-    "xboardCameraPermissionDenied": MessageLookupByLibrary.simpleMessage(
-      "相机权限已关闭，请在系统设置中允许 FastCat 使用相机后重试。",
-    ),
-    "xboardCameraSettingsUnavailable": MessageLookupByLibrary.simpleMessage(
-      "无法打开设置，请手动前往系统设置开启相机权限。",
-    ),
-    "xboardCameraUnavailable": MessageLookupByLibrary.simpleMessage(
-      "相机暂不可用，请检查设备后重试。",
-    ),
-    "xboardCancel": MessageLookupByLibrary.simpleMessage("取消"),
-    "xboardCancelOrder": MessageLookupByLibrary.simpleMessage("取消订单"),
-    "xboardCancelPayment": MessageLookupByLibrary.simpleMessage("取消支付"),
-    "xboardCanceling": MessageLookupByLibrary.simpleMessage("取消中..."),
-    "xboardChangePassword": MessageLookupByLibrary.simpleMessage("修改密码"),
-    "xboardCheckOrders": MessageLookupByLibrary.simpleMessage("查看订单"),
-    "xboardCheckPaymentFailed": MessageLookupByLibrary.simpleMessage(
-      "检查支付状态失败",
-    ),
-    "xboardCheckPaymentStatus": MessageLookupByLibrary.simpleMessage("检查支付状态"),
-    "xboardCheckStatus": MessageLookupByLibrary.simpleMessage("检查状态"),
-    "xboardChecking": MessageLookupByLibrary.simpleMessage("检查中"),
-    "xboardCheckingCachedSubscription": MessageLookupByLibrary.simpleMessage(
-      "离线模式，正在检查本地订阅",
-    ),
-    "xboardCheckingSubscription": MessageLookupByLibrary.simpleMessage("检查订阅"),
-    "xboardCleaningOldConfig": MessageLookupByLibrary.simpleMessage("清理旧配置"),
-    "xboardClearError": MessageLookupByLibrary.simpleMessage("清除错误"),
-    "xboardClickToCopy": MessageLookupByLibrary.simpleMessage("点击复制"),
-    "xboardClickToSetupNodes": MessageLookupByLibrary.simpleMessage("点击设置节点"),
-    "xboardCloseTicket": MessageLookupByLibrary.simpleMessage("关闭工单"),
-    "xboardCloseTicketConfirm": MessageLookupByLibrary.simpleMessage(
-      "确定要关闭此工单吗？关闭后将无法继续回复。",
-    ),
-    "xboardCommissionConfirmed": MessageLookupByLibrary.simpleMessage("已确认"),
-    "xboardCommissionIssuing": MessageLookupByLibrary.simpleMessage("发放中"),
-    "xboardCommissionOffsetAmount": MessageLookupByLibrary.simpleMessage(
-      "佣金折抵金额",
-    ),
-    "xboardCompletePaymentInBrowser": MessageLookupByLibrary.simpleMessage(
-      "2. 请在浏览器中完成支付操作",
-    ),
-    "xboardConfigDownloadFailed": MessageLookupByLibrary.simpleMessage(
-      "配置文件下载失败，请检查套餐是否正常",
-    ),
-    "xboardConfigFormatError": MessageLookupByLibrary.simpleMessage(
-      "配置文件格式错误，请联系服务提供商",
-    ),
-    "xboardConfigSaveFailed": MessageLookupByLibrary.simpleMessage(
-      "保存配置失败，请检查存储空间",
-    ),
-    "xboardConfigurationError": MessageLookupByLibrary.simpleMessage("配置错误"),
-    "xboardConfirm": MessageLookupByLibrary.simpleMessage("确定"),
-    "xboardConfirmAction": MessageLookupByLibrary.simpleMessage("确定"),
-    "xboardConfirmChange": MessageLookupByLibrary.simpleMessage("确认修改"),
-    "xboardConfirmClose": MessageLookupByLibrary.simpleMessage("确认关闭"),
-    "xboardConfirmNewPeriod": MessageLookupByLibrary.simpleMessage(
-      "确认开启下一个流量周期？",
-    ),
-    "xboardConfirmPassword": MessageLookupByLibrary.simpleMessage("确认密码"),
-    "xboardConfirmPurchase": MessageLookupByLibrary.simpleMessage("确认购买"),
-    "xboardConfirmRenewPlan": MessageLookupByLibrary.simpleMessage("确认续费套餐"),
-    "xboardConfirmResetTraffic": MessageLookupByLibrary.simpleMessage("确认重置流量"),
-    "xboardCongratulationsSubscriptionActivated":
-        MessageLookupByLibrary.simpleMessage("恭喜！您的套餐已成功购买并生效"),
-    "xboardConnectGlobalQualityNodes": MessageLookupByLibrary.simpleMessage(
-      "连接全球优质节点",
-    ),
-    "xboardConnecting": MessageLookupByLibrary.simpleMessage("正在连接"),
-    "xboardConnectionHealth": MessageLookupByLibrary.simpleMessage("连接健康"),
-    "xboardConnectionHealthSubtitle": MessageLookupByLibrary.simpleMessage(
-      "检查服务器、订阅、节点和设备状态",
-    ),
-    "xboardConnectionTimeout": MessageLookupByLibrary.simpleMessage(
-      "连接超时，请检查网络连接",
-    ),
-    "xboardContactCustomerService": MessageLookupByLibrary.simpleMessage(
-      "联系客服",
-    ),
-    "xboardCopyDiagnosticBundle": MessageLookupByLibrary.simpleMessage("复制诊断包"),
-    "xboardCopyFailed": MessageLookupByLibrary.simpleMessage("复制失败"),
-    "xboardCopyInviteCode": MessageLookupByLibrary.simpleMessage("复制邀请码"),
-    "xboardCopyInviteLink": MessageLookupByLibrary.simpleMessage("复制链接"),
-    "xboardCopyLink": MessageLookupByLibrary.simpleMessage("复制链接"),
-    "xboardCopyPaymentLink": MessageLookupByLibrary.simpleMessage("复制链接"),
-    "xboardCopySubscriptionLinkAbove": MessageLookupByLibrary.simpleMessage(
-      "复制上方的订阅链接",
-    ),
-    "xboardCoreDisconnectFailed": MessageLookupByLibrary.simpleMessage("断开失败"),
-    "xboardCoreRestoring": MessageLookupByLibrary.simpleMessage("系统 VPN 正在恢复"),
-    "xboardCoreStageCheckingHelper": MessageLookupByLibrary.simpleMessage(
-      "检查 helper",
-    ),
-    "xboardCoreStageConnected": MessageLookupByLibrary.simpleMessage("已连接"),
-    "xboardCoreStageCoreConnecting": MessageLookupByLibrary.simpleMessage(
-      "核心回连",
-    ),
-    "xboardCoreStageFailed": MessageLookupByLibrary.simpleMessage("连接失败"),
-    "xboardCoreStageHelperReady": MessageLookupByLibrary.simpleMessage(
-      "helper 已复用",
-    ),
-    "xboardCoreStageStartingService": MessageLookupByLibrary.simpleMessage(
-      "启动服务",
-    ),
-    "xboardCoreStageStopping": MessageLookupByLibrary.simpleMessage("正在断开"),
-    "xboardCoreStageTunApplying": MessageLookupByLibrary.simpleMessage(
-      "应用 TUN",
-    ),
-    "xboardCoreVerifying": MessageLookupByLibrary.simpleMessage("正在确认内核连接"),
-    "xboardCouponExpired": MessageLookupByLibrary.simpleMessage("优惠券已过期"),
-    "xboardCouponNotYetActive": MessageLookupByLibrary.simpleMessage("优惠券尚未生效"),
-    "xboardCouponOptional": MessageLookupByLibrary.simpleMessage("优惠券（可选）"),
-    "xboardCreateTicket": MessageLookupByLibrary.simpleMessage("创建工单"),
-    "xboardCreateTicketHint": MessageLookupByLibrary.simpleMessage(
-      "遇到问题可以创建工单联系客服。",
-    ),
-    "xboardCreatedAt": MessageLookupByLibrary.simpleMessage("创建时间"),
-    "xboardCreatingOrder": MessageLookupByLibrary.simpleMessage("正在创建订单"),
-    "xboardCreatingOrderPleaseWait": MessageLookupByLibrary.simpleMessage(
-      "我们正在为您创建新订单，请稍候",
-    ),
-    "xboardCreditedAmount": MessageLookupByLibrary.simpleMessage("到账金额"),
-    "xboardCurrentBalance": MessageLookupByLibrary.simpleMessage("当前余额"),
-    "xboardCurrentBusinessApi": MessageLookupByLibrary.simpleMessage("当前业务API"),
-    "xboardCurrentDomain": MessageLookupByLibrary.simpleMessage("当前域名"),
-    "xboardCurrentGateway": MessageLookupByLibrary.simpleMessage("当前网关"),
-    "xboardCurrentNode": MessageLookupByLibrary.simpleMessage("当前节点"),
-    "xboardCurrentPassword": MessageLookupByLibrary.simpleMessage("当前密码"),
-    "xboardCurrentPlanBased": MessageLookupByLibrary.simpleMessage("基于当前套餐"),
-    "xboardCurrentVersion": MessageLookupByLibrary.simpleMessage("当前版本"),
-    "xboardCustomRechargeAmount": MessageLookupByLibrary.simpleMessage(
-      "自定义充值金额",
-    ),
-    "xboardCustomerServiceLoadTimeout": MessageLookupByLibrary.simpleMessage(
-      "加载超时，请检查网络后重试",
-    ),
-    "xboardCustomerServiceNotConfigured": MessageLookupByLibrary.simpleMessage(
-      "未配置在线客服",
-    ),
-    "xboardDays": MessageLookupByLibrary.simpleMessage("天"),
-    "xboardDeductedBalance": MessageLookupByLibrary.simpleMessage("已抵扣余额"),
-    "xboardDeductibleBalance": MessageLookupByLibrary.simpleMessage("可使用余额"),
-    "xboardDeductibleDuringPayment": MessageLookupByLibrary.simpleMessage(
-      "支付时可抵扣",
-    ),
-    "xboardDeviceAutoOfflineHint": MessageLookupByLibrary.simpleMessage(
-      "离线超过30天的设备会被自动移除",
-    ),
-    "xboardDeviceCurrentDeviceLabel": MessageLookupByLibrary.simpleMessage(
-      "当前设备",
-    ),
-    "xboardDeviceExpired": MessageLookupByLibrary.simpleMessage("已过期"),
-    "xboardDeviceGatewayRelogin": MessageLookupByLibrary.simpleMessage(
-      "设备登录会话已变化，请重新登录",
-    ),
-    "xboardDeviceHealth": MessageLookupByLibrary.simpleMessage("设备状态"),
-    "xboardDeviceHistory": MessageLookupByLibrary.simpleMessage("历史设备"),
-    "xboardDeviceHistoryHint": MessageLookupByLibrary.simpleMessage(
-      "仅保留 90 天内的移除记录，超期设备将自动清理",
-    ),
-    "xboardDeviceKickedContent": MessageLookupByLibrary.simpleMessage(
-      "当前账号已在其他设备登录，本设备已断开连接。请重新登录或前往设备管理处理。",
-    ),
-    "xboardDeviceKickedTitle": MessageLookupByLibrary.simpleMessage("本设备已下线"),
-    "xboardDeviceLabelId": MessageLookupByLibrary.simpleMessage("设备标识"),
-    "xboardDeviceLabelLastIp": MessageLookupByLibrary.simpleMessage("最近 IP"),
-    "xboardDeviceLabelLastOnline": MessageLookupByLibrary.simpleMessage("最后在线"),
-    "xboardDeviceLabelOsVersion": MessageLookupByLibrary.simpleMessage("系统版本"),
-    "xboardDeviceLabelRegion": MessageLookupByLibrary.simpleMessage("归属地"),
-    "xboardDeviceLabelRevokedAt": MessageLookupByLibrary.simpleMessage("移除时间"),
-    "xboardDeviceLabelRevokedBy": MessageLookupByLibrary.simpleMessage("移除来源"),
-    "xboardDeviceManagement": MessageLookupByLibrary.simpleMessage("设备管理"),
-    "xboardDeviceNoRecords": MessageLookupByLibrary.simpleMessage("暂无设备记录"),
-    "xboardDeviceNoRecordsHint": MessageLookupByLibrary.simpleMessage(
-      "登录过的设备会显示在这里，方便你随时移除。",
-    ),
-    "xboardDeviceOffline": MessageLookupByLibrary.simpleMessage("离线"),
-    "xboardDeviceOnline": MessageLookupByLibrary.simpleMessage("在线"),
-    "xboardDeviceRemoveCurrentConfirm": MessageLookupByLibrary.simpleMessage(
-      "这台设备是当前登录设备，移除后会立即退出登录。",
-    ),
-    "xboardDeviceRemoveTitle": MessageLookupByLibrary.simpleMessage("移除设备"),
-    "xboardDeviceRemoved": MessageLookupByLibrary.simpleMessage("设备已移除"),
-    "xboardDeviceRevoked": MessageLookupByLibrary.simpleMessage("已移除"),
-    "xboardDeviceSessionRevokedContent": MessageLookupByLibrary.simpleMessage(
-      "本设备的登录权限已被移除，连接已断开。请重新登录以继续使用。",
-    ),
-    "xboardDeviceSessionRevokedTitle": MessageLookupByLibrary.simpleMessage(
-      "设备已被移除",
-    ),
-    "xboardDeviceSummary": m39,
-    "xboardDeviceUnit": m40,
-    "xboardDeviceUnknown": MessageLookupByLibrary.simpleMessage("未知"),
-    "xboardDeviceUnknownVersion": MessageLookupByLibrary.simpleMessage("未知版本"),
-    "xboardDeviceUnlimited": MessageLookupByLibrary.simpleMessage("无限制"),
-    "xboardDiagnosticBundleCopied": MessageLookupByLibrary.simpleMessage(
-      "诊断包已复制",
-    ),
-    "xboardDiagnosticBusinessServices": MessageLookupByLibrary.simpleMessage(
-      "业务服务",
-    ),
-    "xboardDiagnosticHealthyAccount": MessageLookupByLibrary.simpleMessage(
-      "账户与订阅可用",
-    ),
-    "xboardDiagnosticHealthyCore": MessageLookupByLibrary.simpleMessage(
-      "代理核心运行正常",
-    ),
-    "xboardDiagnosticHealthyGateway": MessageLookupByLibrary.simpleMessage(
-      "当前业务网关可用",
-    ),
-    "xboardDiagnosticHealthyHeartbeat": MessageLookupByLibrary.simpleMessage(
-      "设备心跳成功",
-    ),
-    "xboardDiagnosticHealthyItems": MessageLookupByLibrary.simpleMessage(
-      "正常项目",
-    ),
-    "xboardDiagnosticHealthyNodes": MessageLookupByLibrary.simpleMessage(
-      "可用代理节点",
-    ),
-    "xboardDiagnosticHealthyProxy": MessageLookupByLibrary.simpleMessage(
-      "系统代理运行端口",
-    ),
-    "xboardDiagnosticIssueCore": MessageLookupByLibrary.simpleMessage(
-      "代理核心未运行",
-    ),
-    "xboardDiagnosticIssueGateway": MessageLookupByLibrary.simpleMessage(
-      "没有可用的业务网关",
-    ),
-    "xboardDiagnosticIssueNodes": MessageLookupByLibrary.simpleMessage(
-      "没有可用的代理节点",
-    ),
-    "xboardDiagnosticIssueProxy": MessageLookupByLibrary.simpleMessage(
-      "系统代理已开启但没有运行",
-    ),
-    "xboardDiagnosticLatestNetwork": MessageLookupByLibrary.simpleMessage(
-      "最近一次网络连通性检测",
-    ),
-    "xboardDiagnosticNetworkConnectivity": MessageLookupByLibrary.simpleMessage(
-      "网络连通性",
-    ),
-    "xboardDiagnosticNetworkNotRun": MessageLookupByLibrary.simpleMessage(
-      "尚未执行网络连通性检测",
-    ),
-    "xboardDiagnosticNetworkSnapshotTime": MessageLookupByLibrary.simpleMessage(
-      "检测时间",
-    ),
-    "xboardDiagnosticNoticeGateways": MessageLookupByLibrary.simpleMessage(
-      "尚未验证的备用网关",
-    ),
-    "xboardDiagnosticNoticeTun": MessageLookupByLibrary.simpleMessage(
-      "TUN 已配置但当前未生效，流量正在使用其他代理模式",
-    ),
-    "xboardDiagnosticNotices": MessageLookupByLibrary.simpleMessage("注意项目"),
-    "xboardDiagnosticOverall": MessageLookupByLibrary.simpleMessage("总体状态"),
-    "xboardDiagnosticOverallAbnormal": MessageLookupByLibrary.simpleMessage(
-      "发现异常",
-    ),
-    "xboardDiagnosticOverallAttention": MessageLookupByLibrary.simpleMessage(
-      "基本正常，但有需要注意的项目",
-    ),
-    "xboardDiagnosticOverallHealthy": MessageLookupByLibrary.simpleMessage(
-      "正常",
-    ),
-    "xboardDiagnosticOverallServiceHealthy":
-        MessageLookupByLibrary.simpleMessage("服务与系统代理状态正常，网络连通性尚未验证"),
-    "xboardDiagnosticPlatform": MessageLookupByLibrary.simpleMessage("平台"),
-    "xboardDiagnosticProblems": MessageLookupByLibrary.simpleMessage("异常项目"),
-    "xboardDiagnosticProxyAndSystem": MessageLookupByLibrary.simpleMessage(
-      "代理与系统",
-    ),
-    "xboardDiagnosticServiceStatus": MessageLookupByLibrary.simpleMessage(
-      "服务状态",
-    ),
-    "xboardDiagnosticSuggestion": MessageLookupByLibrary.simpleMessage("建议"),
-    "xboardDiagnosticSuggestionNetwork": MessageLookupByLibrary.simpleMessage(
-      "请先检查 Wi-Fi、网线或系统网络设置，恢复网络后重新检测。",
-    ),
-    "xboardDiagnosticSuggestionNode": MessageLookupByLibrary.simpleMessage(
-      "本地网络可用，但当前节点链路异常；请切换节点后重新检测。",
-    ),
-    "xboardDiagnosticSuggestionNone": MessageLookupByLibrary.simpleMessage(
-      "当前连接工作正常，无需处理。",
-    ),
-    "xboardDiagnosticSuggestionRepair": MessageLookupByLibrary.simpleMessage(
-      "请先刷新状态或使用一键修复，然后重新检测网络并复制报告。",
-    ),
-    "xboardDiagnosticSuggestionRunNetwork":
-        MessageLookupByLibrary.simpleMessage(
-          "服务和系统代理配置正常；如需确认节点入口、TLS 和代理链路，请执行网络连通性检测。",
-        ),
-    "xboardDiagnosticSuggestionTun": MessageLookupByLibrary.simpleMessage(
-      "当前连接可以使用；只有部分应用无法使用系统代理时才需要启用 TUN。",
-    ),
-    "xboardDiagnosticSummaryTitle": MessageLookupByLibrary.simpleMessage(
-      "FastCat 诊断报告",
-    ),
-    "xboardDiagnosticsCenter": MessageLookupByLibrary.simpleMessage("诊断中心"),
-    "xboardDiagnosticsCenterSubtitle": MessageLookupByLibrary.simpleMessage(
-      "检查服务状态、代理配置和网络连通性",
-    ),
-    "xboardDisconnecting": MessageLookupByLibrary.simpleMessage("正在断开"),
-    "xboardDiscountAmount": MessageLookupByLibrary.simpleMessage("优惠金额"),
-    "xboardDiscounted": MessageLookupByLibrary.simpleMessage("已优惠"),
-    "xboardDiscountedPrice": MessageLookupByLibrary.simpleMessage("优惠后价格"),
-    "xboardDocImageUnavailable": MessageLookupByLibrary.simpleMessage(
-      "教程图片暂不可用，请参考文字步骤或联系在线客服。",
-    ),
-    "xboardDocsCenter": MessageLookupByLibrary.simpleMessage("使用文档"),
-    "xboardDownloadingConfig": MessageLookupByLibrary.simpleMessage("下载配置文件"),
-    "xboardEmail": MessageLookupByLibrary.simpleMessage("邮箱"),
-    "xboardEmailUnavailable": MessageLookupByLibrary.simpleMessage("邮箱不可用"),
-    "xboardEnableTun": MessageLookupByLibrary.simpleMessage("开启 TUN"),
-    "xboardEnjoyFastNetworkExperience": MessageLookupByLibrary.simpleMessage(
-      "享受极速网络体验",
-    ),
-    "xboardEnterAmount": MessageLookupByLibrary.simpleMessage("请输入金额"),
-    "xboardEnterCouponCode": MessageLookupByLibrary.simpleMessage("请输入优惠券代码"),
-    "xboardEnterGiftCardCode": MessageLookupByLibrary.simpleMessage(
-      "请输入礼品卡兑换码",
-    ),
-    "xboardEnterGiftCardCodeHint": MessageLookupByLibrary.simpleMessage(
-      "请输入礼品卡兑换码",
-    ),
-    "xboardEnterWithdrawAmount": MessageLookupByLibrary.simpleMessage(
-      "请输入提现金额（元）",
-    ),
-    "xboardExcellent": MessageLookupByLibrary.simpleMessage("优秀"),
-    "xboardExpiredOnDate": m41,
-    "xboardExpiresOnDate": m42,
-    "xboardExpiresOnWithDays": m43,
-    "xboardExpiryTime": MessageLookupByLibrary.simpleMessage("过期时间"),
-    "xboardFailedToCheckPaymentStatus": MessageLookupByLibrary.simpleMessage(
-      "检查支付状态失败",
-    ),
-    "xboardFailedToGetSubscriptionInfo": MessageLookupByLibrary.simpleMessage(
-      "获取订阅信息失败",
-    ),
-    "xboardFailedToOpenPaymentLink": MessageLookupByLibrary.simpleMessage(
-      "打开支付链接失败",
-    ),
-    "xboardFailedToOpenPaymentPage": MessageLookupByLibrary.simpleMessage(
-      "打开支付页面失败",
-    ),
-    "xboardFair": MessageLookupByLibrary.simpleMessage("一般"),
-    "xboardForceUpdate": MessageLookupByLibrary.simpleMessage("强制更新"),
-    "xboardForgotPassword": MessageLookupByLibrary.simpleMessage("忘记密码"),
-    "xboardGatewayApiLabel": m44,
-    "xboardGatewayCandidateCount": m45,
-    "xboardGatewayStatus": MessageLookupByLibrary.simpleMessage("网关状态"),
-    "xboardGatewayUnavailable": MessageLookupByLibrary.simpleMessage(
-      "业务网关暂不可用，请稍后重试",
-    ),
-    "xboardGetGroupLinkFailed": MessageLookupByLibrary.simpleMessage(
-      "获取群组链接失败",
-    ),
-    "xboardGettingIP": MessageLookupByLibrary.simpleMessage("获取中..."),
-    "xboardGiftCardAlreadyUsedByUser": MessageLookupByLibrary.simpleMessage(
-      "兑换失败：该礼品卡已被该用户使用",
-    ),
-    "xboardGiftCardBalanceValue": m46,
-    "xboardGiftCardCode": MessageLookupByLibrary.simpleMessage("礼品卡兑换码"),
-    "xboardGiftCardCodeLabel": MessageLookupByLibrary.simpleMessage("礼品卡码"),
-    "xboardGiftCardNotFound": MessageLookupByLibrary.simpleMessage(
-      "兑换失败：该礼品卡不存在",
-    ),
-    "xboardGiftCardPlanDuration": m47,
-    "xboardGiftCardPlanDurationFallback": m48,
-    "xboardGiftCardPlanTraffic": m49,
-    "xboardGiftCardRedeem": MessageLookupByLibrary.simpleMessage("礼品卡兑换"),
-    "xboardGiftCardRedeemSuccessRefreshed":
-        MessageLookupByLibrary.simpleMessage("兑换成功：已自动刷新用户信息"),
-    "xboardGiftCardRedeemTitle": MessageLookupByLibrary.simpleMessage("礼品卡兑换"),
-    "xboardGiftCardRedemptionRecords": MessageLookupByLibrary.simpleMessage(
-      "兑换记录",
-    ),
-    "xboardGiftCardRedemptionsLoadFailed": MessageLookupByLibrary.simpleMessage(
-      "兑换记录加载失败",
-    ),
-    "xboardGiftCardResetPlanTraffic": MessageLookupByLibrary.simpleMessage(
-      "重置套餐流量",
-    ),
-    "xboardGiftCardSubscriptionDuration": m50,
-    "xboardGiftCardUsageGuideItem1": MessageLookupByLibrary.simpleMessage(
-      "1. 使用礼品卡可以兑换余额、流量、套餐时长等。",
-    ),
-    "xboardGiftCardUsageGuideItem2": MessageLookupByLibrary.simpleMessage(
-      "2. 礼品卡仅限本账户使用。",
-    ),
-    "xboardGiftCardUsageGuideItem3": MessageLookupByLibrary.simpleMessage(
-      "3. 兑换后无法撤销。",
-    ),
-    "xboardGlobalNodes": MessageLookupByLibrary.simpleMessage("全球节点"),
-    "xboardGlobalProxy": MessageLookupByLibrary.simpleMessage("全局代理"),
-    "xboardGood": MessageLookupByLibrary.simpleMessage("良好"),
-    "xboardGotIt": MessageLookupByLibrary.simpleMessage("知道了"),
-    "xboardGroup": MessageLookupByLibrary.simpleMessage("所属组"),
-    "xboardGroupLinkNotConfigured": MessageLookupByLibrary.simpleMessage(
-      "未配置群组链接",
-    ),
-    "xboardHalfYearlyPayment": MessageLookupByLibrary.simpleMessage("半年付"),
-    "xboardHandleLater": MessageLookupByLibrary.simpleMessage("稍后再说"),
-    "xboardHandlingFee": MessageLookupByLibrary.simpleMessage("手续费"),
-    "xboardHealthCoreRunning": MessageLookupByLibrary.simpleMessage("运行中"),
-    "xboardHealthDisabled": MessageLookupByLibrary.simpleMessage("未开启"),
-    "xboardHealthDns": MessageLookupByLibrary.simpleMessage("DNS"),
-    "xboardHealthDnsCustom": MessageLookupByLibrary.simpleMessage("使用自定义 DNS"),
-    "xboardHealthDnsDefault": MessageLookupByLibrary.simpleMessage("使用默认 DNS"),
-    "xboardHealthEnabled": MessageLookupByLibrary.simpleMessage("已开启"),
-    "xboardHealthHelper": MessageLookupByLibrary.simpleMessage("Helper"),
-    "xboardHealthHelperAvailable": MessageLookupByLibrary.simpleMessage("可用"),
-    "xboardHealthHelperCheckFailed": MessageLookupByLibrary.simpleMessage(
-      "检查失败",
-    ),
-    "xboardHealthHelperChecking": MessageLookupByLibrary.simpleMessage("检查中"),
-    "xboardHealthHelperNoResponse": MessageLookupByLibrary.simpleMessage(
-      "helper HTTP 未响应",
-    ),
-    "xboardHealthHelperNotRequired": MessageLookupByLibrary.simpleMessage(
-      "当前平台不需要 Windows helper",
-    ),
-    "xboardHealthHelperUnavailable": MessageLookupByLibrary.simpleMessage(
-      "不可用",
-    ),
-    "xboardHealthLastEvent": MessageLookupByLibrary.simpleMessage("最近事件"),
-    "xboardHealthSubscriptionImport": m51,
-    "xboardHealthTunApplied": MessageLookupByLibrary.simpleMessage("已应用"),
-    "xboardHealthTunPending": MessageLookupByLibrary.simpleMessage("等待应用"),
-    "xboardHealthy": MessageLookupByLibrary.simpleMessage("正常"),
-    "xboardHigh": MessageLookupByLibrary.simpleMessage("高"),
-    "xboardHighSpeedNetwork": MessageLookupByLibrary.simpleMessage("高速网络"),
-    "xboardHome": MessageLookupByLibrary.simpleMessage("首页"),
-    "xboardImageUploadUnavailable": MessageLookupByLibrary.simpleMessage(
-      "图片上传未配置，请联系管理员",
-    ),
-    "xboardImportCancelled": MessageLookupByLibrary.simpleMessage("导入已取消"),
-    "xboardImportFailed": MessageLookupByLibrary.simpleMessage("导入失败"),
-    "xboardImportSuccess": MessageLookupByLibrary.simpleMessage("导入成功"),
-    "xboardImportingSubscription": MessageLookupByLibrary.simpleMessage(
-      "正在导入订阅",
-    ),
-    "xboardInitConnecting": MessageLookupByLibrary.simpleMessage("正在连接服务器…"),
-    "xboardInitFailed": MessageLookupByLibrary.simpleMessage("初始化失败"),
-    "xboardInitFetchingConfig": MessageLookupByLibrary.simpleMessage("正在获取配置…"),
-    "xboardInitInitializing": MessageLookupByLibrary.simpleMessage("正在初始化…"),
-    "xboardInitPreparing": MessageLookupByLibrary.simpleMessage("正在准备初始化…"),
-    "xboardInitReady": MessageLookupByLibrary.simpleMessage("初始化完成"),
-    "xboardInitializing": MessageLookupByLibrary.simpleMessage("正在初始化"),
-    "xboardInsufficientBalance": MessageLookupByLibrary.simpleMessage("余额不足"),
-    "xboardInvalidCredentials": MessageLookupByLibrary.simpleMessage(
-      "用户名或密码错误",
-    ),
-    "xboardInvalidOrExpiredCoupon": MessageLookupByLibrary.simpleMessage(
-      "优惠券代码无效或已过期",
-    ),
-    "xboardInvalidResponseFormat": MessageLookupByLibrary.simpleMessage(
-      "服务器返回数据格式错误",
-    ),
-    "xboardInvalidWithdrawAmount": MessageLookupByLibrary.simpleMessage(
-      "请输入大于 0 且最多两位小数的提现金额",
-    ),
-    "xboardInviteCode": MessageLookupByLibrary.simpleMessage("邀请码"),
-    "xboardJoinGroup": MessageLookupByLibrary.simpleMessage("加入群组"),
-    "xboardKeepSubscriptionLinkSafe": MessageLookupByLibrary.simpleMessage(
-      "请妥善保管您的订阅链接，不要分享给他人",
-    ),
-    "xboardLatencyTestFailed": MessageLookupByLibrary.simpleMessage("测速失败"),
-    "xboardLater": MessageLookupByLibrary.simpleMessage("稍后处理"),
-    "xboardLoadFailedCheckNetwork": MessageLookupByLibrary.simpleMessage(
-      "加载失败，请检查网络",
-    ),
-    "xboardLoadingConfiguration": MessageLookupByLibrary.simpleMessage(
-      "正在加载配置...",
-    ),
-    "xboardLoadingFailed": MessageLookupByLibrary.simpleMessage("加载失败"),
-    "xboardLoadingPaymentPage": MessageLookupByLibrary.simpleMessage(
-      "正在加载支付页面",
-    ),
-    "xboardLocalIP": MessageLookupByLibrary.simpleMessage("本机IP"),
-    "xboardLoggedIn": MessageLookupByLibrary.simpleMessage("已登录"),
-    "xboardLoggingIn": MessageLookupByLibrary.simpleMessage("登录中..."),
-    "xboardLogin": MessageLookupByLibrary.simpleMessage("登录"),
-    "xboardLoginErrorConfigLoad": MessageLookupByLibrary.simpleMessage(
-      "配置加载失败，请稍后再试",
-    ),
-    "xboardLoginErrorCredentials": MessageLookupByLibrary.simpleMessage(
-      "账号或密码错误，请先检查账号密码",
-    ),
-    "xboardLoginErrorDeviceLimit": MessageLookupByLibrary.simpleMessage(
-      "登录设备已达到上限，请先释放离线设备",
-    ),
-    "xboardLoginErrorLimited": MessageLookupByLibrary.simpleMessage(
-      "登录尝试过于频繁，请稍后再试",
-    ),
-    "xboardLoginErrorNetwork": MessageLookupByLibrary.simpleMessage(
-      "服务暂时不可用，请稍后重试",
-    ),
-    "xboardLoginExpired": MessageLookupByLibrary.simpleMessage("登录已过期，请重新登录"),
-    "xboardLoginFailed": MessageLookupByLibrary.simpleMessage("登录失败"),
-    "xboardLoginSuccess": MessageLookupByLibrary.simpleMessage("登录成功"),
-    "xboardLoginToViewSubscription": MessageLookupByLibrary.simpleMessage(
-      "请登录后查看套餐使用情况",
-    ),
-    "xboardLogout": MessageLookupByLibrary.simpleMessage("退出登录"),
-    "xboardLogoutConfirmContent": MessageLookupByLibrary.simpleMessage(
-      "确定要退出当前账户吗？退出后需要重新登录。",
-    ),
-    "xboardLogoutConfirmTitle": MessageLookupByLibrary.simpleMessage("确认退出"),
-    "xboardLogoutFailed": MessageLookupByLibrary.simpleMessage("退出失败"),
-    "xboardLogoutForceAction": MessageLookupByLibrary.simpleMessage("仍然退出"),
-    "xboardLogoutForceConfirmContent": MessageLookupByLibrary.simpleMessage(
-      "强制退出会清除本地登录状态和节点缓存，服务恢复前可能无法再次登录。确定继续吗？",
-    ),
-    "xboardLogoutForceConfirmTitle": MessageLookupByLibrary.simpleMessage(
-      "确认强制退出",
-    ),
-    "xboardLogoutProtectedContent": MessageLookupByLibrary.simpleMessage(
-      "当前服务连接异常，退出后可能暂时无法重新登录。建议保留当前登录状态，等待服务恢复。",
-    ),
-    "xboardLogoutProtectedTitle": MessageLookupByLibrary.simpleMessage(
-      "登录保护已开启",
-    ),
-    "xboardLogoutSuccess": MessageLookupByLibrary.simpleMessage("已退出登录"),
-    "xboardLow": MessageLookupByLibrary.simpleMessage("低"),
-    "xboardManageDevices": MessageLookupByLibrary.simpleMessage("管理设备"),
-    "xboardMaybeLater": MessageLookupByLibrary.simpleMessage("稍后再说"),
-    "xboardMedium": MessageLookupByLibrary.simpleMessage("中"),
-    "xboardMine": MessageLookupByLibrary.simpleMessage("我的"),
-    "xboardMissingRequiredField": MessageLookupByLibrary.simpleMessage(
-      "缺少必要字段",
-    ),
-    "xboardMonthlyPayment": MessageLookupByLibrary.simpleMessage("月付"),
-    "xboardMonthlyRenewal": MessageLookupByLibrary.simpleMessage("每月续费"),
-    "xboardMustUpdate": MessageLookupByLibrary.simpleMessage("必须更新"),
-    "xboardMyServices": MessageLookupByLibrary.simpleMessage("我的服务"),
-    "xboardMyTickets": MessageLookupByLibrary.simpleMessage("我的工单"),
-    "xboardMyWallet": MessageLookupByLibrary.simpleMessage("我的钱包"),
-    "xboardNeedsAttention": MessageLookupByLibrary.simpleMessage("需要处理"),
-    "xboardNetworkConnectionFailed": MessageLookupByLibrary.simpleMessage(
-      "网络连接失败，请检查网络设置",
-    ),
-    "xboardNetworkDiagnostics": MessageLookupByLibrary.simpleMessage("网络诊断"),
-    "xboardNetworkDiagnosticsConclusion": MessageLookupByLibrary.simpleMessage(
-      "诊断结论",
-    ),
-    "xboardNetworkDiagnosticsConclusionConfiguration":
-        MessageLookupByLibrary.simpleMessage(
-          "代理配置尚未成功应用，或当前节点不在内核中。请先重新加载订阅或配置；这不代表本地网络或节点 DNS 故障。",
-        ),
-    "xboardNetworkDiagnosticsConclusionCoreUnavailable":
-        MessageLookupByLibrary.simpleMessage(
-          "未获得可用的内核诊断结果。请先检查核心及配置状态，再重新检测；不能据此判断本地网络故障。",
-        ),
-    "xboardNetworkDiagnosticsConclusionDisconnectedDns":
-        MessageLookupByLibrary.simpleMessage(
-          "VPN 尚未连接，且基础网络 DNS 结果异常；请先修复本地网络或 DNS，再诊断节点链路。",
-        ),
-    "xboardNetworkDiagnosticsConclusionDisconnectedHealthy":
-        MessageLookupByLibrary.simpleMessage(
-          "VPN 尚未连接；基础网络工作正常，连接 VPN 后可继续诊断节点链路。",
-        ),
-    "xboardNetworkDiagnosticsConclusionDisconnectedNetwork":
-        MessageLookupByLibrary.simpleMessage("VPN 尚未连接，且基础网络可能异常或无法连接外网。"),
-    "xboardNetworkDiagnosticsConclusionDns":
-        MessageLookupByLibrary.simpleMessage("DNS 解析结果异常，请检查 DNS 设置或当前网络。"),
-    "xboardNetworkDiagnosticsConclusionHealthy":
-        MessageLookupByLibrary.simpleMessage("DNS 与网络链路工作正常。"),
-    "xboardNetworkDiagnosticsConclusionNetwork":
-        MessageLookupByLibrary.simpleMessage("本地网络可能异常或无法连接外网。"),
-    "xboardNetworkDiagnosticsConclusionNoNetwork":
-        MessageLookupByLibrary.simpleMessage(
-          "当前设备没有可用网络连接。代理内核虽然正在运行，但无法访问本地网络或互联网；请检查 Wi-Fi、网线或系统网络设置。",
-        ),
-    "xboardNetworkDiagnosticsConclusionNodeDns":
-        MessageLookupByLibrary.simpleMessage("当前网络无法解析所选节点的入口域名。"),
-    "xboardNetworkDiagnosticsConclusionNodeUnknown":
-        MessageLookupByLibrary.simpleMessage("VPN 已连接，但无法识别当前使用的节点。"),
-    "xboardNetworkDiagnosticsConclusionProtocol":
-        MessageLookupByLibrary.simpleMessage("节点入口可达，但代理协议握手失败，请检查传输方式和鉴权参数。"),
-    "xboardNetworkDiagnosticsConclusionProxy":
-        MessageLookupByLibrary.simpleMessage("当前代理节点或代理链路不可用。"),
-    "xboardNetworkDiagnosticsConclusionProxyWorking":
-        MessageLookupByLibrary.simpleMessage("代理链路正常，当前网络部分直连目标受限，不影响代理使用。"),
-    "xboardNetworkDiagnosticsConclusionRouteUncertain":
-        MessageLookupByLibrary.simpleMessage(
-          "本机基准与节点检测均未通过，但 VPN/TUN 可能影响系统路由；目前无法区分本地网络与代理链路故障。请先检查核心、配置和 TUN 状态。",
-        ),
-    "xboardNetworkDiagnosticsConclusionTcp":
-        MessageLookupByLibrary.simpleMessage(
-          "本机 HTTPS 基准可达，但所选节点的 TCP 入口连接超时；该入口可能不可达或受到当前网络限制。",
-        ),
-    "xboardNetworkDiagnosticsConclusionTcpRefused":
-        MessageLookupByLibrary.simpleMessage("所选节点拒绝 TCP 连接，请检查服务器进程和监听端口。"),
-    "xboardNetworkDiagnosticsConclusionTls":
-        MessageLookupByLibrary.simpleMessage(
-          "TCP 连接成功，但节点 TLS 握手失败，请检查 SNI、证书或当前网络的 TLS 过滤。",
-        ),
-    "xboardNetworkDiagnosticsConclusionUdp":
-        MessageLookupByLibrary.simpleMessage(
-          "本机 HTTPS 基准可达，但 UDP 节点测试超时；当前网络可能不支持或限制 UDP。",
-        ),
-    "xboardNetworkDiagnosticsConnectFirst":
-        MessageLookupByLibrary.simpleMessage("请先连接 VPN，再进行网络连通性诊断。"),
-    "xboardNetworkDiagnosticsConnected": MessageLookupByLibrary.simpleMessage(
-      "已连接",
-    ),
-    "xboardNetworkDiagnosticsCopied": MessageLookupByLibrary.simpleMessage(
-      "诊断报告已复制",
-    ),
-    "xboardNetworkDiagnosticsCopyReport": MessageLookupByLibrary.simpleMessage(
-      "复制报告",
-    ),
-    "xboardNetworkDiagnosticsCoreUnavailable":
-        MessageLookupByLibrary.simpleMessage(
-          "未获得可用的内核分层诊断结果；未执行的项目已跳过，本机 HTTPS 结果单独展示。",
-        ),
-    "xboardNetworkDiagnosticsDescription": MessageLookupByLibrary.simpleMessage(
-      "DNS 检测使用系统解析器；节点诊断会继续检测实际入口 DNS、TCP 或 UDP 传输、代理握手及 HTTP 连通性。",
-    ),
-    "xboardNetworkDiagnosticsDirectHttps": MessageLookupByLibrary.simpleMessage(
-      "本机 HTTPS（不经内核测试接口）",
-    ),
-    "xboardNetworkDiagnosticsDisconnected":
-        MessageLookupByLibrary.simpleMessage("未连接"),
-    "xboardNetworkDiagnosticsDisconnectedInvalidated":
-        MessageLookupByLibrary.simpleMessage("VPN 已断开，网络诊断已停止，当前结果已清除。"),
-    "xboardNetworkDiagnosticsDns": MessageLookupByLibrary.simpleMessage(
-      "DNS 解析",
-    ),
-    "xboardNetworkDiagnosticsDomain": MessageLookupByLibrary.simpleMessage(
-      "域名",
-    ),
-    "xboardNetworkDiagnosticsDownloadAverageSpeed":
-        MessageLookupByLibrary.simpleMessage("平均下载速度"),
-    "xboardNetworkDiagnosticsDownloadCancel":
-        MessageLookupByLibrary.simpleMessage("停止测速"),
-    "xboardNetworkDiagnosticsDownloadCancelled":
-        MessageLookupByLibrary.simpleMessage("测速已停止"),
-    "xboardNetworkDiagnosticsDownloadFailed":
-        MessageLookupByLibrary.simpleMessage("未能测得下载速度"),
-    "xboardNetworkDiagnosticsDownloadNoNode":
-        MessageLookupByLibrary.simpleMessage("已跳过 · 当前没有可测速的代理节点"),
-    "xboardNetworkDiagnosticsDownloadRunning":
-        MessageLookupByLibrary.simpleMessage("正在测量下载速度…"),
-    "xboardNetworkDiagnosticsDownloadSampleTime":
-        MessageLookupByLibrary.simpleMessage("采样用时"),
-    "xboardNetworkDiagnosticsDownloadSecondsUnit":
-        MessageLookupByLibrary.simpleMessage("秒"),
-    "xboardNetworkDiagnosticsDownloadShort":
-        MessageLookupByLibrary.simpleMessage("采样时间较短"),
-    "xboardNetworkDiagnosticsDownloadSpeed":
-        MessageLookupByLibrary.simpleMessage("下载测速"),
-    "xboardNetworkDiagnosticsDownloadTotalBytes":
-        MessageLookupByLibrary.simpleMessage("总下载量"),
-    "xboardNetworkDiagnosticsDownloadTrafficNote":
-        MessageLookupByLibrary.simpleMessage(
-          "诊断会通过当前节点进行下载测速，最多持续 10 秒，可能消耗最多 100 MB 流量。",
-        ),
-    "xboardNetworkDiagnosticsEmptyResult": MessageLookupByLibrary.simpleMessage(
-      "返回结果为空",
-    ),
-    "xboardNetworkDiagnosticsEndpointUnavailable":
-        MessageLookupByLibrary.simpleMessage("无法获取节点入口信息"),
-    "xboardNetworkDiagnosticsExpectedFakeIp":
-        MessageLookupByLibrary.simpleMessage("当前 fake-ip 模式的正常结果"),
-    "xboardNetworkDiagnosticsHttpFailed": MessageLookupByLibrary.simpleMessage(
-      "代理已连接，但 HTTP 测试失败",
-    ),
-    "xboardNetworkDiagnosticsHttps": MessageLookupByLibrary.simpleMessage(
-      "HTTPS 连通性",
-    ),
-    "xboardNetworkDiagnosticsIpConnectivity":
-        MessageLookupByLibrary.simpleMessage("本机 IPv4 / IPv6（系统路由）"),
-    "xboardNetworkDiagnosticsLocalProxy": MessageLookupByLibrary.simpleMessage(
-      "实际代理链路（经本地代理端口）",
-    ),
-    "xboardNetworkDiagnosticsLocalProxyFailed":
-        MessageLookupByLibrary.simpleMessage(
-          "所选节点测试通过，但实际代理链路失败，请检查代理组实际选择后重试。",
-        ),
-    "xboardNetworkDiagnosticsNativeRouteNote":
-        MessageLookupByLibrary.simpleMessage("经系统路由测试，可能受 VPN 影响。"),
-    "xboardNetworkDiagnosticsNetworkEthernet":
-        MessageLookupByLibrary.simpleMessage("有线网络"),
-    "xboardNetworkDiagnosticsNetworkMobile":
-        MessageLookupByLibrary.simpleMessage("移动网络"),
-    "xboardNetworkDiagnosticsNetworkNone": MessageLookupByLibrary.simpleMessage(
-      "无网络连接",
-    ),
-    "xboardNetworkDiagnosticsNetworkOther":
-        MessageLookupByLibrary.simpleMessage("其他网络"),
-    "xboardNetworkDiagnosticsNetworkType": MessageLookupByLibrary.simpleMessage(
-      "网络类型",
-    ),
-    "xboardNetworkDiagnosticsNode": MessageLookupByLibrary.simpleMessage(
-      "当前节点",
-    ),
-    "xboardNetworkDiagnosticsNodeDns": MessageLookupByLibrary.simpleMessage(
-      "节点 DNS",
-    ),
-    "xboardNetworkDiagnosticsNodeDnsFailed":
-        MessageLookupByLibrary.simpleMessage("节点域名解析失败"),
-    "xboardNetworkDiagnosticsNodeDnsSuccess":
-        MessageLookupByLibrary.simpleMessage("节点域名解析成功"),
-    "xboardNetworkDiagnosticsNodeEndpoint":
-        MessageLookupByLibrary.simpleMessage("节点入口"),
-    "xboardNetworkDiagnosticsNodeHandshake":
-        MessageLookupByLibrary.simpleMessage("TLS / 代理握手 / HTTP"),
-    "xboardNetworkDiagnosticsNodeHttpSuccess":
-        MessageLookupByLibrary.simpleMessage("节点握手与 HTTP 测试成功"),
-    "xboardNetworkDiagnosticsNodeLayers": MessageLookupByLibrary.simpleMessage(
-      "节点分层检测",
-    ),
-    "xboardNetworkDiagnosticsNodeTcp": MessageLookupByLibrary.simpleMessage(
-      "TCP 端口",
-    ),
-    "xboardNetworkDiagnosticsNodeTls": MessageLookupByLibrary.simpleMessage(
-      "TLS 握手",
-    ),
-    "xboardNetworkDiagnosticsProtocolFailed":
-        MessageLookupByLibrary.simpleMessage("节点入口可达，但代理协议握手失败"),
-    "xboardNetworkDiagnosticsProxyHttps": MessageLookupByLibrary.simpleMessage(
-      "节点代理 HTTPS（境外参考）",
-    ),
-    "xboardNetworkDiagnosticsReachable": MessageLookupByLibrary.simpleMessage(
-      "可连接",
-    ),
-    "xboardNetworkDiagnosticsReportTitle": MessageLookupByLibrary.simpleMessage(
-      "FastCat 网络诊断报告",
-    ),
-    "xboardNetworkDiagnosticsRunning": MessageLookupByLibrary.simpleMessage(
-      "诊断中…",
-    ),
-    "xboardNetworkDiagnosticsRunningTime": MessageLookupByLibrary.simpleMessage(
-      "运行时间",
-    ),
-    "xboardNetworkDiagnosticsSkippedPrerequisite":
-        MessageLookupByLibrary.simpleMessage("前置条件未满足，此项未执行"),
-    "xboardNetworkDiagnosticsStart": MessageLookupByLibrary.simpleMessage(
-      "开始诊断",
-    ),
-    "xboardNetworkDiagnosticsSubtitle": MessageLookupByLibrary.simpleMessage(
-      "检查 VPN 状态、DNS 解析和 HTTPS 连通性",
-    ),
-    "xboardNetworkDiagnosticsSuspiciousAddress":
-        MessageLookupByLibrary.simpleMessage("疑似 DNS 污染：私网或保留地址"),
-    "xboardNetworkDiagnosticsTargetHuawei204":
-        MessageLookupByLibrary.simpleMessage("华为 204"),
-    "xboardNetworkDiagnosticsTargetVivo204":
-        MessageLookupByLibrary.simpleMessage("vivo 204"),
-    "xboardNetworkDiagnosticsTargetXiaomi204":
-        MessageLookupByLibrary.simpleMessage("小米 204"),
-    "xboardNetworkDiagnosticsTcpRefused": MessageLookupByLibrary.simpleMessage(
-      "TCP 连接被拒绝，服务器端口可能未监听",
-    ),
-    "xboardNetworkDiagnosticsTcpSkippedUdp":
-        MessageLookupByLibrary.simpleMessage("当前节点基于 UDP，不适用 TCP 端口检测"),
-    "xboardNetworkDiagnosticsTcpSuccess": MessageLookupByLibrary.simpleMessage(
-      "TCP 连接成功",
-    ),
-    "xboardNetworkDiagnosticsTcpTimeout": MessageLookupByLibrary.simpleMessage(
-      "TCP 连接超时，节点入口可能不可达或受到当前网络限制",
-    ),
-    "xboardNetworkDiagnosticsTcpUnreachable":
-        MessageLookupByLibrary.simpleMessage("没有到节点入口的可用路由"),
-    "xboardNetworkDiagnosticsTestDomain": MessageLookupByLibrary.simpleMessage(
-      "测试域名",
-    ),
-    "xboardNetworkDiagnosticsTime": MessageLookupByLibrary.simpleMessage("时间"),
-    "xboardNetworkDiagnosticsTimeout": MessageLookupByLibrary.simpleMessage(
-      "请求超时",
-    ),
-    "xboardNetworkDiagnosticsTlsFailed": MessageLookupByLibrary.simpleMessage(
-      "TCP 已连接，但 TLS 握手失败",
-    ),
-    "xboardNetworkDiagnosticsUdpFailed": MessageLookupByLibrary.simpleMessage(
-      "UDP 节点测试超时，当前网络可能不支持或限制 UDP",
-    ),
-    "xboardNetworkDiagnosticsUnavailable": MessageLookupByLibrary.simpleMessage(
-      "不可用",
-    ),
-    "xboardNetworkDiagnosticsUnreachable": MessageLookupByLibrary.simpleMessage(
-      "无法连接",
-    ),
-    "xboardNetworkDiagnosticsViaNode": MessageLookupByLibrary.simpleMessage(
-      "经当前节点",
-    ),
-    "xboardNetworkDiagnosticsVpnRequired": MessageLookupByLibrary.simpleMessage(
-      "VPN 尚未连接，已跳过节点 DNS、端口、TLS 和代理链路检测。",
-    ),
-    "xboardNetworkDiagnosticsVpnStatus": MessageLookupByLibrary.simpleMessage(
-      "VPN 状态",
-    ),
-    "xboardNewPeriodCheckingResult": MessageLookupByLibrary.simpleMessage(
-      "正在检查操作结果",
-    ),
-    "xboardNewPeriodConfirmContent": MessageLookupByLibrary.simpleMessage(
-      "开启后将重置已使用流量，并扣除当前流量周期剩余的套餐时长。此操作无法撤销，是否继续？",
-    ),
-    "xboardNewPeriodFailed": MessageLookupByLibrary.simpleMessage(
-      "开启新的流量周期失败，请稍后重试",
-    ),
-    "xboardNewPeriodInsufficientDuration": MessageLookupByLibrary.simpleMessage(
-      "套餐剩余时长不足，无法开启新周期",
-    ),
-    "xboardNewPeriodNotAllowed": MessageLookupByLibrary.simpleMessage(
-      "当前套餐不支持开启新周期",
-    ),
-    "xboardNewPeriodResultUncertainContent":
-        MessageLookupByLibrary.simpleMessage(
-          "网络响应异常，暂时无法确认新的流量周期是否已开启。请检查结果，不要重复提交。",
-        ),
-    "xboardNewPeriodResultUncertainTitle": MessageLookupByLibrary.simpleMessage(
-      "暂时无法确认操作结果",
-    ),
-    "xboardNewPeriodStarting": MessageLookupByLibrary.simpleMessage(
-      "正在开启新的流量周期",
-    ),
-    "xboardNewPeriodSuccess": MessageLookupByLibrary.simpleMessage("新的流量周期已开启"),
-    "xboardNewPeriodTrafficExhaustedDetail":
-        MessageLookupByLibrary.simpleMessage("套餐流量已用完，可以提前开启下一个流量周期。"),
-    "xboardNewVersionFound": MessageLookupByLibrary.simpleMessage("发现新版本"),
-    "xboardNext": MessageLookupByLibrary.simpleMessage("下一条"),
-    "xboardNoAvailableNodes": MessageLookupByLibrary.simpleMessage("暂无可用节点"),
-    "xboardNoAvailablePlan": MessageLookupByLibrary.simpleMessage("无可用套餐"),
-    "xboardNoAvailableSubscription": MessageLookupByLibrary.simpleMessage(
-      "无可用套餐",
-    ),
-    "xboardNoDocuments": MessageLookupByLibrary.simpleMessage("暂无文档"),
-    "xboardNoGatewayActive": MessageLookupByLibrary.simpleMessage("暂无可用网关"),
-    "xboardNoGiftCardRedemptions": MessageLookupByLibrary.simpleMessage(
-      "暂无兑换记录",
-    ),
-    "xboardNoInternetConnection": MessageLookupByLibrary.simpleMessage(
-      "无网络连接，请检查网络设置",
-    ),
-    "xboardNoLatestNotice": MessageLookupByLibrary.simpleMessage("当前没有最新公告"),
-    "xboardNoMessages": MessageLookupByLibrary.simpleMessage("暂无消息"),
-    "xboardNoNotice": MessageLookupByLibrary.simpleMessage("暂无公告"),
-    "xboardNoOrderRecords": MessageLookupByLibrary.simpleMessage("暂无订单记录"),
-    "xboardNoPaymentMethods": MessageLookupByLibrary.simpleMessage("暂无可用支付方式"),
-    "xboardNoPlansAvailable": MessageLookupByLibrary.simpleMessage("暂无套餐信息"),
-    "xboardNoSubscriptionInfo": MessageLookupByLibrary.simpleMessage("暂无套餐信息"),
-    "xboardNoSubscriptionPlans": MessageLookupByLibrary.simpleMessage("暂无套餐信息"),
-    "xboardNoTicketRecords": MessageLookupByLibrary.simpleMessage("暂无工单记录"),
-    "xboardNoTrafficRecords": MessageLookupByLibrary.simpleMessage("暂无流量记录"),
-    "xboardNodeCount": m52,
-    "xboardNodeHealth": MessageLookupByLibrary.simpleMessage("节点状态"),
-    "xboardNodeName": MessageLookupByLibrary.simpleMessage("节点名称"),
-    "xboardNodeSelection": MessageLookupByLibrary.simpleMessage("节点选择"),
-    "xboardNone": MessageLookupByLibrary.simpleMessage("无"),
-    "xboardNormal": MessageLookupByLibrary.simpleMessage("普通"),
-    "xboardNotLoggedIn": MessageLookupByLibrary.simpleMessage("未登录"),
-    "xboardNoticeLoading": MessageLookupByLibrary.simpleMessage("正在加载公告…"),
-    "xboardNoticeTitle": MessageLookupByLibrary.simpleMessage("公告"),
-    "xboardNoticeUnavailable": MessageLookupByLibrary.simpleMessage("暂时无法获取公告"),
-    "xboardOfflineButActive": MessageLookupByLibrary.simpleMessage("离线占用"),
-    "xboardOneClickRepair": MessageLookupByLibrary.simpleMessage("一键修复"),
-    "xboardOneTimePayment": MessageLookupByLibrary.simpleMessage("一次性"),
-    "xboardOnlineSupport": MessageLookupByLibrary.simpleMessage("在线客服"),
-    "xboardOpenCameraSettings": MessageLookupByLibrary.simpleMessage("去设置开启相机"),
-    "xboardOpenPaymentFailed": MessageLookupByLibrary.simpleMessage("打开支付页面失败"),
-    "xboardOpenPaymentLinkFailed": MessageLookupByLibrary.simpleMessage(
-      "打开支付链接失败",
-    ),
-    "xboardOperationFailed": MessageLookupByLibrary.simpleMessage("操作失败"),
-    "xboardOperationTips": MessageLookupByLibrary.simpleMessage("操作提示"),
-    "xboardOrderAmount": MessageLookupByLibrary.simpleMessage("订单金额"),
-    "xboardOrderCreationFailed": MessageLookupByLibrary.simpleMessage("创建订单失败"),
-    "xboardOrderInfo": MessageLookupByLibrary.simpleMessage("订单信息"),
-    "xboardOrderLoadingFailed": MessageLookupByLibrary.simpleMessage("订单加载失败"),
-    "xboardOrderNotFound": MessageLookupByLibrary.simpleMessage("订单不存在"),
-    "xboardOrderNumber": MessageLookupByLibrary.simpleMessage("订单号"),
-    "xboardOrderRecords": MessageLookupByLibrary.simpleMessage("订单记录"),
-    "xboardOrderStatus": MessageLookupByLibrary.simpleMessage("订单状态"),
-    "xboardOrderStatusCancelled": MessageLookupByLibrary.simpleMessage("已取消"),
-    "xboardOrderStatusCompleted": MessageLookupByLibrary.simpleMessage("已完成"),
-    "xboardOrderStatusOffset": MessageLookupByLibrary.simpleMessage("已抵扣"),
-    "xboardOrderStatusOpening": MessageLookupByLibrary.simpleMessage("开通中"),
-    "xboardOrderStatusPending": MessageLookupByLibrary.simpleMessage("待支付"),
-    "xboardOriginalPrice": MessageLookupByLibrary.simpleMessage("原价"),
-    "xboardPackageAmount": MessageLookupByLibrary.simpleMessage("套餐金额"),
-    "xboardPassword": MessageLookupByLibrary.simpleMessage("密码"),
-    "xboardPasswordChanged": MessageLookupByLibrary.simpleMessage("密码修改成功"),
-    "xboardPasswordChangedRememberFailed": MessageLookupByLibrary.simpleMessage(
-      "密码已修改，下次登录请手动输入新密码",
-    ),
-    "xboardPayNow": MessageLookupByLibrary.simpleMessage("立即支付"),
-    "xboardPayableAmount": MessageLookupByLibrary.simpleMessage("应付金额"),
-    "xboardPaymentCancelled": MessageLookupByLibrary.simpleMessage("支付已取消"),
-    "xboardPaymentComplete": MessageLookupByLibrary.simpleMessage("支付完成"),
-    "xboardPaymentCompleted": MessageLookupByLibrary.simpleMessage("支付完成！"),
-    "xboardPaymentFailed": MessageLookupByLibrary.simpleMessage("支付失败"),
-    "xboardPaymentGateway": MessageLookupByLibrary.simpleMessage("支付网关"),
-    "xboardPaymentInfo": MessageLookupByLibrary.simpleMessage("支付信息"),
-    "xboardPaymentInstructions1": MessageLookupByLibrary.simpleMessage(
-      "1. 系统已自动为您打开支付页面",
-    ),
-    "xboardPaymentInstructions2": MessageLookupByLibrary.simpleMessage(
-      "2. 请在浏览器中完成支付操作",
-    ),
-    "xboardPaymentInstructions3": MessageLookupByLibrary.simpleMessage(
-      "3. 支付完成后返回应用，系统将自动检测",
-    ),
-    "xboardPaymentLink": MessageLookupByLibrary.simpleMessage("支付链接"),
-    "xboardPaymentLinkCopied": MessageLookupByLibrary.simpleMessage(
-      "支付链接已复制到剪贴板",
-    ),
-    "xboardPaymentMethodVerified": MessageLookupByLibrary.simpleMessage(
-      "支付方式验证通过",
-    ),
-    "xboardPaymentMethodVerifiedPreparing":
-        MessageLookupByLibrary.simpleMessage("支付方式已验证，准备跳转到支付页面"),
-    "xboardPaymentMethods": MessageLookupByLibrary.simpleMessage("支付方式"),
-    "xboardPaymentPageAutoOpened": MessageLookupByLibrary.simpleMessage(
-      "1. 系统已自动为您打开支付页面",
-    ),
-    "xboardPaymentPageOpenedCompleteAndReturn":
-        MessageLookupByLibrary.simpleMessage("支付页面已打开，请完成支付并返回应用"),
-    "xboardPaymentPageOpenedInBrowser": MessageLookupByLibrary.simpleMessage(
-      "已在浏览器中打开支付页面，完成支付后请返回应用",
-    ),
-    "xboardPaymentSuccess": MessageLookupByLibrary.simpleMessage("支付成功"),
-    "xboardPaymentSuccessful": MessageLookupByLibrary.simpleMessage("🎉 支付成功！"),
-    "xboardPendingOrdersHint": MessageLookupByLibrary.simpleMessage(
-      "如已支付未到账，可在订单页刷新状态",
-    ),
-    "xboardPeriod": MessageLookupByLibrary.simpleMessage("周期"),
-    "xboardPlanBased": MessageLookupByLibrary.simpleMessage("基于套餐"),
-    "xboardPlanExpiryReminder": MessageLookupByLibrary.simpleMessage(
-      "套餐到期邮件提醒",
-    ),
-    "xboardPlanInfo": MessageLookupByLibrary.simpleMessage("购买订阅"),
-    "xboardPlanName": MessageLookupByLibrary.simpleMessage("套餐名称"),
-    "xboardPlanNotFound": MessageLookupByLibrary.simpleMessage("套餐不存在"),
-    "xboardPlans": MessageLookupByLibrary.simpleMessage("商店"),
-    "xboardPleaseEnterGiftCardCode": MessageLookupByLibrary.simpleMessage(
-      "请输入礼品卡码",
-    ),
-    "xboardPleaseSelectPaymentPeriod": MessageLookupByLibrary.simpleMessage(
-      "请选择购买周期",
-    ),
-    "xboardPleaseWait": MessageLookupByLibrary.simpleMessage("请稍候"),
-    "xboardPoor": MessageLookupByLibrary.simpleMessage("较差"),
-    "xboardPreparingImport": MessageLookupByLibrary.simpleMessage("准备导入"),
-    "xboardPreparingPaymentPage": MessageLookupByLibrary.simpleMessage(
-      "正在准备支付页面，即将跳转",
-    ),
-    "xboardPrevious": MessageLookupByLibrary.simpleMessage("上一条"),
-    "xboardPriority": MessageLookupByLibrary.simpleMessage("优先级"),
-    "xboardProcessing": MessageLookupByLibrary.simpleMessage("处理中..."),
-    "xboardProductInfo": MessageLookupByLibrary.simpleMessage("商品信息"),
-    "xboardProfessionalSupport": MessageLookupByLibrary.simpleMessage("专业客服"),
-    "xboardProfile": MessageLookupByLibrary.simpleMessage("配置文件"),
-    "xboardProtectNetworkPrivacy": MessageLookupByLibrary.simpleMessage(
-      "保护您的网络隐私",
-    ),
-    "xboardProxy": MessageLookupByLibrary.simpleMessage("代理"),
-    "xboardProxyActualAddress": MessageLookupByLibrary.simpleMessage("系统实际地址"),
-    "xboardProxyClientSetting": MessageLookupByLibrary.simpleMessage("客户端设置"),
-    "xboardProxyExpectedAddress": MessageLookupByLibrary.simpleMessage("期望地址"),
-    "xboardProxyListening": MessageLookupByLibrary.simpleMessage("监听正常"),
-    "xboardProxyLocalPort": MessageLookupByLibrary.simpleMessage("本地端口"),
-    "xboardProxyMode": MessageLookupByLibrary.simpleMessage("代理模式"),
-    "xboardProxyModeDirectDescription": MessageLookupByLibrary.simpleMessage(
-      "所有流量都直接连接，不使用代理",
-    ),
-    "xboardProxyModeGlobalDescription": MessageLookupByLibrary.simpleMessage(
-      "全球网络均通过代理进行访问（建议特殊网址无法访问时使用）",
-    ),
-    "xboardProxyModeRuleDescription": MessageLookupByLibrary.simpleMessage(
-      "智能区分目标网络地区实现加速（推荐使用）",
-    ),
-    "xboardProxyNotListening": MessageLookupByLibrary.simpleMessage("未监听"),
-    "xboardProxyRepairCoreNotRunning": MessageLookupByLibrary.simpleMessage(
-      "代理核心未运行，已停止残留系统代理。请先连接后再执行一键修复。",
-    ),
-    "xboardProxyRepairHelperFailed": MessageLookupByLibrary.simpleMessage(
-      "TUN 修复失败：Helper 不可用或未获得授权，请检查权限和 Helper 服务状态。",
-    ),
-    "xboardProxyRepairPortUnavailable": MessageLookupByLibrary.simpleMessage(
-      "本地代理端口未监听，已停止残留系统代理，请重新连接。",
-    ),
-    "xboardProxyRepairTimeout": MessageLookupByLibrary.simpleMessage(
-      "连接修复超时，请重新连接；如仍失败，请复制运行日志排查。",
-    ),
-    "xboardProxyRepairVerifyFailed": MessageLookupByLibrary.simpleMessage(
-      "修复后回读验证失败，系统代理 IP 或端口仍不匹配。",
-    ),
-    "xboardProxyRepairWriteFailed": MessageLookupByLibrary.simpleMessage(
-      "写入设备系统代理设置失败。",
-    ),
-    "xboardProxySelectionFailed": MessageLookupByLibrary.simpleMessage(
-      "节点选择未生效，请重新选择节点。",
-    ),
-    "xboardProxyStatusClientDisabled": MessageLookupByLibrary.simpleMessage(
-      "客户端系统代理设置未开启",
-    ),
-    "xboardProxyStatusMismatch": MessageLookupByLibrary.simpleMessage(
-      "系统代理 IP 或端口与客户端不一致",
-    ),
-    "xboardProxyStatusPortUnavailable": MessageLookupByLibrary.simpleMessage(
-      "本地代理端口未监听",
-    ),
-    "xboardProxyStatusReadFailed": MessageLookupByLibrary.simpleMessage(
-      "无法读取系统代理状态",
-    ),
-    "xboardProxyStatusSource": MessageLookupByLibrary.simpleMessage("系统来源"),
-    "xboardProxyStatusStale": MessageLookupByLibrary.simpleMessage(
-      "代理核心已停止，但系统仍残留代理设置",
-    ),
-    "xboardProxyStatusSystemDisabled": MessageLookupByLibrary.simpleMessage(
-      "设备系统代理未开启",
-    ),
-    "xboardProxyStatusTunActive": MessageLookupByLibrary.simpleMessage(
-      "TUN 已生效，无需开启系统代理",
-    ),
-    "xboardPurchasePlan": MessageLookupByLibrary.simpleMessage("购买套餐"),
-    "xboardPurchaseSubscription": MessageLookupByLibrary.simpleMessage("购买套餐"),
-    "xboardPurchaseSubscriptionToUse": MessageLookupByLibrary.simpleMessage(
-      "请购买套餐后使用",
-    ),
-    "xboardPurchaseTraffic": MessageLookupByLibrary.simpleMessage("购买流量"),
-    "xboardQrAuthorizeConfirm": MessageLookupByLibrary.simpleMessage("确认登录"),
-    "xboardQrAuthorizeFailed": MessageLookupByLibrary.simpleMessage("授权失败，请重试"),
-    "xboardQrAuthorizeMessage": MessageLookupByLibrary.simpleMessage(
-      "确认允许这台电脑或电视登录你的快猫账号吗？",
-    ),
-    "xboardQrAuthorizeSuccess": MessageLookupByLibrary.simpleMessage("已允许设备登录"),
-    "xboardQrAuthorizeTitle": MessageLookupByLibrary.simpleMessage("登录新设备"),
-    "xboardQrExpired": MessageLookupByLibrary.simpleMessage("二维码已过期"),
-    "xboardQrExpiredSemantics": MessageLookupByLibrary.simpleMessage(
-      "二维码已过期，按确认键刷新二维码",
-    ),
-    "xboardQrExpiresIn": m53,
-    "xboardQrGenerating": MessageLookupByLibrary.simpleMessage("正在生成二维码…"),
-    "xboardQrInvalidCode": MessageLookupByLibrary.simpleMessage(
-      "请扫描有效的快猫电脑或电视登录二维码",
-    ),
-    "xboardQrLoadFailed": MessageLookupByLibrary.simpleMessage("二维码加载失败"),
-    "xboardQrLogin": MessageLookupByLibrary.simpleMessage("扫码登录"),
-    "xboardQrLoginDescription": MessageLookupByLibrary.simpleMessage(
-      "使用已登录快猫的手机扫描并确认",
-    ),
-    "xboardQrLoginFailed": MessageLookupByLibrary.simpleMessage("登录失败，请刷新二维码"),
-    "xboardQrReadySemantics": m54,
-    "xboardQrRefresh": MessageLookupByLibrary.simpleMessage("刷新二维码"),
-    "xboardQrRefreshFailed": MessageLookupByLibrary.simpleMessage(
-      "二维码刷新失败，请稍后重试",
-    ),
-    "xboardQrScannerHint": MessageLookupByLibrary.simpleMessage(
-      "扫描电脑或电视上的登录二维码\n可双指缩放",
-    ),
-    "xboardQrScannerTitle": MessageLookupByLibrary.simpleMessage("扫一扫登录设备"),
-    "xboardQrUnavailable": MessageLookupByLibrary.simpleMessage("二维码不可用"),
-    "xboardQuarterlyPayment": MessageLookupByLibrary.simpleMessage("季付"),
-    "xboardRecharge": MessageLookupByLibrary.simpleMessage("充值"),
-    "xboardRechargeAmount": MessageLookupByLibrary.simpleMessage("充值金额"),
-    "xboardRechargeBalance": MessageLookupByLibrary.simpleMessage("余额充值"),
-    "xboardRechargeBalanceTip": MessageLookupByLibrary.simpleMessage(
-      "充值金额将进入账户余额，可用于购买套餐或支付订单。",
-    ),
-    "xboardRechargeBonus": MessageLookupByLibrary.simpleMessage("充值奖励"),
-    "xboardRechargeNow": MessageLookupByLibrary.simpleMessage("立即充值"),
-    "xboardRedeemFailed": MessageLookupByLibrary.simpleMessage("兑换失败"),
-    "xboardRedeemFailedWithError": m55,
-    "xboardRedeemNow": MessageLookupByLibrary.simpleMessage("立即兑换"),
-    "xboardRedeemSuccess": MessageLookupByLibrary.simpleMessage("兑换成功"),
-    "xboardRefresh": MessageLookupByLibrary.simpleMessage("刷新"),
-    "xboardRefreshFailedHint": MessageLookupByLibrary.simpleMessage(
-      "订阅配置刷新失败，请稍后手动刷新",
-    ),
-    "xboardRefreshStatus": MessageLookupByLibrary.simpleMessage("刷新状态"),
-    "xboardRefundAmount": MessageLookupByLibrary.simpleMessage("退回钱包金额"),
-    "xboardRegister": MessageLookupByLibrary.simpleMessage("注册"),
-    "xboardRegisterFailed": MessageLookupByLibrary.simpleMessage("注册失败"),
-    "xboardRegisterSuccess": MessageLookupByLibrary.simpleMessage(
-      "注册成功！正在跳转到登录页面...",
-    ),
-    "xboardReleaseOfflineDevices": MessageLookupByLibrary.simpleMessage(
-      "释放离线设备",
-    ),
-    "xboardReleaseOfflineDevicesConfirm": MessageLookupByLibrary.simpleMessage(
-      "将移除离线但仍占用名额的设备，不会影响当前设备。继续吗？",
-    ),
-    "xboardReload": MessageLookupByLibrary.simpleMessage("重新获取"),
-    "xboardReloadNodes": MessageLookupByLibrary.simpleMessage("重新加载"),
-    "xboardRelogin": MessageLookupByLibrary.simpleMessage("重新登录"),
-    "xboardRemainingBalance": MessageLookupByLibrary.simpleMessage("剩余"),
-    "xboardRememberPassword": MessageLookupByLibrary.simpleMessage("记住密码"),
-    "xboardRenewPlan": MessageLookupByLibrary.simpleMessage("续费套餐"),
-    "xboardRenewToContinue": MessageLookupByLibrary.simpleMessage("请续费后继续使用"),
-    "xboardReopen": MessageLookupByLibrary.simpleMessage("重新打开"),
-    "xboardReopenPayment": MessageLookupByLibrary.simpleMessage("重新打开"),
-    "xboardReopenPaymentPageTip": MessageLookupByLibrary.simpleMessage(
-      "如需重新打开，可点击下方\\\"重新打开\\\"按钮",
-    ),
-    "xboardRepairCompleted": MessageLookupByLibrary.simpleMessage("修复完成"),
-    "xboardReplyFailedRetry": MessageLookupByLibrary.simpleMessage(
-      "回复失败，请稍后重试",
-    ),
-    "xboardReplyHint": MessageLookupByLibrary.simpleMessage("输入回复内容..."),
-    "xboardResetCurrentPlanTraffic": MessageLookupByLibrary.simpleMessage(
-      "重置当前套餐流量",
-    ),
-    "xboardResetTraffic": MessageLookupByLibrary.simpleMessage("重置流量"),
-    "xboardResetTrafficByPlanCycle": MessageLookupByLibrary.simpleMessage(
-      "按套餐周期重置流量",
-    ),
-    "xboardResetTrafficConfirmContent": MessageLookupByLibrary.simpleMessage(
-      "此操作将重置已使用的流量，但不会增加套餐时长，是否继续？",
-    ),
-    "xboardResetTrafficDescription": MessageLookupByLibrary.simpleMessage(
-      "重置当前套餐流量",
-    ),
-    "xboardResetTrafficInDays": m56,
-    "xboardResetTrafficToday": MessageLookupByLibrary.simpleMessage(
-      "已用流量已在今天重置",
-    ),
-    "xboardRetry": MessageLookupByLibrary.simpleMessage("重试"),
-    "xboardRetryGet": MessageLookupByLibrary.simpleMessage("重新获取"),
-    "xboardReturn": MessageLookupByLibrary.simpleMessage("返回"),
-    "xboardReturnAfterPaymentAutoDetect": MessageLookupByLibrary.simpleMessage(
-      "3. 支付完成后返回应用，系统将自动检测",
-    ),
-    "xboardRunDiagnosis": MessageLookupByLibrary.simpleMessage("运行自检"),
-    "xboardRunningTime": m57,
-    "xboardScan": MessageLookupByLibrary.simpleMessage("扫码"),
-    "xboardSecureEncryption": MessageLookupByLibrary.simpleMessage("安全加密"),
-    "xboardSelectPaymentMethod": MessageLookupByLibrary.simpleMessage("选择支付方式"),
-    "xboardSelectPaymentPeriod": MessageLookupByLibrary.simpleMessage("选择购买周期"),
-    "xboardSelectPeriod": MessageLookupByLibrary.simpleMessage("请选择购买周期"),
-    "xboardSelectRechargeAmount": MessageLookupByLibrary.simpleMessage(
-      "选择充值金额",
-    ),
-    "xboardSendVerificationCode": MessageLookupByLibrary.simpleMessage("发送验证码"),
-    "xboardServerError": MessageLookupByLibrary.simpleMessage("服务器错误"),
-    "xboardServerStatus": MessageLookupByLibrary.simpleMessage("服务器状态"),
-    "xboardServiceAvailableCount": m58,
-    "xboardServiceBackup": m59,
-    "xboardServiceCheckedAt": MessageLookupByLibrary.simpleMessage("检测时间"),
-    "xboardServiceCheckingEndpoints": MessageLookupByLibrary.simpleMessage(
-      "正在检测所有接口",
-    ),
-    "xboardServiceCircuitRemaining": m60,
-    "xboardServiceConnectionDegraded": MessageLookupByLibrary.simpleMessage(
-      "服务连接不稳定",
-    ),
-    "xboardServiceDegradedTooltip": MessageLookupByLibrary.simpleMessage(
-      "业务请求出现异常，客户端正在确认本地网络和业务网关状态。",
-    ),
-    "xboardServiceInUse": MessageLookupByLibrary.simpleMessage("正在使用"),
-    "xboardServiceLatency": m61,
-    "xboardServiceNetworkRestricted": MessageLookupByLibrary.simpleMessage(
-      "网络连接受限",
-    ),
-    "xboardServiceNetworkRestrictedTooltip":
-        MessageLookupByLibrary.simpleMessage(
-          "当前网络或代理连接异常，暂时无法访问服务。请尝试更换节点；若仍未恢复，请检查 Wi-Fi、移动数据或 DNS 设置，也可运行网络诊断。",
-        ),
-    "xboardServiceNoNetwork": MessageLookupByLibrary.simpleMessage("本地网络不可用"),
-    "xboardServiceNoNetworkTooltip": MessageLookupByLibrary.simpleMessage(
-      "当前设备没有可用的网络连接，代理也无法正常使用。请检查 Wi-Fi、移动数据或有线网络。",
-    ),
-    "xboardServiceOfflineCacheMode": MessageLookupByLibrary.simpleMessage(
-      "离线缓存模式",
-    ),
-    "xboardServiceOfflineCacheTooltip": MessageLookupByLibrary.simpleMessage(
-      "本地网络正常，但暂时无法连接业务服务器。当前代理可继续使用已缓存的订阅和节点，登录、套餐、支付等功能可能暂不可用。网络或网关恢复后会自动退出离线缓存模式。",
-    ),
-    "xboardServicePrimary": MessageLookupByLibrary.simpleMessage("主接口"),
-    "xboardServiceRecovering": MessageLookupByLibrary.simpleMessage("正在恢复连接"),
-    "xboardServiceRecoveringTooltip": MessageLookupByLibrary.simpleMessage(
-      "网络已恢复，客户端正在重新确认业务网关状态。",
-    ),
-    "xboardServiceRecoveryProgress": m62,
-    "xboardServiceStateCircuitOpen": MessageLookupByLibrary.simpleMessage(
-      "熔断中",
-    ),
-    "xboardServiceStateHealthy": MessageLookupByLibrary.simpleMessage("正常"),
-    "xboardServiceStateRecovering": MessageLookupByLibrary.simpleMessage(
-      "恢复确认中",
-    ),
-    "xboardServiceStateServerError": MessageLookupByLibrary.simpleMessage(
-      "服务异常",
-    ),
-    "xboardServiceStateTimeout": MessageLookupByLibrary.simpleMessage("连接超时"),
-    "xboardServiceStateUnavailable": MessageLookupByLibrary.simpleMessage(
-      "不可用",
-    ),
-    "xboardServiceStateUnknown": MessageLookupByLibrary.simpleMessage("待检测"),
-    "xboardServiceStateUnreachable": MessageLookupByLibrary.simpleMessage(
-      "无法连接",
-    ),
-    "xboardServiceStatusSource": MessageLookupByLibrary.simpleMessage("状态来源"),
-    "xboardServiceStatusUnavailable": MessageLookupByLibrary.simpleMessage(
-      "暂时无法获取详细状态",
-    ),
-    "xboardServiceStatusUnsupported": MessageLookupByLibrary.simpleMessage(
-      "当前网关版本不支持详细检测",
-    ),
-    "xboardSetup": MessageLookupByLibrary.simpleMessage("设置"),
-    "xboardSignedConfigUnavailable": MessageLookupByLibrary.simpleMessage(
-      "没有可用的 fastcat-config-v2 签名配置，请检查网络、OSS文件和签名公钥",
-    ),
-    "xboardSixMonthCycle": MessageLookupByLibrary.simpleMessage("6个月周期"),
-    "xboardSmartLatencyStarted": MessageLookupByLibrary.simpleMessage(
-      "已开始智能测速",
-    ),
-    "xboardSmartRouting": MessageLookupByLibrary.simpleMessage("智能分流"),
-    "xboardSoftwareSettings": MessageLookupByLibrary.simpleMessage("软件设置"),
-    "xboardSpeedLimit": MessageLookupByLibrary.simpleMessage("限速"),
-    "xboardStartNewPeriod": MessageLookupByLibrary.simpleMessage("开启新周期"),
-    "xboardStartProxy": MessageLookupByLibrary.simpleMessage("启动代理"),
-    "xboardStartup": MessageLookupByLibrary.simpleMessage("自启动"),
-    "xboardStartupDescription": MessageLookupByLibrary.simpleMessage(
-      "开机启动与自动连接代理",
-    ),
-    "xboardStop": MessageLookupByLibrary.simpleMessage("停止"),
-    "xboardStopProxy": MessageLookupByLibrary.simpleMessage("停止代理"),
-    "xboardStreamingAccessible": MessageLookupByLibrary.simpleMessage("可访问"),
-    "xboardStreamingAccessibleCount": MessageLookupByLibrary.simpleMessage(
-      "可访问服务",
-    ),
-    "xboardStreamingBlocked": MessageLookupByLibrary.simpleMessage("IP 被平台限制"),
-    "xboardStreamingCancelled": MessageLookupByLibrary.simpleMessage("已取消"),
-    "xboardStreamingCheck": MessageLookupByLibrary.simpleMessage("流媒体与 AI 检测"),
-    "xboardStreamingCheckSubtitle": MessageLookupByLibrary.simpleMessage(
-      "检测当前节点对常用流媒体与 AI 服务的访问状态",
-    ),
-    "xboardStreamingChecking": MessageLookupByLibrary.simpleMessage("检测中…"),
-    "xboardStreamingConnectFirst": MessageLookupByLibrary.simpleMessage(
-      "请先连接 VPN，流媒体与 AI 检测必须通过当前节点进行。",
-    ),
-    "xboardStreamingConnected": MessageLookupByLibrary.simpleMessage("VPN 已连接"),
-    "xboardStreamingCopyReport": MessageLookupByLibrary.simpleMessage("复制报告"),
-    "xboardStreamingCurrentNode": MessageLookupByLibrary.simpleMessage("当前节点"),
-    "xboardStreamingDisclaimer": MessageLookupByLibrary.simpleMessage(
-      "检测结果基于当前节点对服务接口和公开页面的访问情况，仅供参考；服务策略、账号地区、登录状态和版权限制都可能影响实际使用。",
-    ),
-    "xboardStreamingDisconnected": MessageLookupByLibrary.simpleMessage(
-      "VPN 已断开，当前检测结果已失效。",
-    ),
-    "xboardStreamingError": MessageLookupByLibrary.simpleMessage("检测失败"),
-    "xboardStreamingExitRegion": MessageLookupByLibrary.simpleMessage("出口地区"),
-    "xboardStreamingNodeChanged": MessageLookupByLibrary.simpleMessage(
-      "检测期间节点发生变化，当前结果已失效，请重新检测。",
-    ),
-    "xboardStreamingNodeUnavailable": MessageLookupByLibrary.simpleMessage(
-      "暂时无法获取当前节点，请稍后重试。",
-    ),
-    "xboardStreamingNotConnected": MessageLookupByLibrary.simpleMessage(
-      "VPN 未连接",
-    ),
-    "xboardStreamingPartiallyAccessible": MessageLookupByLibrary.simpleMessage(
-      "部分可用",
-    ),
-    "xboardStreamingProgress": MessageLookupByLibrary.simpleMessage("检测进度"),
-    "xboardStreamingReportCopied": MessageLookupByLibrary.simpleMessage(
-      "流媒体与 AI 检测报告已复制",
-    ),
-    "xboardStreamingReportDetail": MessageLookupByLibrary.simpleMessage("判定依据"),
-    "xboardStreamingReportSystem": MessageLookupByLibrary.simpleMessage("系统"),
-    "xboardStreamingReportTime": MessageLookupByLibrary.simpleMessage("检测时间"),
-    "xboardStreamingReportTitle": MessageLookupByLibrary.simpleMessage(
-      "FastCat 流媒体与 AI 检测报告",
-    ),
-    "xboardStreamingReportVersion": MessageLookupByLibrary.simpleMessage(
-      "客户端版本",
-    ),
-    "xboardStreamingRestricted": MessageLookupByLibrary.simpleMessage("地区受限"),
-    "xboardStreamingResults": MessageLookupByLibrary.simpleMessage("检测结果"),
-    "xboardStreamingRetest": MessageLookupByLibrary.simpleMessage("重新检测"),
-    "xboardStreamingStart": MessageLookupByLibrary.simpleMessage("开始检测"),
-    "xboardStreamingSummary": MessageLookupByLibrary.simpleMessage("检测汇总"),
-    "xboardStreamingSummaryAccessible": MessageLookupByLibrary.simpleMessage(
-      "确认可用",
-    ),
-    "xboardStreamingSummaryInconclusive": MessageLookupByLibrary.simpleMessage(
-      "异常/无法确认",
-    ),
-    "xboardStreamingSummaryPartial": MessageLookupByLibrary.simpleMessage(
-      "部分可用",
-    ),
-    "xboardStreamingSummaryRestricted": MessageLookupByLibrary.simpleMessage(
-      "明确受限/不可用",
-    ),
-    "xboardStreamingSummaryVerification": MessageLookupByLibrary.simpleMessage(
-      "需要验证",
-    ),
-    "xboardStreamingTimeout": MessageLookupByLibrary.simpleMessage("检测超时"),
-    "xboardStreamingUnavailable": MessageLookupByLibrary.simpleMessage("不可访问"),
-    "xboardStreamingUncertain": MessageLookupByLibrary.simpleMessage("无法确认"),
-    "xboardStreamingUnknown": MessageLookupByLibrary.simpleMessage("未知"),
-    "xboardStreamingVerificationRequired": MessageLookupByLibrary.simpleMessage(
-      "需要浏览器验证",
-    ),
-    "xboardStreamingVisit": MessageLookupByLibrary.simpleMessage("访问"),
-    "xboardSubmitOrder": MessageLookupByLibrary.simpleMessage("提交订单"),
-    "xboardSubmitTicket": MessageLookupByLibrary.simpleMessage("提交工单"),
-    "xboardSubmitting": MessageLookupByLibrary.simpleMessage("提交中..."),
-    "xboardSubscription": MessageLookupByLibrary.simpleMessage("订阅"),
-    "xboardSubscriptionCopied": MessageLookupByLibrary.simpleMessage(
-      "订阅链接已复制到剪贴板",
-    ),
-    "xboardSubscriptionExpired": MessageLookupByLibrary.simpleMessage("订阅已过期"),
-    "xboardSubscriptionHasExpired": MessageLookupByLibrary.simpleMessage(
-      "订阅已过期",
-    ),
-    "xboardSubscriptionHealth": MessageLookupByLibrary.simpleMessage("订阅状态"),
-    "xboardSubscriptionInfo": MessageLookupByLibrary.simpleMessage("订阅信息"),
-    "xboardSubscriptionLink": MessageLookupByLibrary.simpleMessage("订阅链接"),
-    "xboardSubscriptionLinkCopied": MessageLookupByLibrary.simpleMessage(
-      "订阅链接已复制到剪贴板",
-    ),
-    "xboardSubscriptionPurchase": MessageLookupByLibrary.simpleMessage("订阅购买"),
-    "xboardSubscriptionSlowUsingCache": MessageLookupByLibrary.simpleMessage(
-      "后端响应较慢，正在使用缓存",
-    ),
-    "xboardSubscriptionStatus": MessageLookupByLibrary.simpleMessage("订阅状态"),
-    "xboardSurplusAmount": MessageLookupByLibrary.simpleMessage("旧套餐折抵金额"),
-    "xboardSwitch": MessageLookupByLibrary.simpleMessage("切换"),
-    "xboardSyncingSubscription": MessageLookupByLibrary.simpleMessage(
-      "正在同步账号订阅信息...",
-    ),
-    "xboardTestCurrentNode": MessageLookupByLibrary.simpleMessage("测试当前节点"),
-    "xboardTestLatency": MessageLookupByLibrary.simpleMessage("测试延迟"),
-    "xboardTesting": MessageLookupByLibrary.simpleMessage("测试中"),
-    "xboardThirtySixMonthCycle": MessageLookupByLibrary.simpleMessage("36个月周期"),
-    "xboardThreeMonthCycle": MessageLookupByLibrary.simpleMessage("3个月周期"),
-    "xboardThreeYearPayment": MessageLookupByLibrary.simpleMessage("三年付"),
-    "xboardTicketClosed": MessageLookupByLibrary.simpleMessage("已关闭"),
-    "xboardTicketClosedMessage": MessageLookupByLibrary.simpleMessage("工单已关闭"),
-    "xboardTicketDescription": MessageLookupByLibrary.simpleMessage("问题描述"),
-    "xboardTicketDescriptionHint": MessageLookupByLibrary.simpleMessage(
-      "请详细描述你遇到的问题",
-    ),
-    "xboardTicketDetails": MessageLookupByLibrary.simpleMessage("工单详情"),
-    "xboardTicketPendingProcessing": MessageLookupByLibrary.simpleMessage(
-      "待处理",
-    ),
-    "xboardTicketPendingReply": MessageLookupByLibrary.simpleMessage("待回复"),
-    "xboardTicketReplied": MessageLookupByLibrary.simpleMessage("已回复"),
-    "xboardTicketTitle": MessageLookupByLibrary.simpleMessage("工单标题"),
-    "xboardTicketTitleHint": MessageLookupByLibrary.simpleMessage("请输入工单标题"),
-    "xboardTimeout": MessageLookupByLibrary.simpleMessage("超时"),
-    "xboardTokenExpiredContent": MessageLookupByLibrary.simpleMessage(
-      "您的登录状态已过期，请重新登录以继续使用。",
-    ),
-    "xboardTokenExpiredTitle": MessageLookupByLibrary.simpleMessage("登录已过期"),
-    "xboardToolsSettings": MessageLookupByLibrary.simpleMessage("工具设置"),
-    "xboardTotal": MessageLookupByLibrary.simpleMessage("总计"),
-    "xboardTotalTraffic": MessageLookupByLibrary.simpleMessage("总计"),
-    "xboardTraffic": MessageLookupByLibrary.simpleMessage("流量"),
-    "xboardTrafficDetails": MessageLookupByLibrary.simpleMessage("流量明细"),
-    "xboardTrafficExhausted": MessageLookupByLibrary.simpleMessage("流量已用完"),
-    "xboardTrafficExhaustedRenewConfirmContent":
-        MessageLookupByLibrary.simpleMessage(
-          "续费套餐不会立即重置流量，如需立即使用可以重置流量或更换套餐，是否继续？",
-        ),
-    "xboardTrafficLogHint": MessageLookupByLibrary.simpleMessage(
-      "仅显示近一个月的流量明细",
-    ),
-    "xboardTrafficReminder": MessageLookupByLibrary.simpleMessage("流量使用邮件提醒"),
-    "xboardTrafficUsedUp": MessageLookupByLibrary.simpleMessage("流量已用完"),
-    "xboardTunAllTraffic": MessageLookupByLibrary.simpleMessage("全流量代理"),
-    "xboardTunAllTrafficDescription": MessageLookupByLibrary.simpleMessage(
-      "捕获所有应用的网络流量，无需单独配置。",
-    ),
-    "xboardTunEnabled": MessageLookupByLibrary.simpleMessage("TUN已启用"),
-    "xboardTunGlobalRecommendation": MessageLookupByLibrary.simpleMessage(
-      "备用方案：全局 + TUN，规则模式异常时使用",
-    ),
-    "xboardTunModeDescription": MessageLookupByLibrary.simpleMessage(
-      "TUN 模式通过虚拟网络接口实现更完整的应用流量代理。",
-    ),
-    "xboardTunModeTitle": MessageLookupByLibrary.simpleMessage("TUN 模式"),
-    "xboardTunPerformance": MessageLookupByLibrary.simpleMessage("性能优化"),
-    "xboardTunPerformanceDescription": MessageLookupByLibrary.simpleMessage(
-      "减少代理层级，提升网络访问速度。",
-    ),
-    "xboardTunRecommendedUsage": MessageLookupByLibrary.simpleMessage("推荐使用方式"),
-    "xboardTunRuleRecommendation": MessageLookupByLibrary.simpleMessage(
-      "日常使用：规则 + TUN，智能分流且性能最佳",
-    ),
-    "xboardTunTransparentProxy": MessageLookupByLibrary.simpleMessage("透明代理"),
-    "xboardTunTransparentProxyDescription":
-        MessageLookupByLibrary.simpleMessage("应用无需额外设置即可使用代理，兼容性更好。"),
-    "xboardTwelveMonthCycle": MessageLookupByLibrary.simpleMessage("12个月周期"),
-    "xboardTwentyFourMonthCycle": MessageLookupByLibrary.simpleMessage(
-      "24个月周期",
-    ),
-    "xboardTwoYearPayment": MessageLookupByLibrary.simpleMessage("两年付"),
-    "xboardUnauthorizedAccess": MessageLookupByLibrary.simpleMessage(
-      "未授权访问，请先登录",
-    ),
-    "xboardUnknownErrorRetry": MessageLookupByLibrary.simpleMessage("未知错误，请重试"),
-    "xboardUnknownPeriod": MessageLookupByLibrary.simpleMessage("未知周期"),
-    "xboardUnknownPlan": MessageLookupByLibrary.simpleMessage("未知套餐"),
-    "xboardUnknownUser": MessageLookupByLibrary.simpleMessage("未知用户"),
-    "xboardUnlimited": MessageLookupByLibrary.simpleMessage("不限速"),
-    "xboardUnlimitedSpeed": MessageLookupByLibrary.simpleMessage("不限速"),
-    "xboardUnselected": MessageLookupByLibrary.simpleMessage("未选择"),
-    "xboardUnsupportedCouponType": MessageLookupByLibrary.simpleMessage(
-      "不支持的优惠券类型",
-    ),
-    "xboardUpdateContent": MessageLookupByLibrary.simpleMessage("更新内容："),
-    "xboardUpdateLater": MessageLookupByLibrary.simpleMessage("稍后更新"),
-    "xboardUpdateNodes": MessageLookupByLibrary.simpleMessage("更新节点"),
-    "xboardUpdateNow": MessageLookupByLibrary.simpleMessage("立即更新"),
-    "xboardUpdateSubscriptionRegularly": MessageLookupByLibrary.simpleMessage(
-      "定期更新订阅获取最新节点",
-    ),
-    "xboardUploadImage": MessageLookupByLibrary.simpleMessage("上传图片"),
-    "xboardUsageInstructions": MessageLookupByLibrary.simpleMessage("使用说明"),
-    "xboardUseBalance": MessageLookupByLibrary.simpleMessage("使用余额"),
-    "xboardUsed": MessageLookupByLibrary.simpleMessage("已用"),
-    "xboardUsedTraffic": MessageLookupByLibrary.simpleMessage("已用"),
-    "xboardValidatingConfigFormat": MessageLookupByLibrary.simpleMessage(
-      "验证配置格式",
-    ),
-    "xboardValidationFailed": MessageLookupByLibrary.simpleMessage("验证失败"),
-    "xboardValidityPeriod": MessageLookupByLibrary.simpleMessage("有效期"),
-    "xboardVerify": MessageLookupByLibrary.simpleMessage("核验"),
-    "xboardVeryPoor": MessageLookupByLibrary.simpleMessage("很差"),
-    "xboardWaitingForPayment": MessageLookupByLibrary.simpleMessage("正在等待支付"),
-    "xboardWaitingPaymentCompletion": MessageLookupByLibrary.simpleMessage(
-      "等待支付完成",
-    ),
-    "xboardWalletBalance": MessageLookupByLibrary.simpleMessage("钱包余额"),
-    "xboardWithdrawAmount": MessageLookupByLibrary.simpleMessage("提现金额"),
-    "xboardWithdrawAmountExceeded": m63,
-    "xboardYearlyPayment": MessageLookupByLibrary.simpleMessage("年付"),
     "years": MessageLookupByLibrary.simpleMessage("年"),
     "zh_CN": MessageLookupByLibrary.simpleMessage("中文简体"),
     "zoom": MessageLookupByLibrary.simpleMessage("缩放"),

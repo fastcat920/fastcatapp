@@ -10,5 +10,9 @@ xcrun swiftc tvos/FastCatTV/GatewayClient.swift tvos/FastCatTV/TVQRLoginCoordina
   test/tvos/qr_login_test.swift -o "$test_dir/qr"
 "$test_dir/qr"
 
+xcrun swiftc tvos/FastCatTV/GatewayClient.swift tvos/FastCatTV/SessionStore.swift \
+  test/tvos/session_auth_test.swift -o "$test_dir/session-auth"
+"$test_dir/session-auth"
+
 xcrun swiftc tvos/FastCatTV/TVToolsModels.swift test/tvos/tools_test.swift -o "$test_dir/tools"
 "$test_dir/tools"

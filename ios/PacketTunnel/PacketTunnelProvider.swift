@@ -325,8 +325,16 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
   /// The extension has its own home; Flutter's asset preparation cannot fill it.
   private func prepareBundledGeoData(home: URL) throws {
     let files = FileManager.default
+    #if os(macOS)
+    // A system extension runs from its own installed bundle.
+    guard let resources = Bundle.main.resourceURL else {
+      throw makeError("System extension resources are unavailable")
+    }
+    let assets = resources.appendingPathComponent("GeoData")
+    #else
     let app = Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent()
     let assets = app.appendingPathComponent("Frameworks/App.framework/flutter_assets/assets/data")
+    #endif
     try files.createDirectory(at: home, withIntermediateDirectories: true)
     let mapping = ["GeoIP.dat": "GeoIP.dat", "GeoSite.dat": "GeoSite.dat",
                    "ASN.mmdb": "ASN.mmdb", "geoip.metadb": "geoip.metadb"]

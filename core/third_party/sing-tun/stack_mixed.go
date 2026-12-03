@@ -74,10 +74,9 @@ func (m *Mixed) tunLoop() {
 	for {
 		n, err := m.tun.Read(packetBuffer)
 		if err != nil {
-			if E.IsClosed(err) {
+			if stopPacketReader(m.ctx, err, m.logger, m.onPacketReadFailure) {
 				return
 			}
-			m.logger.Error(E.Cause(err, "read packet"))
 		}
 		if n < header.IPv4MinimumSize {
 			continue
@@ -97,7 +96,10 @@ func (m *Mixed) wintunLoop(winTun WinTun) {
 	for {
 		packet, release, err := winTun.ReadPacket()
 		if err != nil {
-			return
+			if stopPacketReader(m.ctx, err, m.logger, m.onPacketReadFailure) {
+				return
+			}
+			continue
 		}
 		if len(packet) < header.IPv4MinimumSize {
 			release()
@@ -123,10 +125,9 @@ func (m *Mixed) batchLoopLinux(linuxTUN LinuxTUN, batchSize int) {
 	for {
 		n, err := linuxTUN.BatchRead(packetBuffers, m.frontHeadroom, packetSizes)
 		if err != nil {
-			if E.IsClosed(err) {
+			if stopPacketReader(m.ctx, err, m.logger, m.onPacketReadFailure) {
 				return
 			}
-			m.logger.Error(E.Cause(err, "batch read packet"))
 		}
 		if n == 0 {
 			continue
@@ -157,10 +158,9 @@ func (m *Mixed) batchLoopDarwin(darwinTUN DarwinTUN) {
 	for {
 		buffers, err := darwinTUN.BatchRead()
 		if err != nil {
-			if E.IsClosed(err) {
+			if stopPacketReader(m.ctx, err, m.logger, m.onPacketReadFailure) {
 				return
 			}
-			m.logger.Error(E.Cause(err, "batch read packet"))
 		}
 		if len(buffers) == 0 {
 			continue

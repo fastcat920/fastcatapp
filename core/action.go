@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"fmt"
+ "runtime"
 )
 
 type Action struct {
@@ -41,6 +42,9 @@ func handleAction(action *Action, result ActionResult) {
 	case initClashMethod:
 		paramsString := action.Data.(string)
 		result.success(handleInitClash(paramsString))
+		return
+	case "getDesktopTunState":
+		result.success(desktopTunState())
 		return
 	case getIsInitMethod:
 		result.success(handleGetIsInit())
@@ -190,7 +194,15 @@ func handleAction(action *Action, result ActionResult) {
 		result.success(handleDrainLogs())
 		return
 	case startListenerMethod:
-		result.success(handleStartListener())
+		if runtime.GOOS == "windows" || runtime.GOOS == "darwin" || runtime.GOOS == "linux" {
+            if err := startListenersChecked(); err != nil {
+                result.error(err.Error())
+                return
+            }
+            result.success(true)
+            return
+        }
+        result.success(handleStartListener())
 		return
 	case stopListenerMethod:
 		result.success(handleStopListener())

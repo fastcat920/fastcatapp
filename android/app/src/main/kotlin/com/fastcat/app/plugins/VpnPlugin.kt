@@ -729,7 +729,7 @@ data object VpnPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         return uidPageNameMap[nextUid] ?: ""
     }
 
-    fun handleStop() {
+    fun handleStop(onComplete: ((Boolean) -> Unit)? = null) {
         val generation = session.incrementAndGet()
         startupJob?.cancel()
         VpnRecoveryStore.clearDesiredRunning()
@@ -737,16 +737,24 @@ data object VpnPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         GlobalState.runState.value = RunState.STOP
         stopForegroundJob()
         stopHeartbeatJob()
-        scope.launch {
-            lifecycleMutex.withCoroutineLock {
-                if (session.get() != generation) return@withCoroutineLock
-                withContext(Dispatchers.IO) { Core.stopTun() }
-                withContext(Dispatchers.Main) {
-                    if (session.get() != generation) return@withContext
+        scope.launch(Dispatchers.Main) {
+            var stopped = false
+            try {
+                lifecycleMutex.withCoroutineLock {
+                    if (session.get() != generation) return@withCoroutineLock
+                    withContext(Dispatchers.IO) { Core.stopTun() }
+                    if (session.get() != generation) return@withCoroutineLock
                     (fastCatService as? FastCatVpnService)?.markTunStopped()
                     fastCatService?.stop()
+                    stopped = true
                     GlobalState.handleTryDestroy()
                 }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Log.e(TAG, "vpn_lifecycle event=stop outcome=failed error=${error.javaClass.simpleName}")
+            } finally {
+                onComplete?.invoke(stopped)
             }
         }
     }

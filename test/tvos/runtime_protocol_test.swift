@@ -112,7 +112,7 @@ struct TVRuntimeProtocolTests {
     var current = graph()
     var events: [String] = []
     let snapshot = try await TVProxyRouting.changeMode(
-      from: "rule", to: "global", node: "node-a",
+      from: "rule", to: "global",
       read: { current },
       change: { group, node in
         events.append("select:\(group):\(node)")
@@ -132,8 +132,8 @@ struct TVRuntimeProtocolTests {
     events = []
     do {
       _ = try await TVProxyRouting.changeMode(
-        from: "rule", to: "global", node: "missing",
-        read: { graph() },
+        from: "rule", to: "global",
+        read: { graph(rule: "missing") },
         change: { _, _ in
           events.append("change")
           return nil
@@ -156,7 +156,7 @@ struct TVRuntimeProtocolTests {
     events = []
     do {
       _ = try await TVProxyRouting.changeMode(
-        from: "rule", to: "global", node: "node-a",
+        from: "rule", to: "global",
         read: { current }, change: { _, _ in nil },
         setMode: { mode in
           events.append(mode)
@@ -166,8 +166,20 @@ struct TVRuntimeProtocolTests {
     } catch TVRoutingFailure.notConfirmed {}
     precondition(events == ["global", "rule"])
 
+    current = graph("node-b", rule: "node-a")
+    let back = try await TVProxyRouting.changeMode(
+      from: "global", to: "rule", read: { current },
+      change: { group, node in
+        precondition(group == "FastCat" && node == "node-b")
+        current = graph("node-b", rule: node)
+        return nil
+      }, setMode: { _ in nil })
+    precondition(back.selectedName == "node-b")
+
     let testProfile =
       "proxy-groups:\n  - name: test-group\n    type: select\n    url: https://group.invalid/check\n    proxies: [node-a]\n"
+    precondition(TVSubscriptionNodes.permitsOfflineSelection("node-a", mode: "rule", configuration: testProfile))
+    precondition(!TVSubscriptionNodes.permitsOfflineSelection("other", mode: "rule", configuration: testProfile))
     precondition(
       TVSubscriptionNodes.testURL(
         from: testProfile, node: "node-a", group: "test-group",

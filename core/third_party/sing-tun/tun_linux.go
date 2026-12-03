@@ -72,7 +72,7 @@ func New(options Options) (Tun, error) {
 		}
 		err = nativeTun.configure(tunLink)
 		if err != nil {
-			return nil, E.Errors(err, unix.Close(tunFd))
+			return nil, E.Errors(err, nativeTun.tunFile.Close())
 		}
 	} else {
 		nativeTun = &NativeTun{

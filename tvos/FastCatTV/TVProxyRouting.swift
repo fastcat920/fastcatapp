@@ -52,6 +52,14 @@ enum TVSubscriptionNodes {
     return groups.first(where: { $0.type.lowercased() == "select" })?.name ?? groups.first?.name
   }
 
+  // Provider members are only authoritative once the tunnel is up.
+  static func permitsOfflineSelection(_ node: String, mode: String, configuration: String) -> Bool {
+    let groups = parseGroups(from: configuration)
+    let name = preferredGroupName(from: configuration, mode: mode)
+    guard let target = groups.first(where: { $0.name == name }) else { return true }
+    return target.usesProvider || target.proxies.isEmpty || target.proxies.contains(node)
+  }
+
   static func liveSnapshot(from response: String, mode: String) -> TVProxySnapshot? {
     guard let data = response.data(using: .utf8),
           let proxies = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return nil }
@@ -60,14 +68,20 @@ enum TVSubscriptionNodes {
       guard let value = raw as? [String: Any], value["all"] is [Any] else { return nil }
       return (key, value)
     }
+    let order = (proxies["GLOBAL"] as? [String: Any])?["all"] as? [String] ?? []
+    let ordered = groups.sorted {
+      let left = order.firstIndex(of: $0.name) ?? Int.max
+      let right = order.firstIndex(of: $1.name) ?? Int.max
+      return left == right ? $0.name < $1.name : left < right
+    }
     let selectedGroup: (name: String, value: [String: Any])?
     if mode == "global" {
       guard let global = groups.first(where: { $0.name == "GLOBAL" }) else { return nil }
       selectedGroup = global
     } else {
-      selectedGroup = groups.first(where: {
+      selectedGroup = ordered.first(where: {
         $0.name != "GLOBAL" && (($0.value["type"] as? String)?.lowercased() == "selector")
-      }) ?? groups.first(where: { $0.name != "GLOBAL" })
+      }) ?? ordered.first(where: { $0.name != "GLOBAL" })
     }
     guard let selectedGroup,
           let names = selectedGroup.value["all"] as? [String] else { return nil }
@@ -137,6 +151,7 @@ enum TVSubscriptionNodes {
     var name = ""
     var type = ""
     var proxies: [String] = []
+    var usesProvider = false
     var testURL: String?
   }
 
@@ -171,7 +186,7 @@ enum TVSubscriptionNodes {
       return groups.compactMap { item in
         guard let name = item["name"] as? String, !name.isEmpty else { return nil }
         return RawGroup(name: name, type: item["type"] as? String ?? "",
-          proxies: item["proxies"] as? [String] ?? [], testURL: item["url"] as? String)
+          proxies: item["proxies"] as? [String] ?? [], usesProvider: item["use"] != nil || item["include-all"] as? Bool == true || item["include-all-providers"] as? Bool == true || item["include-all-proxies"] as? Bool == true, testURL: item["url"] as? String)
       }
     }
     var insideGroups = false, collectingProxies = false
@@ -188,6 +203,9 @@ enum TVSubscriptionNodes {
       switch key {
       case "name": current?.name = unquote(raw)
       case "type": current?.type = unquote(raw)
+      case "use": current?.usesProvider = true
+      case "include-all", "include-all-providers", "include-all-proxies":
+        if raw.lowercased() == "true" { current?.usesProvider = true }
       case "url": current?.testURL = unquote(raw)
       case "proxies":
         if raw.hasPrefix("["), raw.hasSuffix("]") {
@@ -268,23 +286,36 @@ enum TVProxyRouting {
   }
 
   static func changeMode(
-    from previous: String, to next: String, node: String,
+    from previous: String, to next: String,
     read: () async -> String?,
     change: (String, String) async -> String?,
     setMode: (String) async -> String?
   ) async throws -> TVProxySnapshot {
-    let snapshot = try await select(mode: next, node: node, read: read, change: change)
-    guard await setMode(next) == nil else {
-      _ = await setMode(previous)
-      throw TVRoutingFailure.notConfirmed
+    guard let graph = await read(),
+          let source = TVSubscriptionNodes.liveSnapshot(from: graph, mode: previous),
+          let target = TVSubscriptionNodes.liveSnapshot(from: graph, mode: next),
+          var node = source.selectedName else { throw TVRoutingFailure.unavailable }
+    // GLOBAL can delegate to the rule selector. Keep automatic strategies as choices.
+    if node == target.groupName, let inner = target.selectedName { node = inner }
+    guard target.nodes.contains(where: { $0.name == node }) else {
+      throw TVRoutingFailure.nodeMissing
     }
-    try Task.checkCancellation()
-    guard let response = await read(),
-          let verified = TVSubscriptionNodes.liveSnapshot(from: response, mode: next),
-          verified.groupName == snapshot.groupName, verified.selectedName == node else {
-      _ = await setMode(previous)
-      throw TVRoutingFailure.notConfirmed
+    var modeAttempted = false
+    do {
+      let snapshot = try await select(mode: next, node: node, read: read, change: change)
+      modeAttempted = true
+      guard await setMode(next) == nil else { throw TVRoutingFailure.notConfirmed }
+      try Task.checkCancellation()
+      guard let response = await read(),
+            let verified = TVSubscriptionNodes.liveSnapshot(from: response, mode: next),
+            verified.groupName == snapshot.groupName, verified.selectedName == node else {
+        throw TVRoutingFailure.notConfirmed
+      }
+      return verified
+    } catch {
+      if modeAttempted { _ = await setMode(previous) }
+      if let old = target.selectedName, old != node { _ = await change(target.groupName, old) }
+      throw error
     }
-    return verified
   }
 }

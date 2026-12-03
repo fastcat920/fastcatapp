@@ -1,6 +1,7 @@
 package com.fastcat.app.services
 
 import android.annotation.SuppressLint
+import android.content.pm.PackageManager
 import android.content.Intent
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
@@ -147,7 +148,14 @@ class FastCatVpnService : VpnService(), BaseServiceInterface {
                             // rejected applications bypass it.
                             (accessControl.rejectList - packageName)
                                 .distinct()
-                                .forEach { addDisallowedApplication(it) }
+                                .forEach { excludedPackage ->
+                                    try {
+                                        addDisallowedApplication(excludedPackage)
+                                    } catch (_: PackageManager.NameNotFoundException) {
+                                        // An app may be removed between saving and VPN startup.
+                                        Log.i("FastCatVpnService", "Skipped an unavailable excluded app")
+                                    }
+                                }
                         }
                     }
                 }

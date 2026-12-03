@@ -190,6 +190,7 @@ const _$AppMessageTypeEnumMap = {
   AppMessageType.delay: 'delay',
   AppMessageType.request: 'request',
   AppMessageType.loaded: 'loaded',
+  AppMessageType.tunReadFailure: 'tunReadFailure',
 };
 
 _$InvokeMessageImpl _$$InvokeMessageImplFromJson(Map<String, dynamic> json) =>
@@ -304,6 +305,7 @@ const _$ActionMethodEnumMap = {
   ActionMethod.message: 'message',
   ActionMethod.initClash: 'initClash',
   ActionMethod.getIsInit: 'getIsInit',
+  ActionMethod.getDesktopTunState: 'getDesktopTunState',
   ActionMethod.forceGc: 'forceGc',
   ActionMethod.shutdown: 'shutdown',
   ActionMethod.validateConfig: 'validateConfig',
@@ -319,6 +321,7 @@ const _$ActionMethodEnumMap = {
   ActionMethod.asyncTestDelay: 'asyncTestDelay',
   ActionMethod.diagnoseProxy: 'diagnoseProxy',
   ActionMethod.streamingProbe: 'streamingProbe',
+  ActionMethod.cancelStreamingProbes: 'cancelStreamingProbes',
   ActionMethod.getConnections: 'getConnections',
   ActionMethod.closeConnections: 'closeConnections',
   ActionMethod.resetConnections: 'resetConnections',

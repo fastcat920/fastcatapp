@@ -3,6 +3,7 @@ import 'package:collection/collection.dart';
 import 'package:flutter/rendering.dart' show ScrollDirection;
 import 'assistance.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'web_icons.dart';
 import 'notification_sound.dart';
 import 'appearance.dart';
@@ -202,7 +203,9 @@ class _FastCatChatState extends State<FastCatChat> with WidgetsBindingObserver {
     _inputFocus.onKeyEvent = (node, event) {
       final enter = event.logicalKey == LogicalKeyboardKey.enter ||
           event.logicalKey == LogicalKeyboardKey.numpadEnter;
-      if (!enter || !_text.value.composing.isCollapsed)
+      if (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS ||
+          !enter || !_text.value.composing.isCollapsed)
         return KeyEventResult.ignored;
       if (event is KeyDownEvent) {
         if (HardwareKeyboard.instance.isShiftPressed) {
@@ -1053,8 +1056,8 @@ class _FastCatChatState extends State<FastCatChat> with WidgetsBindingObserver {
                                       fontSize: 14, height: 1.6),
                                   minLines: 1,
                                   maxLines: 4,
-                                  textInputAction: TextInputAction.send,
-                                  onSubmitted: (_) => _send(),
+                                  keyboardType: TextInputType.multiline,
+                                  textInputAction: TextInputAction.newline,
                                   decoration: InputDecoration(
                                       filled: false,
                                       fillColor: Colors.transparent,

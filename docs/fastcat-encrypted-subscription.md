@@ -71,7 +71,7 @@ FastCat 客户端不再直接接收明文 Clash/Mihomo YAML，而是请求 catbo
 统一解码器位于：
 
 ```text
-lib/xboard/security/fastcat_subscription_decoder.dart
+lib/fcboard/security/fastcat_subscription_decoder.dart
 ```
 
 以下入口均使用该解码器：
@@ -158,8 +158,8 @@ GitHub Actions 使用：
 
 ```bash
 flutter test \
-  test/xboard/security/fastcat_subscription_decoder_test.dart \
-  test/xboard/features/subscription/fastcat_subscription_url_test.dart
+  test/fcboard/security/fastcat_subscription_decoder_test.dart \
+  test/fcboard/features/subscription/fastcat_subscription_url_test.dart
 ```
 
 端到端成功标准：

@@ -24,6 +24,7 @@ type Mipstack struct {
 	icmpMapping          *DirectRouteMapping
 	handler              Handler
 	logger               logger.Logger
+	onPacketReadFailure  func(error)
 	stack                *mipstack.Stack
 	icmpSlots            chan struct{}
 }
@@ -54,6 +55,7 @@ func NewMipstack(options StackOptions) (Stack, error) {
 		icmpSlots:            make(chan struct{}, 16),
 		handler:              options.Handler,
 		logger:               options.Logger,
+		onPacketReadFailure:  options.OnPacketReadFailure,
 	}
 	return s, nil
 }
@@ -151,10 +153,9 @@ func (s *Mipstack) readLoop() {
 			s.processPacket(buffer[offset:n])
 		}
 		if err != nil {
-			if E.IsClosed(err) {
+			if stopPacketReader(s.ctx, err, s.logger, s.onPacketReadFailure) {
 				return
 			}
-			s.logger.Error(E.Cause(err, "read packet"))
 		}
 	}
 }
@@ -169,10 +170,9 @@ func (s *Mipstack) wintunLoop(winTun WinTun) {
 			release()
 		}
 		if err != nil {
-			if !E.IsClosed(err) {
-				s.logger.Error(E.Cause(err, "read packet"))
+			if stopPacketReader(s.ctx, err, s.logger, s.onPacketReadFailure) {
+				return
 			}
-			return
 		}
 	}
 }
@@ -190,10 +190,9 @@ func (s *Mipstack) batchLoopLinux(linuxTUN LinuxTUN, batchSize int) {
 			s.processPacket(buffers[i][offset : offset+sizes[i]])
 		}
 		if err != nil {
-			if E.IsClosed(err) {
+			if stopPacketReader(s.ctx, err, s.logger, s.onPacketReadFailure) {
 				return
 			}
-			s.logger.Error(E.Cause(err, "batch read packet"))
 		}
 	}
 }
@@ -206,10 +205,9 @@ func (s *Mipstack) batchLoopDarwin(darwinTUN DarwinTUN) {
 			buffer.Release()
 		}
 		if err != nil {
-			if E.IsClosed(err) {
+			if stopPacketReader(s.ctx, err, s.logger, s.onPacketReadFailure) {
 				return
 			}
-			s.logger.Error(E.Cause(err, "batch read packet"))
 		}
 	}
 }

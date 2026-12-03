@@ -129,10 +129,12 @@ class FastCatSupportView extends StatefulWidget {
   final ValueChanged<Uri>? onOpenLink;
   final Future<FastCatAttachment?> Function()? pickAttachment;
   final Future<void> Function(String, Uint8List)? onAttachment;
+  final VoidCallback? onSessionReady;
   final bool showHeader;
   const FastCatSupportView(
       {super.key,
       required this.support,
+      this.onSessionReady,
       this.showHeader = false,
       this.title,
       this.locale,
@@ -171,7 +173,7 @@ class _SupportEntryState extends State<FastCatSupportView> {
                   : null,
               profile: support._profile);
         }
-        if (mounted) setState(() => _ready = true);
+        _markReady();
         return;
       }
       if (!mounted) return;
@@ -190,6 +192,12 @@ class _SupportEntryState extends State<FastCatSupportView> {
     } finally {
       if (mounted) setState(() => _busy = false);
     }
+  }
+
+  void _markReady() {
+    if (!mounted || _ready) return;
+    setState(() => _ready = true);
+    widget.onSessionReady?.call();
   }
 
   Future<void> _start() async {
@@ -211,7 +219,7 @@ class _SupportEntryState extends State<FastCatSupportView> {
       await widget.support.client
           .start(email: email, profile: widget.support._profile);
       await widget.support.store.write(widget.support._emailKey, email);
-      if (mounted) setState(() => _ready = true);
+      _markReady();
     } catch (e) {
       if (mounted)
         setState(() {

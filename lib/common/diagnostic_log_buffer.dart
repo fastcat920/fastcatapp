@@ -55,7 +55,7 @@ class DiagnosticLogBuffer extends FixedList<Log> {
       return true;
     }
     return RegExp(
-      r'\[ProxyManager\]|\[Proxy\]|\[ConnectionHealth\]|\[ProfileImport\]|'
+      r'\[ProxyManager\]|\[Proxy\]|\[ConnectionHealth\]|\[ConnectionTiming\]|\[ProfileImport\]|'
       r'\[ProfileVault\]|\[VPN\]|\[Tun\]|\b(failed|failure|error|denied|disconnect|connected|panic|fatal|SIGSEGV|goroutine)\b|'
       r'系统代理|管理员授权|授权失败|订阅导入|配置导入|开始连接|连接成功|断开连接|'
       r'开始登录|登录成功|登录失败|退出登录|节点切换|失败|异常|错误|❌|⚠',

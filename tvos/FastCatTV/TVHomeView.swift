@@ -6,7 +6,48 @@ private enum TVRouteMode: String, CaseIterable {
 }
 
 private enum TVNewPeriodState {
-  case confirmation, submitting, uncertain, failure, success
+  case checking, confirmation, submitting, uncertain, failure, success
+}
+
+private struct TVConnectionTiming {
+  enum Phase: String {
+    case systemStatus, subscription, subscriptionCache, runtimeConfig,
+      routingStart, nodeSelection, routingStop
+  }
+  enum Outcome: String { case connected, disconnected, blocked, cancelled, failed }
+
+  let action: String
+  private let operationID = String(UUID().uuidString.prefix(8))
+  private let started = ProcessInfo.processInfo.systemUptime
+  private var phase: Phase?
+  private var phaseStarted: TimeInterval = 0
+  private var phases: [String] = []
+
+  init(action: String) { self.action = action }
+
+  mutating func begin(_ next: Phase) {
+    let now = ProcessInfo.processInfo.systemUptime
+    endPhase(at: now)
+    phase = next
+    phaseStarted = now
+  }
+
+  mutating func finish(_ outcome: Outcome) {
+    let now = ProcessInfo.processInfo.systemUptime
+    endPhase(at: now)
+    let bundle = Bundle.main
+    let rawCommit = bundle.object(forInfoDictionaryKey: "FastCatBuildCommit") as? String ?? ""
+    let commit = rawCommit.range(of: "^[0-9a-fA-F]{7,40}$", options: .regularExpression) == nil
+      ? "unknown" : String(rawCommit.prefix(12))
+    let rawChannel = bundle.object(forInfoDictionaryKey: "FastCatBuildChannel") as? String ?? ""
+    let channel = ["local", "normal", "signed"].contains(rawChannel) ? rawChannel : "local"
+    NSLog("[ConnectionTiming] operationId=%@ action=%@ platform=tvOS build=%@ channel=%@ outcome=%@ total_ms=%ld phase_ms=[%@]",
+          operationID, action, commit, channel, outcome.rawValue, Int((now - started) * 1000), phases.joined(separator: ","))
+  }
+
+  private mutating func endPhase(at now: TimeInterval) {
+    if let phase { phases.append("\(phase.rawValue)=\(Int((now - phaseStarted) * 1000))") }
+  }
 }
 
 private struct NoticeContentHeightPreferenceKey: PreferenceKey {
@@ -17,7 +58,7 @@ private struct NoticeContentHeightPreferenceKey: PreferenceKey {
   }
 }
 
-// Catboard stores rich notices as HTML fragments. Render the formatting using
+// FCboard stores rich notices as HTML fragments. Render the formatting using
 // native SwiftUI text so the existing TV focus and link controls still work.
 private final class TVNoticeMarkup: NSObject, XMLParserDelegate {
   private struct Format {
@@ -195,6 +236,8 @@ struct TVHomeView: View {
   @State private var periodicLatencyTask: Task<Void, Never>?
   @State private var latencyLifecycleGeneration = 0
   @State private var preparingConnection = false
+  @State private var stoppingConnection = false
+  @State private var connectionGeneration = 0
   @State private var connectionPhase: String?
   @State private var latencyDates: [String: Date] = [:]
   @State private var showLogoutConfirmation = false
@@ -208,6 +251,7 @@ struct TVHomeView: View {
   @State private var newPeriodState: TVNewPeriodState?
   @State private var newPeriodError: String?
   @State private var newPeriodBaseline: TVSubscriptionSummary?
+  @State private var confirmedPeriodPreview: TVNewPeriodPreview?
   @State private var newPeriodNeedsCheck = false
   @State private var showNodeSelector = false
   @State private var nodes: [TVProxyNode] = []
@@ -222,6 +266,9 @@ struct TVHomeView: View {
   @State private var notices: [TVNotice] = []
   @State private var noticeIndex = 0
   @State private var subscriptionSummary: TVSubscriptionSummary?
+  @State private var subscriptionSummaryOwner: String?
+  @State private var subscriptionVerifiedAt: TimeInterval?
+  @State private var subscriptionRefreshTask: Task<Void, Never>?
   @State private var isLoadingHomeInfo = false
   @State private var isRefreshingSubscription = false
   @State private var subscriptionForegroundGeneration = 0
@@ -667,21 +714,66 @@ struct TVHomeView: View {
   }
 
   private var subscriptionCard: some View {
-    return TVFocusButton(
-      cornerRadius: TVTheme.cardRadius,
-      action: {
-        if !isRefreshingSubscription {
-          Task { await refreshSubscriptionSummary() }
+    VStack(spacing: tv(6)) {
+      TVFocusButton(
+        cornerRadius: TVTheme.cardRadius,
+        action: {
+          if !isRefreshingSubscription {
+            Task { await refreshSubscriptionSummary() }
+          }
+        }
+      ) { _ in
+        subscriptionInformationCard
+      }
+      .shadow(color: prefersDarkTheme ? .clear : .black.opacity(0.08), radius: tv(16), y: tv(4))
+      .frame(maxHeight: .infinity)
+      .accessibilityLabel(
+        tvText("套餐信息", "Plan information", language: language) + ", " + subscriptionTitle + ", "
+          + remainingText)
+      if subscriptionSummary?.showNewPeriodAction == true || newPeriodNeedsCheck {
+        subscriptionDialogButton(
+          newPeriodNeedsCheck
+            ? tvText("检查结果", "Check result", language: language)
+            : tvText("开启下一周期", "Start next traffic period", language: language),
+          primary: true
+        ) {
+          openNewPeriodConfirmation()
         }
       }
-    ) { _ in
-      subscriptionInformationCard
     }
-    .shadow(color: prefersDarkTheme ? .clear : .black.opacity(0.08), radius: tv(16), y: tv(4))
-    .frame(maxHeight: .infinity)
-    .accessibilityLabel(
-      tvText("套餐信息", "Plan information", language: language) + ", " + subscriptionTitle + ", "
-        + remainingText)
+  }
+
+  private func openNewPeriodConfirmation() {
+    guard !isRefreshingSubscription else { return }
+    newPeriodError = nil
+    confirmedPeriodPreview = nil
+    if newPeriodNeedsCheck {
+      newPeriodState = .uncertain
+      return
+    }
+    guard let identity = session.loginIdentity else { return }
+    let token = identity.token
+    newPeriodState = .checking
+    Task { @MainActor in
+      do {
+        let client = try await GatewayClient.configured()
+        let latest = try await client.fetchSubscriptionSummary(token: token)
+        guard session.loginIdentity == identity, newPeriodState == .checking else { return }
+        publishSubscriptionSummary(latest, owner: token)
+        guard latest.canStartNewPeriod else {
+          newPeriodError = periodDenial(latest)
+          newPeriodState = .failure
+          return
+        }
+        confirmedPeriodPreview = latest.newPeriod
+        newPeriodState = .confirmation
+      } catch {
+        guard session.loginIdentity == identity, newPeriodState == .checking else { return }
+        if handleExpiredSession(error, owner: identity) { return }
+        newPeriodError = error.localizedDescription
+        newPeriodState = .failure
+      }
+    }
   }
 
   private func mainDashboard(isShort: Bool) -> some View {
@@ -763,7 +855,9 @@ struct TVHomeView: View {
               Text(
                 initializing
                   ? tvText("初始化中", "Initializing", language: language)
-                  : (connectionPhase ?? tvText("正在连接", "Connecting", language: language))
+                  : (connectionPhase ?? (VPNManager.shared.statusString == "disconnecting"
+                    ? tvText("正在断开", "Disconnecting", language: language)
+                    : tvText("正在连接", "Connecting", language: language)))
               )
               .font(TVFont.regular(labelSize))
               .lineLimit(1)
@@ -1257,13 +1351,11 @@ struct TVHomeView: View {
           guard !isRefreshingSubscription else { return }
           subscriptionBlockMessage = nil
         }
-        if subscriptionSummary?.canStartNewPeriod == true || newPeriodNeedsCheck {
+        if subscriptionSummary?.showNewPeriodAction == true || newPeriodNeedsCheck {
           subscriptionDialogButton(
             tvText("开启新周期", "Start next traffic period", language: language), primary: true
           ) {
-            guard !isRefreshingSubscription else { return }
-            newPeriodError = nil
-            newPeriodState = newPeriodNeedsCheck ? .uncertain : .confirmation
+            openNewPeriodConfirmation()
           }
         }
       }
@@ -1317,7 +1409,7 @@ struct TVHomeView: View {
             : tvText("取消", "Cancel", language: language),
           focus: $newPeriodCancelFocused, autofocus: true
         ) { dismissNewPeriodDialog() }
-        if newPeriodState != .success {
+        if newPeriodState != .success && (confirmedPeriodPreview != nil || newPeriodNeedsCheck) {
           subscriptionDialogButton(
             newPeriodNeedsCheck
               ? tvText("检查状态", "Check status", language: language)
@@ -1335,6 +1427,8 @@ struct TVHomeView: View {
 
   private var newPeriodTitle: String {
     switch newPeriodState {
+    case .checking:
+      return tvText("正在检查套餐", "Checking your plan", language: language)
     case .submitting:
       return newPeriodNeedsCheck
         ? tvText("正在检查操作结果", "Checking the operation result", language: language)
@@ -1359,12 +1453,37 @@ struct TVHomeView: View {
         "The network response was interrupted, so the new traffic period cannot be confirmed yet. Check the result instead of submitting again.",
         language: language)
     }
+    if newPeriodState == .checking { return newPeriodTitle }
     if let newPeriodError { return newPeriodError }
     if newPeriodState == .success { return newPeriodTitle }
+    if let preview = confirmedPeriodPreview,
+       let seconds = preview.deductSeconds, let expiresAt = preview.newExpiresAt {
+      let minutes = (seconds + 59) / 60
+      let days = minutes / 1440
+      let hours = minutes % 1440 / 60
+      let remainder = minutes % 60
+      let formatter = DateFormatter()
+      formatter.locale = Locale(identifier: tvText("zh_CN", "en_US", language: language))
+      formatter.dateStyle = .medium
+      formatter.timeStyle = .short
+      let expiry = formatter.string(from: Date(timeIntervalSince1970: Double(expiresAt)))
+      return tvText(
+        "预计扣除 \(days) 天 \(hours) 小时 \(remainder) 分钟。开启后预计到期时间为 \(expiry)。此操作无法撤销。",
+        "Estimated deduction: \(days)d \(hours)h \(remainder)m. Estimated new expiry: \(expiry). This action cannot be undone.",
+        language: language)
+    }
     return tvText(
       "开启后将重置已使用流量，并扣除当前流量周期剩余的套餐时长。此操作无法撤销，是否继续？",
       "This resets used traffic and deducts the remaining duration of the current traffic period from your plan. This action cannot be undone. Continue?",
       language: language)
+  }
+
+  private func periodDenial(_ summary: TVSubscriptionSummary) -> String {
+    if let message = summary.newPeriod?.message, !message.isEmpty { return message }
+    if summary.newPeriod?.reason == "NEW_PERIOD_INSUFFICIENT_DURATION" {
+      return tvText("套餐剩余时长不足，无法开启下一周期。", "Your plan has insufficient time left for the next period.", language: language)
+    }
+    return tvText("当前套餐无法开启下一周期。", "Your plan cannot start the next period.", language: language)
   }
 
   private func dismissNewPeriodDialog() {
@@ -1390,7 +1509,8 @@ struct TVHomeView: View {
 
   @MainActor
   private func runNewPeriod(checkOnly: Bool) async {
-    guard newPeriodState != .submitting, let token = session.token else { return }
+    guard newPeriodState != .submitting, let identity = session.loginIdentity else { return }
+    let token = identity.token
     guard !isDebugPreviewSession else { return }
     newPeriodState = .submitting
     newPeriodError = nil
@@ -1403,14 +1523,14 @@ struct TVHomeView: View {
     if checkOnly {
       do {
         let latest = try await client.fetchSubscriptionSummary(token: token)
-        subscriptionSummary = latest
+        publishSubscriptionSummary(latest, owner: token)
         if let baseline = newPeriodBaseline, latest.hasAdvancedPeriod(since: baseline) {
           await completeNewPeriod()
         } else {
           newPeriodState = .uncertain
         }
       } catch {
-        if handleExpiredSession(error) { return }
+        if handleExpiredSession(error, owner: identity) { return }
         newPeriodState = .uncertain
       }
       return
@@ -1419,25 +1539,28 @@ struct TVHomeView: View {
     // Revalidate permission immediately before the irreversible operation.
     do {
       let latest = try await client.fetchSubscriptionSummary(token: token)
-      subscriptionSummary = latest
-      guard latest.canStartNewPeriod else {
-        newPeriodError = tvText(
-          "当前套餐不支持开启新周期", "This plan does not allow starting a new traffic period.",
-          language: language)
+      publishSubscriptionSummary(latest, owner: token)
+      guard latest.canStartNewPeriod, let confirmed = confirmedPeriodPreview,
+            latest.newPeriod?.resetAt == confirmed.resetAt,
+            latest.newPeriod?.currentExpiresAt == confirmed.currentExpiresAt else {
+        confirmedPeriodPreview = nil
+        newPeriodError = latest.canStartNewPeriod ? tvText(
+          "套餐状态已变化，请重新确认。", "Your subscription changed. Confirm again.",
+          language: language) : periodDenial(latest)
         newPeriodState = .failure
         return
       }
       newPeriodBaseline = latest
     } catch {
-      if handleExpiredSession(error) { return }
+      if handleExpiredSession(error, owner: identity) { return }
       newPeriodError = error.localizedDescription
       newPeriodState = .failure
       return
     }
     do {
-      try await client.startNewPeriod(token: token)
+      try await client.startNewPeriod(token: token, preview: confirmedPeriodPreview)
     } catch {
-      if handleExpiredSession(error) { return }
+      if handleExpiredSession(error, owner: identity) { return }
       if case GatewayClient.GatewayError.server(let message) = error {
         newPeriodError = message
         newPeriodState = .failure
@@ -1512,10 +1635,10 @@ struct TVHomeView: View {
       return tvText("请续费后继续使用", "Please renew to continue using", language: language)
     }
     if summary.transferLimit > 0, summary.remainingBytes <= 0 {
-      if summary.canStartNewPeriod {
+      if summary.showNewPeriodAction {
         return tvText(
-          "套餐流量已用完，可以提前开启下一个流量周期。",
-          "Your plan traffic is used up. You can start the next traffic period early.",
+          "套餐流量已用完，点击「开启下一周期」查看是否可提前开启。",
+          "Your data is used up. Select “Start next period” to check eligibility.",
           language: language)
       }
       return tvText(
@@ -1736,10 +1859,11 @@ struct TVHomeView: View {
       return
     }
     if !forceRefresh, subscriptionSummary != nil || !notices.isEmpty { return }
-    guard let token = session.token else {
+    guard let identity = session.loginIdentity else {
       homeInfoError = "登录状态已失效，请重新登录"
       return
     }
+    let token = identity.token
     isLoadingHomeInfo = true
     homeInfoError = nil
     defer { isLoadingHomeInfo = false }
@@ -1753,13 +1877,13 @@ struct TVHomeView: View {
       }
       let (newNotices, newSummary) = try await (fetchedNotices, fetchedSummary)
       try Task.checkCancellation()
-      guard session.token == token else { return }
+      guard session.loginIdentity == identity else { return }
       if let newNotices {
         notices = newNotices
         noticeIndex = 0
       }
       if let newSummary {
-        subscriptionSummary = newSummary
+        publishSubscriptionSummary(newSummary, owner: token)
       }
       if newNotices == nil, newSummary == nil {
         homeInfoError = tvText(
@@ -1767,44 +1891,77 @@ struct TVHomeView: View {
           language: language)
       }
     } catch {
-      if Task.isCancelled || session.token != token { return }
-      if handleExpiredSession(error) { return }
+      if Task.isCancelled || session.loginIdentity != identity { return }
+      if handleExpiredSession(error, owner: identity) { return }
       homeInfoError = error.localizedDescription
     }
   }
 
   private func fetchOptionalHomeValue<T>(_ fetch: () async throws -> T) async throws -> T? {
-    do { return try await fetch() } catch GatewayClient.GatewayError.unauthorized {
-      throw GatewayClient.GatewayError.unauthorized
+    do { return try await fetch() } catch GatewayClient.GatewayError.sessionTerminated(let reason) {
+      throw GatewayClient.GatewayError.sessionTerminated(reason)
     } catch is CancellationError { throw CancellationError() } catch { return nil }
   }
 
   @MainActor
+  private func publishSubscriptionSummary(_ summary: TVSubscriptionSummary, owner: String) {
+    guard session.token == owner else { return }
+    subscriptionSummary = summary
+    subscriptionSummaryOwner = owner
+    subscriptionVerifiedAt = ProcessInfo.processInfo.systemUptime
+  }
+
+  private func canReuseSubscriptionForConnect(owner: String) -> Bool {
+    guard subscriptionSummaryOwner == owner, let verifiedAt = subscriptionVerifiedAt,
+      ProcessInfo.processInfo.systemUptime - verifiedAt < 60,
+      let summary = subscriptionSummary, summary.hasVerifiedTraffic,
+      summary.usageFraction < 0.9,
+      subscriptionBlockReason == nil
+    else { return false }
+    let now = Date()
+    let expiryIsDistant = expirationDate.map { $0 > now.addingTimeInterval(3600) } ?? true
+    let resetIsDistant = summary.nextResetAt.map { raw in
+      let reset = Date(timeIntervalSince1970: raw > 10_000_000_000 ? raw / 1000 : raw)
+      return reset > now.addingTimeInterval(60)
+    } ?? true
+    return expiryIsDistant && resetIsDistant
+  }
+
+  @MainActor
   private func refreshSubscriptionSummary() async {
-    guard !isRefreshingSubscription else { return }
-    guard let token = session.token else {
+    if let subscriptionRefreshTask {
+      await subscriptionRefreshTask.value
+      return
+    }
+    guard let identity = session.loginIdentity else {
       homeInfoError = tvText(
         "登录状态已失效，请重新登录", "Your session has expired. Sign in again.", language: language)
       return
     }
+    let token = identity.token
     if isDebugPreviewSession {
       await loadHomeInfo(forceRefresh: true)
       return
     }
 
-    isRefreshingSubscription = true
-    defer { isRefreshingSubscription = false }
-    do {
-      let client = try await GatewayClient.configured()
-      let summary = try await client.fetchSubscriptionSummary(token: token)
-      guard session.token == token else { return }
-      subscriptionSummary = summary
-      homeInfoError = nil
-    } catch {
-      guard session.token == token else { return }
-      if handleExpiredSession(error) { return }
-      homeInfoError = error.localizedDescription
+    let refresh = Task { @MainActor in
+      do {
+        let client = try await GatewayClient.configured()
+        let summary = try await client.fetchSubscriptionSummary(token: token)
+        guard session.loginIdentity == identity else { return }
+        publishSubscriptionSummary(summary, owner: token)
+        homeInfoError = nil
+      } catch {
+        guard session.loginIdentity == identity else { return }
+        if handleExpiredSession(error, owner: identity) { return }
+        homeInfoError = error.localizedDescription
+      }
     }
+    subscriptionRefreshTask = refresh
+    isRefreshingSubscription = true
+    await refresh.value
+    subscriptionRefreshTask = nil
+    isRefreshingSubscription = false
   }
 
   private func toggleConnection() {
@@ -1817,16 +1974,29 @@ struct TVHomeView: View {
       return
     }
     if connected {
-      isConnecting = true
-      VPNManager.shared.disconnect { _ in
-        Task { @MainActor in
-          connected = false
-          isConnecting = false
-        }
-      }
+      disconnectFromHome()
       return
     }
     Task { await prepareAndConnect() }
+  }
+
+  private func disconnectFromHome() {
+    connectionGeneration &+= 1
+    stoppingConnection = true
+    isConnecting = true
+    connectionPhase = tvText("正在断开", "Disconnecting", language: language)
+    Task { @MainActor in
+      var timing = TVConnectionTiming(action: "disconnect")
+      timing.begin(.routingStop)
+      let stopped = await stopVPN()
+      stoppingConnection = false
+      connectionPhase = nil
+      syncVPNStatus(VPNManager.shared.statusString)
+      if !stopped {
+        errorMessage = tvText("断开未确认，请重试", "Disconnect was not confirmed. Try again.", language: language)
+      }
+      timing.finish(stopped ? .disconnected : .failed)
+    }
   }
 
   private func presentNodeSelector() {
@@ -2176,20 +2346,25 @@ struct TVHomeView: View {
     guard routeMode != mode, !isApplyingRouting, !isConnecting, !isRefreshingNodes else { return }
     let previous = routeMode
     guard connected else {
+      if let node = selectedNodeName, let config = cachedSubscription,
+        !TVSubscriptionNodes.permitsOfflineSelection(node, mode: mode.rawValue, configuration: config) {
+        errorMessage = tvText("当前节点不支持目标模式，请先选择其他节点。",
+          "This node is unavailable in the requested mode. Select another node and try again.", language: language)
+        return
+      }
       routeMode = mode
       savedRouteMode = mode.rawValue
       selectedGroupName = nil
       updateConnectivityProxy()
       return
     }
-    guard let selected = selectedNodeName ?? nodes.first?.name else { return }
     isApplyingRouting = true
     let owner = session.token
     Task { @MainActor in
       defer { isApplyingRouting = false }
       do {
         let snapshot = try await TVProxyRouting.changeMode(
-          from: previous.rawValue, to: mode.rawValue, node: selected,
+          from: previous.rawValue, to: mode.rawValue,
           read: { await liveProxies() },
           change: { await changeProxy(groupName: $0, proxyName: $1) },
           setMode: { value in
@@ -2203,6 +2378,10 @@ struct TVHomeView: View {
         useSnapshot(snapshot)
         errorMessage = nil
         updateConnectivityProxy()
+      } catch TVRoutingFailure.nodeMissing {
+        guard session.token == owner else { return }
+        errorMessage = tvText("当前节点不支持目标模式，请先选择其他节点。",
+          "This node is unavailable in the requested mode. Select another node and try again.", language: language)
       } catch {
         guard session.token == owner else { return }
         errorMessage = tvText(
@@ -2217,20 +2396,18 @@ struct TVHomeView: View {
     refreshPlanOnResume generation: Int? = nil
   ) {
     if let deliveredStatus {
-      connected = deliveredStatus == "connected"
-      isConnecting =
-        preparingConnection || deliveredStatus == "connecting" || deliveredStatus == "disconnecting"
-      updateConnectivityProxy()
-      if connected { Task { await refreshLiveNodes() } }
+      applySystemVPNStatus(deliveredStatus)
+      if connected, !preparingConnection, !stoppingConnection {
+        Task { await refreshLiveNodes() }
+      }
       return
     }
     let owner = session.token
     VPNManager.shared.refreshStatus { status in
       Task { @MainActor in
-        connected = status == "connected"
-        isConnecting = preparingConnection || status == "connecting" || status == "disconnecting"
-        updateConnectivityProxy()
-        guard connected else { return }
+        guard session.token == owner else { return }
+        applySystemVPNStatus(status)
+        guard connected, !preparingConnection, !stoppingConnection else { return }
         if let generation, generation == subscriptionForegroundGeneration,
           scenePhase == .active, let owner, session.token == owner
         {
@@ -2243,6 +2420,15 @@ struct TVHomeView: View {
         await refreshLiveNodes()
       }
     }
+  }
+
+  private func applySystemVPNStatus(_ status: String) {
+    if !preparingConnection || status != "connected" {
+      connected = status == "connected"
+    }
+    isConnecting = preparingConnection || stoppingConnection ||
+      status == "connecting" || status == "disconnecting"
+    updateConnectivityProxy()
   }
 
   private func performLogout(force: Bool = false) {
@@ -2273,36 +2459,48 @@ struct TVHomeView: View {
   @MainActor
   private func prepareAndConnect() async {
     guard !preparingConnection, !isConnecting, !isApplyingRouting else { return }
-    NSLog("[TVConnect] preparation started")
+    connectionGeneration &+= 1
+    let generation = connectionGeneration
+    var timing = TVConnectionTiming(action: "connect")
+    var outcome = TVConnectionTiming.Outcome.failed
     preparingConnection = true
     isConnecting = true
     defer {
       preparingConnection = false
-      isConnecting = false
+      let status = VPNManager.shared.statusString
+      isConnecting = stoppingConnection || status == "connecting" || status == "disconnecting"
       connectionPhase = nil
+      timing.finish(outcome)
     }
 
-    guard let token = session.token else {
+    guard let identity = session.loginIdentity else {
       errorMessage = "登录状态已失效，请重新登录"
       return
     }
+    let token = identity.token
+    timing.begin(.systemStatus)
     let currentStatus: String = await withCheckedContinuation { continuation in
       VPNManager.shared.refreshStatus { continuation.resume(returning: $0) }
     }
-    guard !Task.isCancelled, session.token == token else { return }
+    guard !Task.isCancelled, session.loginIdentity == identity else { outcome = .cancelled; return }
     if currentStatus == "connected" {
-      syncVPNStatus(currentStatus)
+      connected = true
+      updateConnectivityProxy()
+      outcome = .connected
       return
     }
     NSLog("[TVConnect] current status=%@", currentStatus)
     guard currentStatus == "disconnected" else {
       syncVPNStatus(currentStatus)
+      outcome = .cancelled
       return
     }
     connectionPhase = tvText("检查订阅", "Checking plan", language: language)
-    await refreshSubscriptionSummary()
-    guard session.token == token else { return }
-    guard subscriptionSummary != nil else {
+    let reuseSubscription = canReuseSubscriptionForConnect(owner: token)
+    timing.begin(reuseSubscription ? .subscriptionCache : .subscription)
+    if !reuseSubscription { await refreshSubscriptionSummary() }
+    guard session.loginIdentity == identity else { outcome = .cancelled; return }
+    guard subscriptionSummaryOwner == token, subscriptionSummary != nil else {
       errorMessage =
         homeInfoError
         ?? tvText(
@@ -2312,10 +2510,12 @@ struct TVHomeView: View {
     }
     if let reason = subscriptionBlockReason {
       subscriptionBlockMessage = reason
+      outcome = .blocked
       return
     }
 
     do {
+      timing.begin(.runtimeConfig)
       let downloaded: String
       if let cachedSubscription {
         downloaded = cachedSubscription
@@ -2329,27 +2529,43 @@ struct TVHomeView: View {
       }
       NSLog("[TVConnect] generating runtime configuration")
       let config = try applyingRouteMode(to: downloaded)
+      guard session.loginIdentity == identity else { outcome = .cancelled; return }
       NSLog("[TVConnect] runtime configuration ready")
       connectionPhase = tvText("核心回连", "Starting core", language: language)
+      timing.begin(.routingStart)
       if let failure = await connectVPN(config: config) {
         errorMessage = failure
         connected = false
         return
       }
-      connected = true
+      guard session.loginIdentity == identity else { await stopVPN(); outcome = .cancelled; return }
       connectionPhase = tvText("确认线路", "Checking node", language: language)
+      timing.begin(.nodeSelection)
       if let failure = await applySelectedNodeIfNeeded(retries: 6) {
-        VPNManager.shared.disconnect { _ in }
+        await stopVPN()
         connected = false
         errorMessage = failure
-      } else {
-        errorMessage = nil
+        return
       }
-      await refreshLiveNodes(retries: 3)
-      if connected, let name = selectedNodeName { scheduleSelectedLatency(name, force: true) }
+      guard session.loginIdentity == identity else { await stopVPN(); outcome = .cancelled; return }
+      connected = true
+      outcome = .connected
+      errorMessage = nil
+      updateConnectivityProxy()
+      if let name = selectedNodeName { scheduleSelectedLatency(name, force: true) }
+      if reuseSubscription, connectivity.state.status != .offline {
+        Task { @MainActor in
+          await refreshSubscriptionSummary()
+          guard session.loginIdentity == identity, subscriptionSummaryOwner == token,
+            connectionGeneration == generation,
+            connected, !stoppingConnection, let reason = subscriptionBlockReason else { return }
+          subscriptionBlockMessage = reason
+          disconnectFromHome()
+        }
+      }
     } catch {
       NSLog("[TVConnect] preparation failed type=%@ code=%ld", String(describing: type(of: error)), (error as NSError).code)
-      if handleExpiredSession(error) { return }
+      if handleExpiredSession(error, owner: identity) { return }
       connected = false
       errorMessage = error.localizedDescription
     }
@@ -2366,10 +2582,11 @@ struct TVHomeView: View {
       return
     }
     if !forceRefresh, !nodes.isEmpty { return }
-    guard let token = session.token else {
+    guard let identity = session.loginIdentity else {
       nodeLoadError = "登录状态已失效，请重新登录"
       return
     }
+    let token = identity.token
     isLoadingNodes = true
     nodeLoadError = nil
     defer { isLoadingNodes = false }
@@ -2392,7 +2609,7 @@ struct TVHomeView: View {
           "订阅中没有可用线路", "No available nodes in this subscription", language: language)
         return
       }
-      guard !Task.isCancelled, session.token == token else { return }
+      guard !Task.isCancelled, session.loginIdentity == identity else { return }
       if forceRefresh, VPNManager.shared.isTunnelRunning {
         let runtimeConfig = try applyingRouteMode(to: configuration)
         let failure: String? = await withCheckedContinuation { continuation in
@@ -2400,7 +2617,7 @@ struct TVHomeView: View {
             continuation.resume(returning: $0)
           }
         }
-        guard session.token == token else { return }
+        guard session.loginIdentity == identity else { return }
         guard failure == nil,
           let response = await liveProxies(),
           let snapshot = TVSubscriptionNodes.liveSnapshot(from: response, mode: routeMode.rawValue),
@@ -2420,7 +2637,7 @@ struct TVHomeView: View {
             mode: routeMode.rawValue, node: target,
             read: { await liveProxies() },
             change: { await changeProxy(groupName: $0, proxyName: $1) })
-          guard session.token == token else { return }
+          guard session.loginIdentity == identity else { return }
           cachedSubscription = configuration
           useSnapshot(verified)
           return
@@ -2445,8 +2662,8 @@ struct TVHomeView: View {
         savedSelectedNode = ""
       }
     } catch {
-      guard !Task.isCancelled, session.token == token else { return }
-      if handleExpiredSession(error) { return }
+      guard !Task.isCancelled, session.loginIdentity == identity else { return }
+      if handleExpiredSession(error, owner: identity) { return }
       nodeLoadError = error.localizedDescription
     }
   }
@@ -2491,8 +2708,7 @@ struct TVHomeView: View {
     for attempt in 0..<max(1, retries) {
       if let response = await liveProxies(),
         let snapshot = TVSubscriptionNodes.liveSnapshot(from: response, mode: routeMode.rawValue),
-        let target = snapshot.nodes.first(where: { $0.name == selectedNodeName })?.name
-          ?? snapshot.nodes.first?.name
+        let target = selectedNodeName ?? snapshot.nodes.first?.name
       {
         do {
           let verified = try await TVProxyRouting.select(
@@ -2513,6 +2729,13 @@ struct TVHomeView: View {
   private func connectVPN(config: String) async -> String? {
     await withCheckedContinuation { continuation in
       VPNManager.shared.connect(config: config) { continuation.resume(returning: $0) }
+    }
+  }
+
+  @discardableResult
+  private func stopVPN() async -> Bool {
+    await withCheckedContinuation { continuation in
+      VPNManager.shared.disconnect { continuation.resume(returning: $0) }
     }
   }
 
@@ -2545,13 +2768,11 @@ struct TVHomeView: View {
   }
 
   @MainActor
-  private func handleExpiredSession(_ error: Error) -> Bool {
-    guard case GatewayClient.GatewayError.unauthorized = error else { return false }
-    VPNManager.shared.disconnect { _ in
-      Task { @MainActor in
-        await GatewayClient.clearCachedSubscriptions()
-        session.signOut()
-      }
+  private func handleExpiredSession(_ error: Error, owner: SessionStore.LoginIdentity) -> Bool {
+    guard session.handleSessionRejection(error, owner: owner) else { return false }
+    if session.loginIdentity == owner {
+      subscriptionSummaryOwner = nil
+      subscriptionVerifiedAt = nil
     }
     return true
   }

@@ -3,6 +3,64 @@ import 'dart:async';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 
+Group? findMainProxyGroup(List<Group> groups) {
+  final visibleGroups = groups
+      .where((item) => item.hidden != true)
+      .where((item) => item.name != GroupName.GLOBAL.name)
+      .toList();
+  final selectorGroups =
+      visibleGroups.where((item) => item.type == GroupType.Selector).toList();
+  if (selectorGroups.isNotEmpty) {
+    return selectorGroups.firstWhere(
+      (item) => item.all.any((proxy) => isComputedGroupProxy(proxy, groups)),
+      orElse: () => selectorGroups.first,
+    );
+  }
+  return visibleGroups.firstOrNull;
+}
+
+bool isComputedGroupProxy(Proxy proxy, List<Group> groups) {
+  final proxyGroup = groups.getGroup(proxy.name);
+  final proxyType = GroupTypeExtension.getGroupType(proxy.type);
+  return proxyGroup?.type.isComputedSelected == true ||
+      proxyType?.isComputedSelected == true;
+}
+
+/// Offline profiles omit the core-generated GLOBAL selector.
+Group? routeSelector(List<Group> groups, Mode mode, {bool offline = false}) {
+  if (mode == Mode.direct) return null;
+  final main = findMainProxyGroup(groups);
+  if (mode == Mode.rule) return main;
+  return groups.getGroup('GLOBAL') ??
+      (offline
+          ? main?.copyWith(name: 'GLOBAL', type: GroupType.Selector)
+          : null);
+}
+
+class RouteNodeUnavailable implements Exception {
+  const RouteNodeUnavailable();
+}
+
+/// Preserve a computed group's policy. Unwrap a selector only if the target
+/// cannot select it directly (e.g. GLOBAL currently points to the rule group).
+String routeChoice(Group source, Group target, List<Group> groups,
+    Map<String, String> remembered) {
+  var choice = remembered[source.name] ?? source.now;
+  final visited = <String>{};
+  while (choice != null && visited.add(choice)) {
+    if (choice == 'DIRECT' || choice == 'REJECT' || choice == 'COMPATIBLE') {
+      break;
+    }
+    if (choice != target.name && target.all.any((p) => p.name == choice)) {
+      return choice;
+    }
+    final nested = groups.getGroup(choice);
+    if (nested == null || nested.type != GroupType.Selector) break;
+    choice = remembered[nested.name] ?? nested.now;
+  }
+  throw const RouteNodeUnavailable();
+}
+
 /// Keep the live core state separate from remembered/display-only selections.
 class ProxySelectionSync {
   ProxySelectionSync({

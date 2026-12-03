@@ -347,7 +347,7 @@ struct TVToolsView: View {
       row("继续注销流程", "Continue deletion", icon: "trash", danger: true) { deleteConfirmed = true }
     } else {
       Text(session.email ?? "").font(TVFont.regular(14))
-      TextField(text("6 位邮箱验证码", "6-digit email code"), text: $code).keyboardType(.numberPad)
+      TextField(text("6 位邮箱验证码", "6-digit email code"), text: $code).keyboardType(.numberPad).textContentType(.oneTimeCode)
         .focused($codeFieldFocused).id("control.delete.code").onMoveCommand {
           moveControl($0, "delete.code")
         }
@@ -960,36 +960,45 @@ struct TVToolsView: View {
     }
   }
   private func sendDeletionCode() {
-    guard !busy, let token = session.token else { return }
+    guard !busy, let owner = session.loginIdentity else { return }
     busy = true
     Task {
       defer { busy = false }
       do {
         let client = try await GatewayClient.configured()
-        try await client.sendDeletionCode(token: token)
-        guard session.token == token else { return }
+        try await client.sendDeletionCode(token: owner.token)
+        guard session.loginIdentity == owner else { return }
         codeDeadline = Date().addingTimeInterval(60)
         message = text("验证码已发送", "Verification code sent")
-      } catch { message = error.localizedDescription }
+      } catch {
+        guard session.loginIdentity == owner,
+          !session.handleSessionRejection(error, owner: owner) else { return }
+        message = error.localizedDescription
+      }
     }
   }
   private func deleteAccount() {
-    guard !busy, let token = session.token else { return }
+    guard !busy, let owner = session.loginIdentity else { return }
     busy = true
     Task {
       defer { busy = false }
       do {
         let client = try await GatewayClient.configured()
-        try await client.deleteAccount(token: token, code: code)
-        guard session.token == token else { return }
+        try await client.deleteAccount(token: owner.token, code: code)
+        guard session.loginIdentity == owner else { return }
         TVUserRouteStore.save([], scope: scope)
         VPNManager.shared.disconnect { _ in }
         await GatewayClient.clearCachedSubscriptions()
+        guard session.loginIdentity == owner else { return }
         KeychainStore.delete(key: "saved-login-email")
         KeychainStore.delete(key: "saved-login-password")
         session.signOut()
         dismiss()
-      } catch { message = error.localizedDescription }
+      } catch {
+        guard session.loginIdentity == owner,
+          !session.handleSessionRejection(error, owner: owner) else { return }
+        message = error.localizedDescription
+      }
     }
   }
   private func changeRules(_ mutate: (inout [TVUserRoute]) throws -> Void) {

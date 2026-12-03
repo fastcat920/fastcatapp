@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net"
 	"net/url"
+	"runtime"
 	"strings"
 	"time"
 
@@ -163,8 +164,25 @@ func (p *Proxy) MarshalJSON() ([]byte, error) {
 
 // URLTest get the delay for the specified URL
 // implements C.Proxy
+// ProbeStageError identifies the failing URL test step without changing its cause.
+type ProbeStageError struct {
+	Stage string
+	Err   error
+}
+
+func (e *ProbeStageError) Error() string { return e.Err.Error() }
+func (e *ProbeStageError) Unwrap() error { return e.Err }
+
 func (p *Proxy) URLTest(ctx context.Context, url string, expectedStatus utils.IntRanges[uint16]) (t uint16, err error) {
 	var satisfied bool
+	stage := "test_url"
+	if runtime.GOOS == "android" && p.Type() == C.FCNv3 {
+		defer func() {
+			if err != nil {
+				err = &ProbeStageError{Stage: stage, Err: err}
+			}
+		}()
+	}
 
 	defer func() {
 		alive := err == nil
@@ -207,6 +225,7 @@ func (p *Proxy) URLTest(ctx context.Context, url string, expectedStatus utils.In
 	}
 
 	start := time.Now()
+	stage = "proxy_dial"
 	instance, err := p.DialContext(ctx, &addr)
 	if err != nil {
 		return
@@ -215,6 +234,7 @@ func (p *Proxy) URLTest(ctx context.Context, url string, expectedStatus utils.In
 		_ = instance.Close()
 	}()
 
+	stage = "http_setup"
 	req, err := http.NewRequest(http.MethodHead, url, nil)
 	if err != nil {
 		return
@@ -248,6 +268,7 @@ func (p *Proxy) URLTest(ctx context.Context, url string, expectedStatus utils.In
 
 	defer client.CloseIdleConnections()
 
+	stage = "http_head"
 	resp, err := client.Do(req)
 
 	if err != nil {

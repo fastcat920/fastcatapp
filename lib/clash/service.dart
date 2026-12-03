@@ -32,6 +32,8 @@ class ClashService extends ClashHandlerInterface {
 
   Process? process;
 
+  bool _startedByHelper = false;
+  bool get isHelperCoreConnected => _startedByHelper && isConnected;
   bool get isConnected => _acceptConnections && _connectedSocket != null;
 
   factory ClashService() {
@@ -200,6 +202,7 @@ class ClashService extends ClashHandlerInterface {
       );
       final isSuccess = await request.startCoreByHelper(arg);
       if (isSuccess) {
+        _startedByHelper = true;
         return;
       }
       if (requireHelper) {
@@ -217,13 +220,6 @@ class ClashService extends ClashHandlerInterface {
     globalState.updateCoreSwitchStatus(
       CoreSwitchStage.coreConnecting,
     );
-    // macOS: 移除 Gatekeeper quarantine 属性，防止下载的 DMG 安装后核心被阻止执行
-    if (Platform.isMacOS) {
-      try {
-        await Process.run(
-            'xattr', ['-rd', 'com.apple.quarantine', appPath.corePath]);
-      } catch (_) {}
-    }
     final startedProcess = await Process.start(
       appPath.corePath,
       [
@@ -313,6 +309,7 @@ class ClashService extends ClashHandlerInterface {
 
   @override
   shutdown() async {
+    _startedByHelper = false;
     _destroySocket();
     if (_stopCore != null) {
       await _stopCore!();

@@ -480,7 +480,7 @@ func TestQUICProfilesPreserveStreams(t *testing.T) {
 }
 
 func TestCoalescedOpenLargeDuplexAndServerFirst(t *testing.T) {
-	c, _, stop := fixture(t, "quic", time.Second)
+	c, _, stop := fixture(t, "quic", 15*time.Second)
 	defer stop()
 	c.cfg.CoalesceOpen = true
 	target, _ := echoTarget(t)

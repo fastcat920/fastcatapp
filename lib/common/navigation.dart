@@ -1,9 +1,9 @@
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 // import 'package:fl_clash/views/views.dart';
-import 'package:fl_clash/xboard/features/payment/pages/plans.dart';
-import 'package:fl_clash/xboard/features/subscription/pages/xboard_home_page.dart';
-import 'package:fl_clash/xboard/features/invite/pages/invite_page.dart';
+import 'package:fl_clash/fcboard/features/payment/pages/plans.dart';
+import 'package:fl_clash/fcboard/features/subscription/pages/fcboard_home_page.dart';
+import 'package:fl_clash/fcboard/features/invite/pages/invite_page.dart';
 import 'package:flutter/material.dart';
 
 class Navigation {
@@ -16,10 +16,10 @@ class Navigation {
     return [
       const NavigationItem(
         icon: Icon(Icons.home),
-        label: PageLabel.xboard,
-        view: XBoardHomePage(
+        label: PageLabel.fcboard,
+        view: FCboardHomePage(
           key: GlobalObjectKey(
-            PageLabel.xboard,
+            PageLabel.fcboard,
           ),
         ),
         modes: [NavigationItemMode.desktop, NavigationItemMode.mobile],

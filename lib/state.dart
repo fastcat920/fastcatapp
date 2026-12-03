@@ -1,3 +1,4 @@
+import 'package:fl_clash/services/mac_tun_service.dart';
 import 'security/local_test_profile_scope.dart';
 import 'dart:async';
 import 'package:fl_clash/services/runtime_task_runner.dart';
@@ -25,9 +26,9 @@ import 'controller.dart';
 import 'models/models.dart';
 import 'security/profile_vault.dart';
 import 'security/profile_yaml_parser.dart';
-import 'xboard/config/xboard_config.dart';
-import 'xboard/features/auth/utils/support_url_helper.dart';
-import 'xboard/features/settings/models/fastcat_paired_config.dart';
+import 'fcboard/config/fcboard_config.dart';
+import 'fcboard/features/auth/utils/support_url_helper.dart';
+import 'fcboard/features/settings/models/fastcat_paired_config.dart';
 
 typedef UpdateTasks = List<FutureOr Function()>;
 
@@ -189,10 +190,12 @@ class GlobalState {
     var vpnStartAttempted = false;
     final vpnService = service;
     try {
+      if (Platform.isMacOS) await macTunService.prepareForConnection();
       if (!Platform.isIOS) {
         var listenerResult = await clashCore.startListener();
         if (!listenerResult && repairListener != null) {
-          commonPrint.log('VPN listener rejected start, reapplying local profile');
+          commonPrint
+              .log('VPN listener rejected start, reapplying local profile');
           await repairListener();
           listenerResult = await clashCore.startListener();
         }
@@ -551,7 +554,7 @@ class GlobalState {
     }
     // Keep the configured FastCat Support host direct before user rules.
     rawConfig["rule"] = [
-      ...customerServiceDirectRules(XBoardConfig.fastCatSupportBaseUrl),
+      ...customerServiceDirectRules(FCboardConfig.fastCatSupportBaseUrl),
       ...rules,
     ];
 

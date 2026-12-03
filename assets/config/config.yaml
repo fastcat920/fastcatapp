@@ -1,4 +1,4 @@
-# XBoard 客户端配置文件
+# FCboard 客户端配置文件
 # 填写远程配置源 URL，客户端启动时自动拉取面板域名
 
 app_name: 快猫
@@ -8,12 +8,8 @@ app_name_en: FastCat
 # 按钮、导航、选中状态等品牌色均以此字段为准
 theme_color: "#4566AE"
 
-# 面板类型：xboard 或 v2board
-# 必须与远程 config.json 中的 panel_type 一致
-panel_type: v2board
 
 # API 路径前缀（默认 /api/v1）
-# XBoard/V2Board 使用 /api/v1，PPanel 使用 /v1
 # 远程配置中的 api_prefix 字段可覆盖此值
 api_prefix: /api/v1
 

@@ -59,6 +59,7 @@ func New(options Options) (WinTun, error) {
 	}
 	session, err := adapter.StartSession(0x800000)
 	if err != nil {
+		adapter.Close()
 		return nil, err
 	}
 	nativeTun.session = session
@@ -135,9 +136,9 @@ func (t *NativeTun) configure() error {
 			} else {
 				err = luid.AddRoute(routeRange, gateway6, 0)
 			}
-		}
-		if err != nil {
-			return err
+			if err != nil {
+				return E.Cause(err, "add route: ", routeRange)
+			}
 		}
 		err = windnsapi.FlushResolverCache()
 		if err != nil {
@@ -384,7 +385,9 @@ retry:
 			return
 		case windows.ERROR_NO_MORE_ITEMS:
 			if !shouldSpin || uint64(nanotime()-start) >= spinloopDuration {
-				windows.WaitForSingleObject(t.readWait, windows.INFINITE)
+				if _, err = windows.WaitForSingleObject(t.readWait, windows.INFINITE); err != nil {
+					return 0, err
+				}
 				goto retry
 			}
 			procyield(1)
@@ -423,7 +426,10 @@ retry:
 			}, nil
 		case windows.ERROR_NO_MORE_ITEMS:
 			if !shouldSpin || uint64(nanotime()-start) >= spinloopDuration {
-				windows.WaitForSingleObject(t.readWait, windows.INFINITE)
+				if _, err := windows.WaitForSingleObject(t.readWait, windows.INFINITE); err != nil {
+					t.running.Done()
+					return nil, nil, err
+				}
 				goto retry
 			}
 			procyield(1)
@@ -463,7 +469,9 @@ retry:
 			return nil
 		case windows.ERROR_NO_MORE_ITEMS:
 			if !shouldSpin || uint64(nanotime()-start) >= spinloopDuration {
-				windows.WaitForSingleObject(t.readWait, windows.INFINITE)
+				if _, err := windows.WaitForSingleObject(t.readWait, windows.INFINITE); err != nil {
+					return err
+				}
 				goto retry
 			}
 			procyield(1)

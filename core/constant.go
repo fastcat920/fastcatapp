@@ -158,10 +158,11 @@ type Message struct {
 }
 
 const (
-	LogMessage     MessageType = "log"
-	DelayMessage   MessageType = "delay"
-	RequestMessage MessageType = "request"
-	LoadedMessage  MessageType = "loaded"
+	LogMessage            MessageType = "log"
+	DelayMessage          MessageType = "delay"
+	RequestMessage        MessageType = "request"
+	LoadedMessage         MessageType = "loaded"
+	TunReadFailureMessage MessageType = "tunReadFailure"
 )
 
 func (message *Message) Json() (string, error) {

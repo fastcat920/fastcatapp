@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/metacubex/mihomo/adapter/inbound"
@@ -40,11 +41,15 @@ var InterfaceName = "Meta"
 var EnforceBindInterface = false
 
 type Listener struct {
-	closed  bool
-	options LC.Tun
-	handler *ListenerHandler
-	tunName string
-	addrStr string
+	options    LC.Tun
+	handler    *ListenerHandler
+	tunName    string
+	addrStr    string
+	routeProbe string
+	readFailed atomic.Bool
+	readError  chan error
+	done       <-chan struct{}
+	cancel     context.CancelFunc
 
 	tunIf    tun.Tun
 	tunStack tun.Stack
@@ -140,7 +145,6 @@ func New(options LC.Tun, tunnel C.Tunnel, additions ...inbound.Addition) (l *Lis
 			inbound.WithSpecialRules(""),
 		}
 	}
-	ctx := context.TODO()
 	rpTunnel := tunnel.(P.Tunnel)
 	if options.GSOMaxSize == 0 {
 		options.GSOMaxSize = 65536
@@ -317,11 +321,14 @@ func New(options LC.Tun, tunnel C.Tunnel, additions ...inbound.Addition) (l *Lis
 		Inet6Address:          options.Inet6Address,
 		DisableICMPForwarding: options.DisableICMPForwarding,
 	}
+	ctx, cancel := context.WithCancel(context.Background())
 	l = &Listener{
-		closed:  false,
-		options: options,
-		handler: handler,
-		tunName: tunName,
+		options:   options,
+		handler:   handler,
+		tunName:   tunName,
+		readError: make(chan error, 1),
+		done:      ctx.Done(),
+		cancel:    cancel,
 	}
 	defer func() {
 		if err != nil {
@@ -495,11 +502,17 @@ func New(options LC.Tun, tunnel C.Tunnel, additions ...inbound.Addition) (l *Lis
 		ICMPTimeout:            icmpTimeout,
 		Handler:                handler,
 		Logger:                 log.SingLogger,
+		OnPacketReadFailure:    l.reportPacketReadFailure,
 		ForwarderBindInterface: forwarderBindInterface,
 		InterfaceFinder:        interfaceFinder,
 		EnforceBindInterface:   EnforceBindInterface,
 	}
 	l.tunIf = tunIf
+	if (runtime.GOOS == "darwin" || runtime.GOOS == "linux" || runtime.GOOS == "windows") && tunOptions.AutoRoute {
+		if ranges, rangeErr := tunOptions.BuildAutoRouteRanges(false); rangeErr == nil {
+			l.routeProbe = routeProbeAddress(ranges)
+		}
+	}
 
 	tunStack, err := tun.NewStack(strings.ToLower(options.Stack.String()), stackOptions)
 	if err != nil {
@@ -667,7 +680,9 @@ func parseRange[T constraints.Integer](uidRanges []ranges.Range[T], rangeList []
 }
 
 func (l *Listener) Close() error {
-	l.closed = true
+	if l.cancel != nil {
+		l.cancel()
+	}
 	resolver.RemoveSystemDnsBlacklist(l.dnsServerIp...)
 	if l.autoRedirectOutputMark != 0 {
 		dialer.DefaultRoutingMark.CompareAndSwap(l.autoRedirectOutputMark, 0)
@@ -686,9 +701,56 @@ func (l *Listener) Close() error {
 	)
 }
 
+func (l *Listener) reportPacketReadFailure(err error) {
+	select {
+	case <-l.done:
+		return
+	default:
+	}
+	if l.readFailed.CompareAndSwap(false, true) {
+		log.Warnln("[TUN] packet reader stopped: %v", err)
+		l.readError <- err
+	}
+}
+
+func (l *Listener) ReadFailed() bool { return l.readFailed.Load() }
+
+func (l *Listener) WaitForPacketReadFailure() error {
+	select {
+	case <-l.done:
+		return nil
+	case err := <-l.readError:
+		return err
+	}
+}
+
 func (l *Listener) Config() LC.Tun {
 	return l.options
 }
+
+// Choose a destination covered by the actual route ranges, including exclusions.
+func routeProbeAddress(routes []netip.Prefix) string {
+	for _, preferred := range []string{"1.1.1.1", "8.8.8.8", "2606:4700:4700::1111"} {
+		address := netip.MustParseAddr(preferred)
+		for _, prefix := range routes {
+			if prefix.Contains(address) {
+				return preferred
+			}
+		}
+	}
+	for _, prefix := range routes {
+		address := prefix.Masked().Addr()
+		if prefix.Bits() < address.BitLen() {
+			address = address.Next()
+		}
+		if address.IsGlobalUnicast() {
+			return address.String()
+		}
+	}
+	return ""
+}
+
+func (l *Listener) RouteProbe() string { return l.routeProbe }
 
 func (l *Listener) Address() string {
 	return l.addrStr

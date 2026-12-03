@@ -3,6 +3,8 @@
 package tun
 
 import (
+	"os"
+
 	"github.com/metacubex/gvisor/pkg/tcpip/header"
 	"github.com/metacubex/gvisor/pkg/tcpip/link/qdisc/fifo"
 	"github.com/metacubex/gvisor/pkg/tcpip/stack"
@@ -15,6 +17,11 @@ import (
 var _ GVisorTun = (*NativeTun)(nil)
 
 func (t *NativeTun) WritePacket(pkt *stack.PacketBuffer) (int, error) {
+	t.batchWriteMu.Lock()
+	defer t.batchWriteMu.Unlock()
+	if t.closing.Load() {
+		return 0, os.ErrClosed
+	}
 	views := pkt.AsSlices()
 	numIovecs := len(views)
 	numIovecs++ // for packetHeaderVec4/6

@@ -78,7 +78,7 @@ final currentNavigationsStateProvider =
 // ignore: unused_element
 typedef CurrentNavigationsStateRef
     = AutoDisposeProviderRef<NavigationItemsState>;
-String _$coreStateHash() => r'a6fe664879a4beef17b68c4eda9881336155e5bf';
+String _$coreStateHash() => r'0b2deb459dba1140ee9c8fb54f5cc69fca07205b';
 
 /// See also [coreState].
 @ProviderFor(coreState)
@@ -110,7 +110,7 @@ final updateParamsProvider = AutoDisposeProvider<UpdateParams>.internal(
 @Deprecated('Will be removed in 3.0. Use Ref instead')
 // ignore: unused_element
 typedef UpdateParamsRef = AutoDisposeProviderRef<UpdateParams>;
-String _$proxyStateHash() => r'2ac084e4f1b9fca9d9346baa42ef0123cdc17200';
+String _$proxyStateHash() => r'05c8b9e793ba1b28fe2980e88e2c8a0352884020';
 
 /// See also [proxyState].
 @ProviderFor(proxyState)

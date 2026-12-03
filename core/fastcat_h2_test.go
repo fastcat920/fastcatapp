@@ -15,6 +15,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/metacubex/mihomo/adapter"
+	"github.com/metacubex/mihomo/adapter/outbound"
 	"github.com/metacubex/mihomo/config"
 	C "github.com/metacubex/mihomo/constant"
 	"github.com/metacubex/mihomo/tunnel"
@@ -82,10 +84,18 @@ func TestFastCatH2AppleConfigurationsReuseGatewayBetweenURLTests(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			node := parsed.Proxies[nodeName]
-			if node == nil || node.SupportUDP() {
-				t.Fatal("missing TCP-only HTTP/2 node")
+			if parsed.Proxies[nodeName] != nil {
+				t.Fatal("retired HTTP/2 node was exposed")
 			}
+			// Exercise probe timing independently of the retired public config type.
+			transport, err := outbound.NewFastCatH2(outbound.FastCatHTTPSOption{
+				Name: nodeName, Server: addr.IP.String(), Port: addr.Port, SNI: "example.com", CAFile: caFile, Token: token,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			node := adapter.NewProxy(transport)
+			parsed.Proxies[nodeName] = node
 			defer node.Close()
 			var peer string
 			// Exercise the actual Apple IPC handler on a cold node, then on the

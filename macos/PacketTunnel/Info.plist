@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>AppGroupIdentifier</key>
+	<string>group.com.fastcat.app</string>
+	<key>CFBundleExecutable</key>
+	<string>FastCatMacTunnel</string>
+	<key>CFBundleIdentifier</key>
+	<string>com.fastcat.app.PacketTunnel</string>
+	<key>CFBundleName</key>
+	<string>FastCat Packet Tunnel</string>
+	<key>CFBundlePackageType</key>
+	<string>SYSX</string>
+	<key>CFBundleShortVersionString</key>
+	<string>3.6.5</string>
+	<key>CFBundleVersion</key>
+	<string>10</string>
+	<key>NSSystemExtensionUsageDescription</key>
+	<string>快猫使用网络扩展接管 TUN 流量。</string>
+	<key>NetworkExtension</key>
+	<dict>
+		<key>NEMachServiceName</key>
+		<string>group.com.fastcat.app.PacketTunnel</string>
+		<key>NEProviderClasses</key>
+		<dict>
+			<key>com.apple.networkextension.packet-tunnel</key>
+			<string>FastCatMacTunnel.PacketTunnelProvider</string>
+		</dict>
+	</dict>
+</dict>
+</plist>

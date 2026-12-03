@@ -49,14 +49,14 @@ class CoreSwitchStatus {
     }
     return switch (stage) {
       CoreSwitchStage.idle => '',
-      CoreSwitchStage.checkingHelper => l10n.xboardCoreStageCheckingHelper,
-      CoreSwitchStage.startingService => l10n.xboardCoreStageStartingService,
-      CoreSwitchStage.helperReady => l10n.xboardCoreStageHelperReady,
-      CoreSwitchStage.coreConnecting => l10n.xboardCoreStageCoreConnecting,
-      CoreSwitchStage.tunApplying => l10n.xboardCoreStageTunApplying,
-      CoreSwitchStage.connected => l10n.xboardCoreStageConnected,
-      CoreSwitchStage.stopping => l10n.xboardCoreStageStopping,
-      CoreSwitchStage.failed => l10n.xboardCoreStageFailed,
+      CoreSwitchStage.checkingHelper => l10n.fcboardCoreStageCheckingHelper,
+      CoreSwitchStage.startingService => l10n.fcboardCoreStageStartingService,
+      CoreSwitchStage.helperReady => l10n.fcboardCoreStageHelperReady,
+      CoreSwitchStage.coreConnecting => l10n.fcboardCoreStageCoreConnecting,
+      CoreSwitchStage.tunApplying => l10n.fcboardCoreStageTunApplying,
+      CoreSwitchStage.connected => l10n.fcboardCoreStageConnected,
+      CoreSwitchStage.stopping => l10n.fcboardCoreStageStopping,
+      CoreSwitchStage.failed => l10n.fcboardCoreStageFailed,
     };
   }
 

@@ -43,6 +43,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.lang.ref.WeakReference
+import java.util.Locale
 import java.util.zip.ZipFile
 
 class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware {
@@ -200,6 +201,16 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
                 result.success(true)
             }
 
+            "englishRegionNames" -> {
+                val names = call.arguments as? List<*> ?: emptyList<Any>()
+                scope.launch {
+                    val regions = withContext(Dispatchers.Default) {
+                        englishRegionNames(names.filterIsInstance<String>())
+                    }
+                    result.success(regions)
+                }
+            }
+
             "getPackages" -> {
                 scope.launch {
                     result.success(getPackagesToJson())
@@ -333,6 +344,24 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
 
         }
         return iconMap[packageName]
+    }
+
+    private fun englishRegionNames(names: List<String>): Map<String, String> {
+        val countries = Locale.getISOCountries().associate { code ->
+            val locale = Locale("", code)
+            locale.getDisplayCountry(Locale.SIMPLIFIED_CHINESE) to locale.getDisplayCountry(Locale.ENGLISH)
+        }
+        val romanizer = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q)
+            android.icu.text.Transliterator.getInstance("Han-Latin; Latin-ASCII") else null
+        return names.associateWith { name ->
+            name.split(' ').filter { it.isNotEmpty() }.joinToString(" ") { part ->
+                countries[part] ?: when (part) {
+                    "香港" -> "Hong Kong"
+                    "澳门" -> "Macao"
+                    else -> romanizer?.transliterate(part) ?: part
+                }
+            }
+        }
     }
 
     private fun getPackages(): List<Package> {

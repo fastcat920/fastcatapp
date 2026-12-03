@@ -75,8 +75,13 @@ class ReleasePolicyTest(unittest.TestCase):
             self.assertIn("--dart-define=FASTCAT_BUILD_COMMIT=", source)
             self.assertIn("--dart-define=FASTCAT_BUILD_CHANNEL=", source)
         setup = (ROOT / "setup.dart").read_text()
-        self.assertEqual(setup.count("'FASTCAT_BUILD_COMMIT',"), 2)
-        self.assertEqual(setup.count("'FASTCAT_BUILD_CHANNEL',"), 2)
+        shared_defines = re.search(r"List<String> _dartDefineList\(String env\) \{(.*?)\n  \}", setup, re.S)
+        self.assertIsNotNone(shared_defines)
+        for key in ("FASTCAT_BUILD_COMMIT", "FASTCAT_BUILD_CHANNEL"):
+            self.assertIn(f"'{key}',", shared_defines.group(1))
+        self.assertIn("result.add('--dart-define=$key=$val')", shared_defines.group(1))
+        self.assertRegex(setup, r'"macos",\s*"--release",\s*\.\.\._dartDefineList\(env\)')
+        self.assertIn("dartDefinesToMap(_dartDefineList(env))", setup)
 
     def test_android_mobile_flavor_and_exact_outputs_match(self):
         source = (ROOT / "scripts/package_apk.sh").read_text()

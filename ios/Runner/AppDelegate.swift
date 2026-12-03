@@ -4,7 +4,7 @@ import NetworkExtension
 import UserNotifications
 
 @main
-@objc class AppDelegate: FlutterAppDelegate {
+@objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
   private var supportNotification: [String: String]?
   private var supportPushToken: String?
   private var pushWaiters: [FlutterResult] = []
@@ -60,15 +60,14 @@ import UserNotifications
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
   ) -> Bool {
-    // The app does not use a main storyboard. Let FlutterViewController own
-    // its engine instead of attaching a manually-run engine during launch.
-    // This avoids a fatal engine/view-controller attachment failure on iOS 16.
-    window = UIWindow(frame: UIScreen.main.bounds)
-    let controller = FlutterViewController(project: nil, initialRoute: nil, nibName: nil, bundle: nil)
-    window?.rootViewController = controller
-    window?.makeKeyAndVisible()
+    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
 
-    let probeChannel = FlutterMethodChannel(name: "fastcat/latency", binaryMessenger: controller.binaryMessenger)
+  func didInitializeImplicitFlutterEngine(_ engineBridge: FlutterImplicitEngineBridge) {
+    GeneratedPluginRegistrant.register(with: engineBridge.pluginRegistry)
+    let messenger = engineBridge.applicationRegistrar.messenger()
+
+    let probeChannel = FlutterMethodChannel(name: "fastcat/latency", binaryMessenger: messenger)
     probeChannel.setMethodCallHandler { call, result in
       guard call.method == "test", let args = call.arguments as? [String: String],
         let config = args["config"], let home = args["home"], let data = args["data"] else {
@@ -78,7 +77,7 @@ import UserNotifications
       IOSLatencyProbe.shared.test(config: config, home: home, data: data, completion: result)
     }
 
-    let pushChannel = FlutterMethodChannel(name: "fastcat/support_push", binaryMessenger: controller.binaryMessenger)
+    let pushChannel = FlutterMethodChannel(name: "fastcat/support_push", binaryMessenger: messenger)
     UNUserNotificationCenter.current().delegate = self
     pushChannel.setMethodCallHandler { [weak self] call, result in
       if call.method == "badge" {
@@ -141,7 +140,7 @@ import UserNotifications
     // ── VPN control channel ──────────────────────────────────────────────
     let vpnChannel = FlutterMethodChannel(
       name: "fastcat/vpn",
-      binaryMessenger: controller.binaryMessenger
+      binaryMessenger: messenger
     )
     vpnChannel.setMethodCallHandler { call, result in
       switch call.method {
@@ -194,7 +193,7 @@ import UserNotifications
     // ── Clash operations channel ─────────────────────────────────────────
     let clashChannel = FlutterMethodChannel(
       name: "fastcat/clash",
-      binaryMessenger: controller.binaryMessenger
+      binaryMessenger: messenger
     )
     clashChannel.setMethodCallHandler { call, result in
       VPNManager.shared.sendClashMessage(
@@ -214,12 +213,10 @@ import UserNotifications
     // ── VPN status event channel ─────────────────────────────────────────
     let statusChannel = FlutterEventChannel(
       name: "fastcat/vpn_status",
-      binaryMessenger: controller.binaryMessenger
+      binaryMessenger: messenger
     )
     statusChannel.setStreamHandler(VPNStatusStreamHandler())
 
-    GeneratedPluginRegistrant.register(with: self)
-    return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 }
 

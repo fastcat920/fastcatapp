@@ -1,5 +1,5 @@
-import 'package:fl_clash/xboard/features/notice/providers/notice_bootstrap.dart';
-import 'package:fl_clash/xboard/core/content_locale.dart';
+import 'package:fl_clash/fcboard/features/notice/providers/notice_bootstrap.dart';
+import 'package:fl_clash/fcboard/core/content_locale.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -12,16 +12,16 @@ import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/plugins/tile.dart';
 import 'package:fl_clash/plugins/vpn.dart';
 import 'package:fl_clash/state.dart';
-import 'package:fl_clash/xboard/config/xboard_config.dart';
-import 'package:fl_clash/xboard/config/utils/theme_config_loader.dart';
-import 'package:fl_clash/xboard/domain/domain.dart';
+import 'package:fl_clash/fcboard/config/fcboard_config.dart';
+import 'package:fl_clash/fcboard/config/utils/theme_config_loader.dart';
+import 'package:fl_clash/fcboard/domain/domain.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:desktop_webview_window/desktop_webview_window.dart';
 
 import 'application.dart';
-import 'xboard/features/shared/widgets/privacy_gate.dart';
+import 'fcboard/features/shared/widgets/privacy_gate.dart';
 import 'clash/core.dart';
 import 'clash/lib.dart';
 import 'common/common.dart';
@@ -32,11 +32,11 @@ import 'enum/enum.dart';
 import 'security/profile_vault.dart';
 import 'models/models.dart';
 import 'models/core.dart' as core_models;
-import 'package:fl_clash/xboard/features/auth/providers/xboard_user_provider.dart';
-import 'package:fl_clash/xboard/infrastructure/infrastructure.dart';
-import 'package:fl_clash/xboard/infrastructure/cache/content_cache_scope.dart';
-import 'package:fl_clash/xboard/services/services.dart';
-import 'package:flutter_xboard_sdk/flutter_xboard_sdk.dart';
+import 'package:fl_clash/fcboard/features/auth/providers/fcboard_user_provider.dart';
+import 'package:fl_clash/fcboard/infrastructure/infrastructure.dart';
+import 'package:fl_clash/fcboard/infrastructure/cache/content_cache_scope.dart';
+import 'package:fl_clash/fcboard/services/services.dart';
+import 'package:flutter_fcboard_sdk/flutter_fcboard_sdk.dart';
 import 'package:webview_win_floating/webview_plugin.dart';
 
 Future<void> main(List<String> args) async {
@@ -144,7 +144,7 @@ Future<void> main(List<String> args) async {
   var appStateInitialized = false;
   try {
     final fastInitResult = await Future.wait([
-      _initializeXBoardServicesWithPrefs(prefs),
+      _initializeFCboardServicesWithPrefs(prefs),
       system.version,
     ]).timeout(const Duration(seconds: 15));
 
@@ -225,7 +225,7 @@ Future<void> main(List<String> args) async {
   WidgetsBinding.instance.addObserver(AppLifecycleObserver());
 
   final noticeLocale = appStateInitialized
-      ? xboardContentLocale(globalState.config.appSetting.locale)
+      ? fcboardContentLocale(globalState.config.appSetting.locale)
       : 'en-US';
   final legacyNoticeScope = initialSnapshot.cacheScope == null
       ? null
@@ -268,7 +268,7 @@ Future<InitialUserSnapshot> _loadInitialUserSnapshot(
 }) async {
   if (!initialHasToken) return const InitialUserSnapshot();
 
-  final storageService = XBoardStorageService(storage);
+  final storageService = FCboardStorageService(storage);
   final token = (await storage.getString('xboard_token')).dataOrNull;
   final scope = ContentCacheScope.accountForToken(token);
   if (scope == null) return const InitialUserSnapshot();
@@ -318,25 +318,25 @@ void _loadCachedGroups(SharedPreferences prefs) {
   } catch (_) {}
 }
 
-/// Initialize XBoard services using a pre-fetched SharedPreferences instance
+/// Initialize FCboard services using a pre-fetched SharedPreferences instance
 /// to avoid a duplicate native call.
-Future<void> _initializeXBoardServicesWithPrefs(SharedPreferences prefs) async {
+Future<void> _initializeFCboardServicesWithPrefs(SharedPreferences prefs) async {
   try {
-    print('[Main] 开始初始化XBoard配置模块...');
+    print('[Main] 开始初始化FCboard配置模块...');
 
     final themeColor = await ThemeConfigLoader.loadThemeColor();
     globalState.configuredThemeColor = Color(themeColor);
-    var configSettings = await ConfigFileLoader.loadFromFile();
-    print('[Main] 配置文件加载成功，Provider: ${configSettings.currentProvider}');
+    final configSettings = await ConfigFileLoader.loadFromFile();
+    print('[Main] FCboard 配置文件加载成功');
 
     await _loadSecurityConfig();
     print('[Main] 安全配置加载成功');
 
-    await XBoardConfig.initialize(settings: configSettings);
-    print('[Main] XBoard配置模块初始化成功');
-    print('[Main] SDK 将在应用启动后由 xboardSdkProvider 初始化');
+    await FCboardConfig.initialize(settings: configSettings);
+    print('[Main] FCboard配置模块初始化成功');
+    print('[Main] SDK 将在应用启动后由 fcboardSdkProvider 初始化');
   } catch (e) {
-    print('[Main] XBoard服务初始化失败: $e');
+    print('[Main] FCboard服务初始化失败: $e');
     // 不 rethrow：runApp() 必须执行，初始化失败由 initializationProvider 兜底
   }
 }
@@ -361,7 +361,7 @@ class AppLifecycleObserver extends WidgetsBindingObserver {
   void didChangeAppLifecycleState(AppLifecycleState state) {
     super.didChangeAppLifecycleState(state);
     if (state == AppLifecycleState.detached) {
-      XBoardSDK.instance.dispose();
+      FCboardSDK.instance.dispose();
       print('应用生命周期状态改变: $state, 所有服务资源已释放。');
     }
   }

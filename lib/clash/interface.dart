@@ -83,7 +83,7 @@ mixin ClashInterface {
 
   FutureOr<String> getMemory();
 
-  resetTraffic();
+  Future<bool> resetTraffic();
 
   startLog();
 
@@ -137,6 +137,13 @@ abstract class ClashHandlerInterface with ClashInterface {
     final completer = callbackCompleterMap[result.id];
     try {
       switch (result.method) {
+        case ActionMethod.startListener:
+          if (result.code == ResultType.error) {
+            completer?.completeError(StateError(result.data.toString()));
+          } else {
+            completer?.complete(result.data);
+          }
+          return;
         case ActionMethod.message:
           clashMessage.controller.add(result.data);
           completer?.complete(true);
@@ -466,9 +473,10 @@ abstract class ClashHandlerInterface with ClashInterface {
   }
 
   @override
-  resetTraffic() {
-    invoke(method: ActionMethod.resetTraffic);
-  }
+  Future<bool> resetTraffic() => invoke<bool>(
+        method: ActionMethod.resetTraffic,
+        timeout: const Duration(seconds: 2),
+      );
 
   @override
   startLog() {

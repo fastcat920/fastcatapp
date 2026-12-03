@@ -64,7 +64,10 @@ struct NewPeriodTests {
   static func summary(_ extra: [String: Any] = [:]) throws -> TVSubscriptionSummary {
     var json: [String: Any] = ["plan_id": 1, "u": 40, "d": 60,
       "transfer_enable": 100, "allow_new_period": 1,
-      "expired_at": 4_000_000_000, "next_reset_at": 3_000_000_000, "reset_day": 10]
+      "expired_at": 4_000_000_000, "next_reset_at": 3_000_000_000, "reset_day": 10,
+      "new_period": ["eligible": true, "reset_at": 3_000_000_000,
+                     "current_expires_at": 4_000_000_000, "new_expires_at": 3_999_999_000,
+                     "deduct_seconds": 1000]]
     json.merge(extra) { _, new in new }
     return try JSONDecoder().decode(TVSubscriptionSummary.self,
       from: JSONSerialization.data(withJSONObject: json))
@@ -81,10 +84,20 @@ struct NewPeriodTests {
       let value = try summary(["allow_new_period": flag])
       precondition(!value.canStartNewPeriod)
     }
-    for patch: [String: Any] in [["expired_at": 1], ["d": 0], ["transfer_enable": 0]] {
-      let value = try summary(patch)
-      precondition(!value.canStartNewPeriod)
+    let eligibleBeforeExhaustion = try summary(["d": 90])
+    precondition(eligibleBeforeExhaustion.canStartNewPeriod)
+    for preview: Any in [
+      NSNull(),
+      ["eligible": false],
+      ["eligible": true, "reset_at": 1, "current_expires_at": 4_000_000_000,
+       "new_expires_at": 3_999_999_000, "deduct_seconds": 1000]
+    ] {
+      let value = try summary(["new_period": preview])
+      precondition(value.showNewPeriodAction && !value.canStartNewPeriod)
     }
+    let atThreshold = try summary(["u": 30])
+    let belowThreshold = try summary(["u": 29])
+    precondition(atThreshold.showNewPeriodAction && !belowThreshold.showNewPeriodAction)
     precondition(!before.hasAdvancedPeriod(since: before))
     for patch: [String: Any] in [["d": 0], ["expired_at": 3_900_000_000],
                                ["next_reset_at": 3_100_000_000], ["reset_day": 15]] {
@@ -114,12 +127,14 @@ struct NewPeriodTests {
       (200, "{\"code\":500}", "uncertain"),
       (401, "{}", "unauthorized"),
       (403, "{}", "rejected"),
+      (422, "{\"error_code\":\"NEW_PERIOD_INSUFFICIENT_DURATION\"}", "rejected"),
+      (409, "{\"error_code\":\"NEW_PERIOD_PREVIEW_CHANGED\"}", "rejected"),
     ] {
       MockPaymentFreeAPI.status = status
       MockPaymentFreeAPI.body = body
       MockPaymentFreeAPI.requests = 0
       var actual = "success"
-      do { try await client.startNewPeriod(token: "fake-test-token") }
+      do { try await client.startNewPeriod(token: "fake-test-token", preview: before.newPeriod) }
       catch GatewayClient.GatewayError.unauthorized { actual = "unauthorized" }
       catch GatewayClient.GatewayError.server { actual = "rejected" }
       catch GatewayClient.GatewayError.invalidResponse { actual = "uncertain" }
@@ -133,6 +148,6 @@ struct NewPeriodTests {
       fatalError("Expected timeout")
     } catch let error as URLError { precondition(error.code == .timedOut) }
     precondition(MockPaymentFreeAPI.requests == 1)
-    print("PASS: eligibility, period comparison, authenticated POST, 14 response/timeout cases; no real network or payment.")
+    print("PASS: eligibility, period comparison, authenticated POST, response/timeout cases; no real network or payment.")
   }
 }

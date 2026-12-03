@@ -515,3 +515,19 @@ func TestTCPUsesSecondConnectionOnlyAtCapacity(t *testing.T) {
 	}
 	waitForUDPLeases(t, server, 0)
 }
+
+func TestSameAccountCanOpenStreamsBeyondTwoConnections(t *testing.T) {
+	target, _ := startTestEcho(t)
+	_, config := startTestServer(t, target)
+	first := newTestClient(t, config)
+	second := newTestClient(t, config)
+	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+	defer cancel()
+
+	for range 2 * connectionStreamLimit {
+		stream := dialTestStream(t, ctx, first, target)
+		checkEcho(t, stream, []byte("first device"))
+	}
+	stream := dialTestStream(t, ctx, second, target)
+	checkEcho(t, stream, []byte("second device"))
+}

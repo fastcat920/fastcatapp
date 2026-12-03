@@ -40,19 +40,19 @@
 
 ## 2. 核心文件
 
-- `lib/xboard/config/gateway_config.dart`
+- `lib/fcboard/config/gateway_config.dart`
   统一网关候选、验证、熔断、回退、事件流
 
-- `lib/xboard/adapter/initialization/sdk_provider.dart`
+- `lib/fcboard/adapter/initialization/sdk_provider.dart`
   SDK 初始化时绑定运行时网关配置，并在配置变化时热切换
 
-- `lib/sdk/flutter_xboard_sdk/lib/src/core/http/http_service.dart`
+- `lib/sdk/flutter_fcboard_sdk/lib/src/core/http/http_service.dart`
   普通业务请求的自动故障切换执行位置
 
-- `lib/xboard/features/initialization/providers/initialization_provider.dart`
+- `lib/fcboard/features/initialization/providers/initialization_provider.dart`
   启动阶段的配置加载、缓存恢复、候选探测
 
-- `lib/xboard/features/mine/pages/device_page.dart`
+- `lib/fcboard/features/mine/pages/device_page.dart`
   设备管理页如何复用运行时网关
 
 - `lib/views/developer.dart`
@@ -71,7 +71,7 @@
 - `api_prefix`
 - `config_version`
 
-它们会先进入 `XBoardConfigAccessor`，再被 `GatewayRuntimeService` 同步进候选池。
+它们会先进入 `FCboardConfigAccessor`，再被 `GatewayRuntimeService` 同步进候选池。
 
 ### 3.2 本地恢复来源
 
@@ -493,7 +493,7 @@ GET、HEAD、OPTIONS 和登录请求可在连接错误或 5xx 后切换后端重
 优先检查：
 
 1. 客户端是否真的加载到了这份 OSS
-2. `gateway_urls` 是否被成功解析到 `XBoardConfig.gatewayUrls`
+2. `gateway_urls` 是否被成功解析到 `FCboardConfig.gatewayUrls`
 3. 是否仍在使用旧缓存或旧配置源
 
 ---

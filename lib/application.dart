@@ -1,5 +1,5 @@
 import 'package:fl_clash/services/android_tv_theme.dart';
-import 'package:fl_clash/xboard/features/notice/providers/notice_popup_policy.dart';
+import 'package:fl_clash/fcboard/features/notice/providers/notice_popup_policy.dart';
 import 'package:flutter/services.dart';
 import 'package:fl_clash/plugins/service.dart';
 import 'package:fl_clash/services/core_switch_status.dart';
@@ -25,16 +25,16 @@ import 'package:go_router/go_router.dart';
 import 'package:flutter/foundation.dart';
 
 import 'controller.dart';
-import 'xboard/xboard.dart';
-import 'package:fl_clash/xboard/core/logger/capture_logger.dart'
+import 'fcboard/fcboard.dart';
+import 'package:fl_clash/fcboard/core/logger/capture_logger.dart'
     show CaptureLogger, mapFastcatLogLevel;
-import 'package:flutter_xboard_sdk/flutter_xboard_sdk.dart';
-import 'package:fl_clash/xboard/router/app_router.dart' as xboard_router;
-import 'package:fl_clash/xboard/features/initialization/initialization.dart';
-import 'package:fl_clash/xboard/features/auth/utils/customer_service_helper.dart';
-import 'package:fl_clash/xboard/features/auth/services/device_heartbeat_service.dart';
-import 'package:fl_clash/xboard/features/connectivity/connectivity.dart';
-import 'package:fl_clash/xboard/features/subscription/services/foreground_subscription_refresh.dart';
+import 'package:flutter_fcboard_sdk/flutter_fcboard_sdk.dart';
+import 'package:fl_clash/fcboard/router/app_router.dart' as fcboard_router;
+import 'package:fl_clash/fcboard/features/initialization/initialization.dart';
+import 'package:fl_clash/fcboard/features/auth/utils/customer_service_helper.dart';
+import 'package:fl_clash/fcboard/features/auth/services/device_heartbeat_service.dart';
+import 'package:fl_clash/fcboard/features/connectivity/connectivity.dart';
+import 'package:fl_clash/fcboard/features/subscription/services/foreground_subscription_refresh.dart';
 
 class Application extends ConsumerStatefulWidget {
   const Application({
@@ -174,16 +174,16 @@ class ApplicationState extends ConsumerState<Application>
       });
     }
     unawaited(
-      XBoardDeviceHeartbeatService.markActive(reason: 'app_start'),
+      FCboardDeviceHeartbeatService.markActive(reason: 'app_start'),
     );
 
     // Router 只创建一次，redirect 每次都从 Riverpod 读取最新 auth 状态
     _router = GoRouter(
       navigatorKey: globalState.navigatorKey,
       initialLocation: '/',
-      routes: xboard_router.routes,
+      routes: fcboard_router.routes,
       redirect: (context, state) {
-        final userState = ref.read(xboardUserProvider);
+        final userState = ref.read(fcboardUserProvider);
         final isAuthenticated = userState.isAuthenticated;
         final isInitialized = userState.isInitialized;
         final path = state.uri.path;
@@ -235,7 +235,7 @@ class ApplicationState extends ConsumerState<Application>
       // 恢复日志捕获设置，并同步当前日志等级
       if (ref.read(appSettingProvider).logCapture) {
         final currentLogLevel = ref.read(patchClashConfigProvider).logLevel;
-        XBoardLogger.setLogger(
+        FCboardLogger.setLogger(
           CaptureLogger(minLevel: mapFastcatLogLevel(currentLogLevel)),
         );
         // 联动：确保核心日志推送也开启
@@ -252,12 +252,12 @@ class ApplicationState extends ConsumerState<Application>
 
   void _setupRootListeners() {
     void syncDeviceHeartbeat() {
-      final isAuthenticated = ref.read(xboardUserProvider).isAuthenticated;
+      final isAuthenticated = ref.read(fcboardUserProvider).isAuthenticated;
       final isConnected = ref.read(runTimeProvider) != null;
       if (isAuthenticated && isConnected) {
-        XBoardDeviceHeartbeatService.startPeriodic();
+        FCboardDeviceHeartbeatService.startPeriodic();
       } else {
-        XBoardDeviceHeartbeatService.stopPeriodic();
+        FCboardDeviceHeartbeatService.stopPeriodic();
       }
     }
 
@@ -295,11 +295,11 @@ class ApplicationState extends ConsumerState<Application>
         });
         if (next) {
           final currentLogLevel = ref.read(patchClashConfigProvider).logLevel;
-          XBoardLogger.setLogger(
+          FCboardLogger.setLogger(
             CaptureLogger(minLevel: mapFastcatLogLevel(currentLogLevel)),
           );
         } else {
-          XBoardLogger.reset();
+          FCboardLogger.reset();
         }
       },
       fireImmediately: true,
@@ -308,7 +308,7 @@ class ApplicationState extends ConsumerState<Application>
     ref.listenManual(
       patchClashConfigProvider.select((s) => s.logLevel),
       (_, next) {
-        final logger = XBoardLogger.instance;
+        final logger = FCboardLogger.instance;
         if (logger is CaptureLogger) {
           logger.minLevel = mapFastcatLogLevel(next);
         }
@@ -317,12 +317,12 @@ class ApplicationState extends ConsumerState<Application>
     );
 
     ref.listenManual(
-      xboardUserProvider,
+      fcboardUserProvider,
       (previous, next) {
         if (previous?.isAuthenticated != true && next.isAuthenticated) {
           _scheduleCustomerServicePrewarm();
           unawaited(
-            XBoardDeviceHeartbeatService.markActive(
+            FCboardDeviceHeartbeatService.markActive(
               reason: 'auth_ready',
               force: true,
             ),
@@ -354,7 +354,7 @@ class ApplicationState extends ConsumerState<Application>
     ref.listenManual(noticeProvider, (_, __) => _noticeEnvironmentChanged(),
         fireImmediately: true);
     ref.listenManual(
-        xboardUserProvider, (_, __) => _noticeEnvironmentChanged());
+        fcboardUserProvider, (_, __) => _noticeEnvironmentChanged());
     ref.listenManual(initProvider, (_, __) => _noticeEnvironmentChanged());
   }
 
@@ -365,7 +365,7 @@ class ApplicationState extends ConsumerState<Application>
   final _noticePopupPolicy = NoticePopupPolicy();
 
   bool get _noticeEnvironmentReady {
-    final user = ref.read(xboardUserProvider);
+    final user = ref.read(fcboardUserProvider);
     final lifecycle = WidgetsBinding.instance.lifecycleState;
     return user.isAuthenticated &&
         user.isInitialized &&
@@ -455,9 +455,9 @@ class ApplicationState extends ConsumerState<Application>
 
   void _scheduleCustomerServicePrewarm() {
     _customerServicePrewarmTimer?.cancel();
-    if (!ref.read(xboardUserProvider).isAuthenticated) return;
+    if (!ref.read(fcboardUserProvider).isAuthenticated) return;
     _customerServicePrewarmTimer = Timer(const Duration(seconds: 3), () {
-      if (!mounted || !ref.read(xboardUserProvider).isAuthenticated) return;
+      if (!mounted || !ref.read(fcboardUserProvider).isAuthenticated) return;
       CustomerServiceHelper.prewarm();
     });
   }
@@ -465,24 +465,24 @@ class ApplicationState extends ConsumerState<Application>
   Future<void> _refreshRemoteDataAfterRecovery({
     required bool refreshSubscription,
   }) async {
-    final userState = ref.read(xboardUserProvider);
+    final userState = ref.read(fcboardUserProvider);
     if (!userState.isAuthenticated) return;
     try {
       if (refreshSubscription) {
-        await ref.read(xboardUserProvider.notifier).refreshSubscriptionInfo(
+        await ref.read(fcboardUserProvider.notifier).refreshSubscriptionInfo(
               importProfile: false,
             );
       }
       if (mounted) {
         ref
-            .read(xboardUserProvider.notifier)
+            .read(fcboardUserProvider.notifier)
             .retryAutomaticSubscriptionImport();
       }
     } catch (error) {
       debugPrint('[Application] 网络恢复后刷新订阅信息失败: $error');
     }
     try {
-      await ref.read(xboardSubscriptionProvider.notifier).refreshPlans();
+      await ref.read(fcboardSubscriptionProvider.notifier).refreshPlans();
     } catch (error) {
       debugPrint('[Application] 网络恢复后刷新套餐失败: $error');
     }
@@ -508,7 +508,7 @@ class ApplicationState extends ConsumerState<Application>
       await refreshConnectedSubscriptionOnResume(
         isCurrent: () => mounted &&
             generation == _foregroundGeneration &&
-            ref.read(xboardUserProvider).isAuthenticated,
+            ref.read(fcboardUserProvider).isAuthenticated,
         isConnected: () async {
           if (Platform.isIOS || Platform.isAndroid) {
             final nativeState = await service?.getVpnConnectionState().timeout(
@@ -518,7 +518,7 @@ class ApplicationState extends ConsumerState<Application>
           }
           return ref.read(runTimeProvider) != null;
         },
-        refresh: () => ref.read(xboardUserProvider.notifier)
+        refresh: () => ref.read(fcboardUserProvider.notifier)
             .refreshSubscriptionInfo(importProfile: false, source: '回到前台'),
       );
     } catch (error) {
@@ -550,7 +550,7 @@ class ApplicationState extends ConsumerState<Application>
       }
       unawaited(_verifyConnectivityOnResume());
       unawaited(
-        XBoardDeviceHeartbeatService.markActive(
+        FCboardDeviceHeartbeatService.markActive(
           reason: 'app_resumed',
           force: true,
         ),
@@ -580,11 +580,11 @@ class ApplicationState extends ConsumerState<Application>
   /// 使用新域名服务架构进行快速认证检查
   void _performQuickAuthWithDomainService() {
     // quickAuth() 直接读取 SharedPreferences，不依赖 SDK 是否初始化
-    // 完成后 xboardUserProvider 状态变化，Consumer 自动重建，无需 setState
+    // 完成后 fcboardUserProvider 状态变化，Consumer 自动重建，无需 setState
     unawaited(() async {
       try {
         debugPrint('[Application] 开始快速认证检查...');
-        await ref.read(xboardUserProvider.notifier).quickAuth();
+        await ref.read(fcboardUserProvider.notifier).quickAuth();
         debugPrint('[Application] 快速认证检查完成');
       } catch (e) {
         debugPrint('[Application] 快速认证检查失败: $e');
@@ -615,18 +615,18 @@ class ApplicationState extends ConsumerState<Application>
   /// 配置就绪后再检查更新，避免固定延时早于 OSS 配置加载完成。
   Future<void> _initializeAutomaticUpdateCheck() async {
     for (var attempt = 0;
-        mounted && !XBoardConfig.isInitialized && attempt < 100;
+        mounted && !FCboardConfig.isInitialized && attempt < 100;
         attempt++) {
       await Future.delayed(const Duration(milliseconds: 200));
     }
     if (!mounted) return;
-    if (!XBoardConfig.isInitialized) {
+    if (!FCboardConfig.isInitialized) {
       debugPrint('[Application] 更新配置模块尚未初始化，安排兜底重试');
       _scheduleAutomaticUpdateRetry('config_module_not_ready');
       return;
     }
 
-    _updateConfigSubscription ??= XBoardConfig.configChangeStream.listen(
+    _updateConfigSubscription ??= FCboardConfig.configChangeStream.listen(
       (_) {
         _automaticUpdateRetryIndex = 0;
         _automaticUpdateRetryTimer?.cancel();
@@ -647,7 +647,7 @@ class ApplicationState extends ConsumerState<Application>
   }
 
   String? _currentUpdateConfigSignature() {
-    final config = XBoardConfig.updateConfig;
+    final config = FCboardConfig.updateConfig;
     if (config == null || config.isEmpty) return null;
     final platform = ref.read(updateServiceProvider).getPlatformName();
     final info = config.platformInfo(platform);
@@ -661,7 +661,6 @@ class ApplicationState extends ConsumerState<Application>
       info.minSupportedBuild,
       info.artifacts.map((key, value) => MapEntry(key, value.toJson())).toString(),
       info.resolvedUrl,
-      info.force,
       info.enabled,
       info.source.trim(),
       info.minSupportedVersion?.trim() ?? '',
@@ -708,7 +707,7 @@ class ApplicationState extends ConsumerState<Application>
       debugPrint('[Application] 手动更新检查正在进行，跳过本次自动检查');
       return;
     }
-    if (!XBoardConfig.isInitialized) {
+    if (!FCboardConfig.isInitialized) {
       _scheduleAutomaticUpdateRetry('config_module_not_ready');
       return;
     }
@@ -876,7 +875,7 @@ class ApplicationState extends ConsumerState<Application>
     return Consumer(
       builder: (context, ref, _) {
         final isAuthenticated = ref.watch(
-          xboardUserProvider.select((state) => state.isAuthenticated),
+          fcboardUserProvider.select((state) => state.isAuthenticated),
         );
         return ValueListenableBuilder<RouteInformation>(
           valueListenable: _router.routeInformationProvider,
@@ -961,7 +960,7 @@ class ApplicationState extends ConsumerState<Application>
                       Consumer(
                         builder: (_, ref, __) {
                           final isInitialized = ref.watch(
-                            xboardUserProvider.select((s) => s.isInitialized),
+                            fcboardUserProvider.select((s) => s.isInitialized),
                           );
                           return Stack(
                             children: [
@@ -1115,7 +1114,7 @@ class ApplicationState extends ConsumerState<Application>
                   focusedBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
                     borderSide:
-                        const BorderSide(color: Color(0xFF2196F3), width: 1.5),
+                        BorderSide(color: lightColorScheme.primary, width: 1.5),
                   ),
                   contentPadding:
                       const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
@@ -1137,6 +1136,8 @@ class ApplicationState extends ConsumerState<Application>
                   centerTitle: false,
                 ),
                 dialogTheme: DialogThemeData(
+                  titleTextStyle: appDialogTitleStyle.copyWith(color: darkColorScheme.onSurface),
+                  contentTextStyle: appDialogContentStyle.copyWith(color: darkColorScheme.onSurfaceVariant),
                   surfaceTintColor: Colors.transparent,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(24),
@@ -1190,9 +1191,9 @@ class ApplicationState extends ConsumerState<Application>
       _automaticUpdateRetryTimer?.cancel();
       await _updateConfigSubscription?.cancel();
 
-      // 释放XBoard SDK资源
+      // 释放FCboard SDK资源
       try {
-        XBoardSDK.instance.dispose();
+        FCboardSDK.instance.dispose();
         // ignore: empty_catches
       } catch (e) {}
 

@@ -285,7 +285,7 @@ void main() {
     await c.pages.close();
     await c.reads.close();
     c.close();
-  });
+  }, variant: TargetPlatformVariant.desktop());
   testWidgets(
       'stream confirmation arriving before HTTP response never duplicates the sent message',
       (tester) async {

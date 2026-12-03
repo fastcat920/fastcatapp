@@ -105,6 +105,7 @@ extern unsigned long long ClashCore_start_packets(void);
 extern void ClashCore_stop_packets(void);
 extern int ClashCore_write_packet(unsigned long long generation, uint8_t* data, int length);
 extern int ClashCore_read_packet(unsigned long long generation, uint8_t* data, int capacity);
+extern int fastCatSupportsFCN(void);
 
 #ifdef __cplusplus
 }

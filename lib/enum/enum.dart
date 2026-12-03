@@ -128,6 +128,7 @@ enum AppMessageType {
   delay,
   request,
   loaded,
+  tunReadFailure,
 }
 
 enum InvokeMessageType {
@@ -251,6 +252,7 @@ enum ActionMethod {
   message,
   initClash,
   getIsInit,
+  getDesktopTunState,
   forceGc,
   shutdown,
   validateConfig,
@@ -297,7 +299,7 @@ enum ActionMethod {
   getCurrentProfileName,
 }
 
-enum AuthorizeCode { none, success, error }
+enum AuthorizeCode { none, success, cancelled, toolsMissing, readOnly, policyDenied, helperFailed, ineffective, error }
 
 enum WindowsHelperServiceStatus {
   none,
@@ -342,7 +344,7 @@ enum PageLabel {
   resources,
   connections,
   plans,
-  xboard,
+  fcboard,
   invite,
   userCenter, // 个人中心占位
 }

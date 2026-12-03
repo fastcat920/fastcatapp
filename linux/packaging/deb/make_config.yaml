@@ -11,6 +11,9 @@ essential: false
 icon: ./assets/images/icon.png
 
 dependencies:
+  - libcap2-bin
+  - iproute2
+  - sudo
   - libayatana-appindicator3-dev
   - libkeybinder-3.0-dev
   - libwebkit2gtk-4.1-0

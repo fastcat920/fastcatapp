@@ -1,0 +1,490 @@
+import 'package:fl_clash/common/app_localizations.dart';
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:fl_clash/state.dart';
+import 'package:fl_clash/common/path.dart';
+import 'package:fl_clash/common/sensitive_masker.dart';
+import 'package:fl_clash/fcboard/core/core.dart';
+import 'package:fl_clash/fcboard/features/domain_status/providers/domain_status_provider.dart';
+import 'package:fl_clash/fcboard/adapter/initialization/sdk_provider.dart';
+import 'package:fl_clash/fcboard/adapter/initialization/configuration_bootstrap.dart';
+import 'package:fl_clash/fcboard/config/fcboard_config.dart';
+import 'package:fl_clash/fcboard/config/gateway_config.dart';
+import 'package:fl_clash/fcboard/services/storage/fcboard_storage_provider.dart';
+import 'package:path/path.dart' as p;
+
+import '../models/initialization_state.dart';
+
+// 初始化文件级日志器
+const _logger = FileLogger('initialization_provider.dart');
+
+/// FCboard 统一初始化 Provider
+///
+/// 封装整个初始化流程：
+/// 1. 域名检查（逐个尝试）
+/// 2. SDK 初始化
+///
+/// 提供统一的初始化入口和状态管理
+class FCboardInitializationNotifier extends StateNotifier<InitializationState> {
+  static const _diagnosticNetworkTimeout = Duration(seconds: 12);
+  final Ref ref;
+
+  /// 上次已知的域名列表，用于检测变化
+  Set<String>? _lastKnownDomains;
+  StreamSubscription<Map<String, dynamic>>? _configSub;
+  bool _configListenRequested = false;
+  bool _disposed = false;
+  Future<void>? _initializationFuture;
+
+  FCboardInitializationNotifier(this.ref) : super(const InitializationState()) {
+    _logger.info('[Initialization] Provider 已创建');
+    unawaited(_listenForConfigChanges());
+  }
+
+  /// 监听配置变化流，域名列表变化时主动清除竞速缓存
+  Future<void> _listenForConfigChanges() async {
+    if (_configListenRequested) return;
+    _configListenRequested = true;
+    while (!FCboardConfig.isInitialized && !_disposed) {
+      await Future.delayed(const Duration(milliseconds: 500));
+    }
+    if (_disposed) return;
+    _configSub = FCboardConfig.configChangeStream.listen((_) {
+      final current = FCboardConfig.allPanelUrls.toSet();
+      if (_lastKnownDomains != null &&
+          current.isNotEmpty &&
+          _lastKnownDomains != current) {
+        _logger.info('[Initialization] 配置流检测到域名变化，清除竞速缓存');
+        FCboardConfig.clearRacingCache();
+      }
+      _lastKnownDomains = current;
+    });
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _configSub?.cancel();
+    super.dispose();
+  }
+
+  /// 统一初始化入口
+  ///
+  /// 执行完整的初始化流程，包括：
+  /// - 域名检查（逐个尝试）
+  /// - SDK 初始化
+  ///
+  /// 如果已经初始化完成，会直接返回（幂等性）
+  Future<void> initialize() async {
+    // 如果已经就绪，跳过初始化
+    if (state.isReady) {
+      _logger.info('[Initialization] ✅ 已初始化，跳过重复执行');
+      return;
+    }
+
+    final inFlight = _initializationFuture;
+    if (inFlight != null) {
+      _logger.info('[Initialization] ⏳ 正在初始化中，复用当前任务');
+      return inFlight;
+    }
+
+    final future = _runInitialization();
+    _initializationFuture = future;
+    try {
+      await future;
+    } finally {
+      if (identical(_initializationFuture, future)) {
+        _initializationFuture = null;
+      }
+    }
+  }
+
+  Future<void> _runInitialization() async {
+    try {
+      _logger.info('[Initialization] 🚀 开始初始化流程');
+      state = state.copyWith(
+        status: InitializationStatus.checkingDomain,
+        errorMessage: null,
+        currentStepDescription: appLocalizations.fcboardInitPreparing,
+      );
+      await _ensureConfigInitialized();
+
+      // Three bounded phases (normal, retry, emergency) may take 30 seconds.
+      // Leave room for verification/cache fallback before the startup deadline.
+      // 重试时也重新拉取，确保能获取到最新配置
+      _logger.info(
+          '[Initialization] 当前面板URL数: ${FCboardConfig.allPanelUrls.length}');
+      state = state.copyWith(
+          currentStepDescription: appLocalizations.fcboardInitFetchingConfig);
+
+      // 快照当前域名列表，用于变化检测
+      final previousDomains = FCboardConfig.allPanelUrls.toSet();
+
+      try {
+        await sdkConfigurationBootstrap.ensureReady(forceRefresh: true);
+        _logger.info(
+            '[Initialization] 远程配置加载完成，面板数: ${FCboardConfig.allPanelUrls.length}');
+      } catch (e) {
+        _logger.warning('[Initialization] 配置模块刷新失败: $e');
+      }
+
+      // 域名变化检测：OSS 返回的域名列表和之前不同 → 清竞速缓存
+      final currentDomains = FCboardConfig.allPanelUrls.toSet();
+      if (previousDomains.isNotEmpty &&
+          currentDomains.isNotEmpty &&
+          previousDomains != currentDomains) {
+        _logger.info(
+            '[Initialization] 域名列表已变化 (${previousDomains.length}→${currentDomains.length})，清除竞速缓存');
+        await FCboardConfig.clearRacingCache();
+      }
+      _lastKnownDomains = currentDomains;
+
+      // Never rebuild configuration from unsigned endpoint-only legacy caches.
+      // The manager already tried normal/emergency sources and signed snapshots.
+      if (FCboardConfig.allPanelUrls.isEmpty) {
+        throw StateError(appLocalizations.fcboardSignedConfigUnavailable);
+      }
+
+      // ========== 步骤 1: 加载缓存的成功网关 URL（冷启动优先） ==========
+      try {
+        final cached = await FCboardConfig.getCachedGatewayUrl();
+        if (cached != null && cached.isNotEmpty) {
+          setCachedGatewayUrl(cached);
+          _logger.info('[Initialization] 加载缓存网关 URL: $cached');
+        }
+      } catch (e) {
+        _logger.warning('[Initialization] 读取网关缓存失败: $e');
+      }
+
+      // ========== 步骤 1.5: 启动网关运行时配置 ==========
+      final gatewayRuntime = GatewayRuntimeService.instance;
+      await gatewayRuntime.bootstrapFromCurrentConfig();
+      final verifiedGateway =
+          await gatewayRuntime.verifyAndActivateBestCandidate(
+        userAgent: globalState.ua,
+        // New launches re-check the fixed gateway_urls priority so a recovered
+        // primary can be selected without switching gateways mid-session.
+        preferCurrent: false,
+      );
+      if (verifiedGateway == null) {
+        final msg = appLocalizations.fcboardGatewayUnavailable;
+        await _writeDiagnosticFile(msg);
+        state = state.copyWith(
+          status: InitializationStatus.failed,
+          errorMessage: msg,
+          currentStepDescription: appLocalizations.fcboardGatewayUnavailable,
+        );
+        return;
+      }
+
+      // ========== 步骤 2: 选择可用域名（逐个尝试，不竞速） ==========
+      final panelUrls = allGatewayUrls;
+      if (panelUrls.isEmpty) {
+        final msg = appLocalizations.fcboardNetworkConnectionFailed;
+        await _writeDiagnosticFile(msg);
+        state = state.copyWith(
+          status: InitializationStatus.failed,
+          errorMessage: msg,
+          currentStepDescription: appLocalizations.fcboardInitFailed,
+        );
+        return;
+      }
+
+      _logger.info('[Initialization] 📡 步骤 1/2: 尝试域名 (共${panelUrls.length}个)');
+      state = state.copyWith(
+        status: InitializationStatus.checkingDomain,
+        errorMessage: null,
+        currentStepDescription: appLocalizations.fcboardInitConnecting,
+      );
+
+      // 并发探测所有域名，第一个成功的立即返回
+      final apiPrefix = FCboardConfig.provider.getApiPrefix();
+      String? usableDomain;
+      usableDomain = await _probeDomains(panelUrls, apiPrefix);
+
+      // 所有域名都不可达 → 直接用第一个（让后续 API 调用自然报错）
+      usableDomain ??= panelUrls.first;
+      _logger.info('[Initialization] 使用域名: $usableDomain');
+
+      // 通知域名状态 provider
+      ref.read(domainStatusProvider.notifier).setDomain(usableDomain);
+
+      // ========== 步骤 2: 初始化 SDK ==========
+      _logger.info('[Initialization] 🔧 步骤 2/2: 初始化 SDK');
+      state = state.copyWith(
+        status: InitializationStatus.initializingSDK,
+        currentDomain: usableDomain,
+        currentStepDescription: appLocalizations.fcboardInitInitializing,
+      );
+
+      // 等待 SDK 初始化完成
+      // A previous failed attempt must not poison a newly verified config.
+      if (ref.read(fcboardSdkProvider).hasError) {
+        ref.invalidate(fcboardSdkProvider);
+      }
+      await ref.read(fcboardSdkProvider.future);
+
+      _logger.info('[Initialization] ✅ SDK 初始化完成');
+
+      // 记录最后一次成功可用的 API 地址，用于下次离线兜底启动
+      await _saveUsableEndpointCache(usableDomain);
+
+      // ========== 完成 ==========
+      _logger.info('[Initialization] 🎉 初始化流程完成');
+      state = state.copyWith(
+        status: InitializationStatus.ready,
+        lastChecked: DateTime.now(),
+        currentStepDescription: appLocalizations.fcboardInitReady,
+        errorMessage: null,
+      );
+    } catch (e, stackTrace) {
+      _logger.error('[Initialization] ❌ 初始化失败', e, stackTrace);
+
+      final errMsg = e.toString().replaceFirst(RegExp(r'^Exception:\s*'), '');
+      await _writeDiagnosticFile('$errMsg\n堆栈: $stackTrace');
+      state = state.copyWith(
+        status: InitializationStatus.failed,
+        errorMessage: errMsg,
+        currentStepDescription: appLocalizations.fcboardInitFailed,
+      );
+
+      rethrow;
+    }
+  }
+
+  Future<void> _ensureConfigInitialized() async {
+    if (FCboardConfig.isInitialized) return;
+    _logger.warning('[Initialization] 配置模块未初始化，执行兜底初始化');
+    await sdkConfigurationBootstrap.initialize();
+    unawaited(_listenForConfigChanges());
+  }
+
+  /// 刷新（重新初始化）
+  ///
+  /// 重置状态并重新执行完整的初始化流程
+  Future<void> refresh() async {
+    _logger.info('[Initialization] 🔄 刷新初始化状态');
+
+    final inFlight = _initializationFuture;
+    if (inFlight != null) {
+      _logger.info('[Initialization] ⏳ 等待当前初始化结束后再刷新');
+      try {
+        await inFlight;
+      } catch (_) {}
+    }
+
+    // 重置状态
+    state = const InitializationState();
+
+    // fcboardSdkProvider 是 keepAlive:true，失败状态会被 Riverpod 永久缓存。
+    // 重试前必须先使其失效，否则 initialize() 步骤2仍会读到缓存的失败结果。
+    ref.invalidate(fcboardSdkProvider);
+    _logger.info('[Initialization] 🗑️ 已清除 fcboardSdkProvider 缓存');
+
+    // 重新初始化
+    await initialize();
+  }
+
+  /// 重置为初始状态
+  void reset() {
+    _logger.info('[Initialization] 🔄 重置初始化状态');
+    state = const InitializationState();
+  }
+
+  /// 并发探测域名，返回第一个可达的域名（超时 5 秒）
+  Future<String?> _probeDomains(
+      List<String> panelUrls, String apiPrefix) async {
+    final prefix =
+        apiPrefix.startsWith('/') ? apiPrefix.substring(1) : apiPrefix;
+    final completer = Completer<String?>();
+    var failCount = 0;
+
+    for (final domain in panelUrls) {
+      _probeSingleDomain(domain, prefix).then((ok) {
+        if (ok && !completer.isCompleted) {
+          completer.complete(domain);
+        } else {
+          failCount++;
+          if (failCount == panelUrls.length && !completer.isCompleted) {
+            completer.complete(null);
+          }
+        }
+      });
+    }
+
+    // 总超时兜底
+    return completer.future.timeout(
+      const Duration(seconds: 5),
+      onTimeout: () => null,
+    );
+  }
+
+  Future<bool> _probeSingleDomain(String domain, String prefix) async {
+    HttpClient? client;
+    try {
+      client = HttpClient();
+      client.findProxy = (_) => 'DIRECT';
+      client.connectionTimeout = const Duration(seconds: 4);
+      final testUrl = domain.endsWith('/')
+          ? '$domain$prefix/guest/comm/config'
+          : '$domain/$prefix/guest/comm/config';
+      final request = await client.getUrl(Uri.parse(testUrl));
+      request.headers.set(HttpHeaders.userAgentHeader, globalState.ua);
+      final response =
+          await request.close().timeout(const Duration(seconds: 4));
+      await response.drain<void>();
+      final statusCode = response.statusCode;
+      if (isHealthyGatewayStatusCode(statusCode)) {
+        _logger.info('[Initialization] ✅ 域名可用: $domain (HTTP $statusCode)');
+        return true;
+      }
+      _logger.warning('[Initialization] ❌ 域名不可用: $domain (HTTP $statusCode)');
+      return false;
+    } catch (e) {
+      _logger.warning('[Initialization] ❌ 域名不可用: $domain ($e)');
+      return false;
+    } finally {
+      client?.close();
+    }
+  }
+
+  Future<void> _saveUsableEndpointCache(String usableDomain) async {
+    final apiPrefix = FCboardConfig.provider.getApiPrefix();
+    final storage = ref.read(storageServiceProvider);
+    final saveResult = await storage.saveCachedApiEndpoint(
+      baseUrl: usableDomain,
+      apiPrefix: apiPrefix,
+      sourceTag: 'startup_success',
+    );
+    if (saveResult.dataOrNull == true) {
+      _logger.info(
+          '[Initialization] 已写入 API 启动缓存: $usableDomain ($apiPrefix)');
+    } else {
+      _logger.warning('[Initialization] 写入 API 启动缓存失败');
+    }
+  }
+
+  /// 写诊断文件到应用数据目录（release 版无法看 console，用文件排查）
+  Future<void> _writeDiagnosticFile(String errorMsg) async {
+    try {
+      final appDir = await appPath.homeDirPath;
+      final file = File(p.join(appDir, 'fcboard_diagnostic.log'));
+      final buf = StringBuffer();
+      buf.writeln('=== FCboard 诊断日志 ===');
+      buf.writeln('时间: ${DateTime.now()}');
+      buf.writeln('错误: $errorMsg');
+      buf.writeln('');
+
+      // dart-define 检查
+      const ossUrl1 = String.fromEnvironment('OSS_URL_1');
+      const ossUrl2 = String.fromEnvironment('OSS_URL_2');
+      const xorKey = String.fromEnvironment('XOR_KEY',
+          defaultValue: 'CHANGE_ME_TO_YOUR_SECRET_KEY_32C');
+      buf.writeln('[dart-define]');
+      buf.writeln(
+          '  OSS_URL_1: ${ossUrl1.isEmpty ? "(空)" : SensitiveMasker.maskUrl(ossUrl1)}');
+      buf.writeln(
+          '  OSS_URL_2: ${ossUrl2.isEmpty ? "(空)" : SensitiveMasker.maskUrl(ossUrl2)}');
+      buf.writeln(
+          '  XOR_KEY: ${xorKey == "CHANGE_ME_TO_YOUR_SECRET_KEY_32C" ? "⚠️ 默认占位符(未注入)" : "已注入(${xorKey.length}字符)"}');
+      buf.writeln('');
+
+      // 配置模块状态
+      buf.writeln('[FCboardConfig]');
+      buf.writeln('  state: ${FCboardConfig.state}');
+      buf.writeln('  lastError: ${FCboardConfig.lastError ?? "(无)"}');
+      buf.writeln('');
+
+      // 面板URL
+      final panelUrls = FCboardConfig.allPanelUrls;
+      buf.writeln('[面板URL] 数量: ${panelUrls.length}');
+      for (final url in panelUrls) {
+        buf.writeln('  - ${SensitiveMasker.maskUrl(url)}');
+      }
+      buf.writeln('');
+
+      // 实际网络请求测试
+      if (ossUrl1.isNotEmpty) {
+        buf.writeln('[网络诊断] 尝试直连 OSS...');
+        HttpClient? client;
+        try {
+          client = HttpClient();
+          client.findProxy = (_) => 'DIRECT';
+          client.connectionTimeout = const Duration(seconds: 10);
+          final request = await client
+              .getUrl(Uri.parse(ossUrl1))
+              .timeout(_diagnosticNetworkTimeout);
+          final response =
+              await request.close().timeout(_diagnosticNetworkTimeout);
+          final body = await response
+              .transform(utf8.decoder)
+              .join()
+              .timeout(_diagnosticNetworkTimeout);
+          buf.writeln('  HTTP 状态码: ${response.statusCode}');
+          buf.writeln('  响应长度: ${body.length} 字符');
+          buf.writeln(
+              '  前50字符: ${SensitiveMasker.maskText(body.length > 50 ? body.substring(0, 50) : body)}');
+
+          // 尝试解密
+          if (response.statusCode == 200 && body.isNotEmpty) {
+            try {
+              json.decode(body.trim());
+              buf.writeln('  内容类型: 明文JSON');
+            } catch (_) {
+              // 尝试 XOR 解密
+              try {
+                final keyBytes = xorKey.codeUnits;
+                final encrypted = base64.decode(body.trim());
+                final decrypted = List<int>.generate(encrypted.length,
+                    (i) => encrypted[i] ^ keyBytes[i % keyBytes.length]);
+                final result = String.fromCharCodes(decrypted);
+                final parsed = json.decode(result);
+                buf.writeln('  内容类型: XOR+Base64 加密');
+                buf.writeln('  解密: 成功');
+                buf.writeln(
+                    '  domains: ${SensitiveMasker.maskText(parsed['domains'])}');
+              } catch (decErr) {
+                buf.writeln('  内容类型: XOR+Base64 加密');
+                buf.writeln('  解密: 失败 — $decErr');
+              }
+            }
+          }
+        } catch (netErr) {
+          buf.writeln('  请求失败: $netErr');
+        } finally {
+          client?.close();
+        }
+      }
+      buf.writeln('');
+      buf.writeln('=== 诊断结束 ===');
+
+      await file.writeAsString(buf.toString(), flush: true);
+      _logger.info('[Initialization] 诊断文件已写入: ${file.path}');
+    } catch (e) {
+      _logger.warning('[Initialization] 写诊断文件失败: $e');
+    }
+  }
+}
+
+/// FCboard 统一初始化 Provider
+final initializationProvider =
+    StateNotifierProvider<FCboardInitializationNotifier, InitializationState>(
+  (ref) => FCboardInitializationNotifier(ref),
+);
+
+/// 便捷 Provider: 是否已初始化
+final isInitializedProvider = Provider<bool>((ref) {
+  return ref.watch(initializationProvider).isReady;
+});
+
+/// 便捷 Provider: 是否正在初始化
+final isInitializingProvider = Provider<bool>((ref) {
+  return ref.watch(initializationProvider).isInitializing;
+});
+
+/// 便捷 Provider: 初始化进度百分比
+final initializationProgressProvider = Provider<int>((ref) {
+  return ref.watch(initializationProvider).progressPercentage;
+});

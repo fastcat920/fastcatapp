@@ -28,6 +28,7 @@ type System struct {
 	mtu                  int
 	handler              Handler
 	logger               logger.Logger
+	onPacketReadFailure  func(error)
 	inet4Prefixes        []netip.Prefix
 	inet6Prefixes        []netip.Prefix
 	inet4Address         netip.Addr
@@ -75,6 +76,7 @@ func NewSystem(options StackOptions) (Stack, error) {
 		icmpTimeout:          options.ICMPTimeout,
 		handler:              options.Handler,
 		logger:               options.Logger,
+		onPacketReadFailure:  options.OnPacketReadFailure,
 		inet4Prefixes:        options.TunOptions.Inet4Address,
 		inet6Prefixes:        options.TunOptions.Inet6Address,
 		broadcastAddr:        BroadcastAddr(options.TunOptions.Inet4Address),
@@ -215,10 +217,9 @@ func (s *System) tunLoop() {
 	for {
 		n, err := s.tun.Read(packetBuffer)
 		if err != nil {
-			if E.IsClosed(err) {
+			if stopPacketReader(s.ctx, err, s.logger, s.onPacketReadFailure) {
 				return
 			}
-			s.logger.Error(E.Cause(err, "read packet"))
 		}
 		if n < header.IPv4MinimumSize {
 			continue
@@ -238,7 +239,10 @@ func (s *System) wintunLoop(winTun WinTun) {
 	for {
 		packet, release, err := winTun.ReadPacket()
 		if err != nil {
-			return
+			if stopPacketReader(s.ctx, err, s.logger, s.onPacketReadFailure) {
+				return
+			}
+			continue
 		}
 		if len(packet) < header.IPv4MinimumSize {
 			release()
@@ -264,10 +268,9 @@ func (s *System) batchLoopLinux(linuxTUN LinuxTUN, batchSize int) {
 	for {
 		n, err := linuxTUN.BatchRead(packetBuffers, s.frontHeadroom, packetSizes)
 		if err != nil {
-			if E.IsClosed(err) {
+			if stopPacketReader(s.ctx, err, s.logger, s.onPacketReadFailure) {
 				return
 			}
-			s.logger.Error(E.Cause(err, "batch read packet"))
 		}
 		if n == 0 {
 			continue
@@ -298,10 +301,9 @@ func (s *System) batchLoopDarwin(darwinTUN DarwinTUN) {
 	for {
 		buffers, err := darwinTUN.BatchRead()
 		if err != nil {
-			if E.IsClosed(err) {
+			if stopPacketReader(s.ctx, err, s.logger, s.onPacketReadFailure) {
 				return
 			}
-			s.logger.Error(E.Cause(err, "batch read packet"))
 		}
 		if len(buffers) == 0 {
 			continue

@@ -22,7 +22,7 @@ const appFontFamilyFallback = [
 const appDialogTitleStyle = TextStyle(
   fontFamilyFallback: appFontFamilyFallback,
   color: Color(0xFF1A2138),
-  fontSize: 16,
+  fontSize: 18,
   fontWeight: FontWeight.w600,
 );
 

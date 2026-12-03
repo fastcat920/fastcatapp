@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"github.com/metacubex/mihomo/adapter"
 	"github.com/metacubex/mihomo/adapter/inbound"
 	"github.com/metacubex/mihomo/adapter/outbound"
@@ -142,12 +143,16 @@ func updateListeners() error {
 	listener.ReCreateSocks(general.SocksPort, tunnel.Tunnel)
 	listener.ReCreateRedir(general.RedirPort, tunnel.Tunnel)
 	listener.ReCreateTProxy(general.TProxyPort, tunnel.Tunnel)
-	listener.ReCreateMixed(general.MixedPort, tunnel.Tunnel)
+	if err := listener.ReCreateMixed(general.MixedPort, tunnel.Tunnel); err != nil {
+		return err
+	}
 	listener.ReCreateShadowSocks(general.ShadowSocksConfig, tunnel.Tunnel)
 	listener.ReCreateVmess(general.VmessConfig, tunnel.Tunnel)
 	listener.ReCreateTuic(general.TuicServer, tunnel.Tunnel)
 	if runtime.GOOS != "android" {
-		listener.ReCreateTun(general.Tun, tunnel.Tunnel)
+		if err := listener.ReCreateTun(general.Tun, tunnel.Tunnel); err != nil {
+			return fmt.Errorf("TUN_START_FAILED: %w", err)
+		}
 		if general.Tun.Enable && !listener.TunListenerReady() {
 			return errors.New("TUN_START_FAILED: TUN adapter was not created")
 		}
@@ -347,6 +352,11 @@ func runtimeConfigForApply(requested *config.Config) *config.Config {
 	quiet := *requested
 	general := *requested.General
 	general.Tun.Enable = false
+	general.Port, general.SocksPort, general.MixedPort = 0, 0, 0
+	general.RedirPort, general.TProxyPort = 0, 0
+	general.ShadowSocksConfig, general.VmessConfig = "", ""
+	general.TuicServer = LC.TuicServer{}
+	quiet.Listeners = nil
 	quiet.General = &general
 	return &quiet
 }
