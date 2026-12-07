@@ -22,11 +22,12 @@ struct TVProxySnapshot {
 enum TVSubscriptionNodes {
   static func parse(from configuration: String) -> [TVProxyNode] {
     let groups = parseGroups(from: configuration)
+    let types = protocolTypes(from: configuration)
     if let group = groups.first(where: { $0.type.lowercased() == "select" }),
        !group.proxies.isEmpty {
       return group.proxies
         .filter { $0 != "DIRECT" && $0 != "REJECT" }
-        .map { TVProxyNode($0) }
+        .map { TVProxyNode($0, type: types[$0] ?? "") }
     }
 
     var insideProxies = false
@@ -39,11 +40,44 @@ enum TVSubscriptionNodes {
         insideProxies = true
         continue
       }
-      if insideProxies, indentation(of: line) == 0, !normalized.isEmpty, !normalized.hasPrefix("#") { break }
+      if insideProxies, indentation(of: line) == 0, !normalized.isEmpty, !normalized.hasPrefix("#"), !normalized.hasPrefix("-") { break }
       guard insideProxies, let name = extractName(from: normalized) else { continue }
       if !name.isEmpty, !names.contains(name) { names.append(name) }
     }
-    return names.map { TVProxyNode($0) }
+    return names.map { TVProxyNode($0, type: types[$0] ?? "") }
+  }
+
+  static func protocolTypes(from configuration: String) -> [String: String] {
+    var result = Dictionary(parseGroups(from: configuration).map { ($0.name, $0.type) }, uniquingKeysWith: { first, _ in first })
+    if let data = configuration.data(using: .utf8), let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+      for proxy in object["proxies"] as? [[String: Any]] ?? [] {
+        if let name = proxy["name"] as? String, let type = proxy["type"] as? String { result[name] = type }
+      }
+      return result
+    }
+    var inside = false, name = "", type = ""
+    var itemIndent: Int?
+    func store() { if !name.isEmpty, !type.isEmpty { result[name] = type } }
+    func field(_ text: String) {
+      guard let colon = text.firstIndex(of: ":") else { return }
+      let key = unquote(String(text[..<colon]).trimmingCharacters(in: .whitespaces))
+      let value = unquote(String(text[text.index(after: colon)...]).trimmingCharacters(in: .whitespaces))
+      if key == "name" { name = value }
+      if key == "type" { type = value }
+    }
+    for line in configuration.components(separatedBy: .newlines) {
+      let text = line.trimmingCharacters(in: .whitespacesAndNewlines)
+      if text.isEmpty || text.hasPrefix("#") { continue }
+      if !inside { if text == "proxies:" { inside = true }; continue }
+      if indentation(of: line) == 0 && !text.hasPrefix("-") { break }
+      if text.hasPrefix("-"), itemIndent == nil || indentation(of: line) == itemIndent {
+        store(); name = ""; type = ""; itemIndent = indentation(of: line)
+        let value = String(text.dropFirst()).trimmingCharacters(in: .whitespaces)
+        if value.hasPrefix("{"), value.hasSuffix("}") { for part in flowParts(String(value.dropFirst().dropLast())) { field(part) } }
+        else { field(value) }
+      } else if let itemIndent, indentation(of: line) == itemIndent + 2 { field(text) }
+    }
+    store(); return result
   }
 
   static func preferredGroupName(from configuration: String, mode: String) -> String? {

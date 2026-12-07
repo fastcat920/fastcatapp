@@ -30,6 +30,7 @@ class _OrderPageState extends ConsumerState<OrderPage> {
   bool _isLoadingMore = false;
   bool _hasMore = true;
   int _currentPage = 1;
+  int _loadGeneration = 0;
   Object? _error;
   int _total = 0;
   static const _pageSize = 10;
@@ -56,7 +57,8 @@ class _OrderPageState extends ConsumerState<OrderPage> {
   }
 
   void _onScroll() {
-    if (_isRefreshing || _isLoadingMore || !_hasMore) return;
+    if (_isLoading || _isRefreshing || _isLoadingMore || !_hasMore) return;
+    if (!_scrollController.hasClients) return;
     final maxScroll = _scrollController.position.maxScrollExtent;
     final currentScroll = _scrollController.position.pixels;
     if (maxScroll - currentScroll < 200) {
@@ -100,8 +102,10 @@ class _OrderPageState extends ConsumerState<OrderPage> {
 
   Future<void> _loadFirstPage({bool showLoading = true}) async {
     if (_isRefreshing) return;
+    final generation = ++_loadGeneration;
     setState(() {
       _isRefreshing = true;
+      _isLoadingMore = false;
       if (showLoading) _isLoading = true;
       _error = null;
     });
@@ -109,7 +113,7 @@ class _OrderPageState extends ConsumerState<OrderPage> {
       final sdk = await ref.read(fcboardSdkProvider.future);
       final result =
           await sdk.order.getOrdersPage(page: 1, pageSize: _pageSize);
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
       setState(() {
         _orders.clear();
         _orders.addAll(result.orders);
@@ -121,7 +125,7 @@ class _OrderPageState extends ConsumerState<OrderPage> {
       });
       _saveCache();
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
       setState(() {
         if (_orders.isEmpty) {
           _error = BackendMessageMapper.mapError(e,
@@ -134,7 +138,8 @@ class _OrderPageState extends ConsumerState<OrderPage> {
   }
 
   Future<void> _loadNextPage() async {
-    if (_isRefreshing || _isLoadingMore || !_hasMore) return;
+    if (_isLoading || _isRefreshing || _isLoadingMore || !_hasMore) return;
+    final generation = _loadGeneration;
     setState(() => _isLoadingMore = true);
     try {
       final sdk = await ref.read(fcboardSdkProvider.future);
@@ -142,17 +147,22 @@ class _OrderPageState extends ConsumerState<OrderPage> {
         page: _currentPage + 1,
         pageSize: _pageSize,
       );
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
       setState(() {
-        _orders.addAll(result.orders);
+        final existing = _orders.map((order) => order.tradeNo).toSet();
+        final additions = result.orders
+            .where((order) =>
+                order.tradeNo == null || !existing.contains(order.tradeNo))
+            .toList();
+        _orders.addAll(additions);
         _currentPage++;
         _total = result.total;
-        _hasMore = _orders.length < result.total;
+        _hasMore = additions.isNotEmpty && _orders.length < result.total;
         _isLoadingMore = false;
       });
       _saveCache();
     } catch (e) {
-      if (!mounted) return;
+      if (!mounted || generation != _loadGeneration) return;
       setState(() => _isLoadingMore = false);
     }
   }

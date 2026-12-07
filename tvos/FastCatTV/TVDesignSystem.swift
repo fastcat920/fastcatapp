@@ -29,9 +29,14 @@ enum TVLanguage: String, CaseIterable, Sendable {
 }
 
 func tvText(_ chinese: String, _ english: String, language: String) -> String {
+#if os(tvOS)
   TVLanguage.resolved(from: language) == .simplifiedChinese ? chinese : (TVSharedResources.strings[chinese] ?? english)
+#else
+  TVLanguage.resolved(from: language) == .simplifiedChinese ? chinese : english
+#endif
 }
 
+#if os(tvOS)
 /// Shared design dimensions are converted to native points exactly once.
 /// Font enlargement is separate; responsive decisions use design-space sizes.
 enum TVLayout {
@@ -497,3 +502,4 @@ struct TVLatencyIndicator: View {
     .accessibilityLabel(tvText(testing ? "测速中" : (failed ? "超时" : "测试延迟"), testing ? "Testing" : (failed ? "Timeout" : "Test latency"), language: UserDefaults.standard.string(forKey: TVLanguage.preferenceKey) ?? "system"))
   }
 }
+#endif

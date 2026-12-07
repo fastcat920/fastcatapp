@@ -3,6 +3,55 @@ import 'package:fl_clash/fcboard/adapter/initialization/configuration_bootstrap.
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('verified snapshot restores startup without waiting for network',
+      () async {
+    var ready = false;
+    var loads = 0;
+    final background = Completer<void>();
+    final bootstrap = ConfigurationBootstrap(
+      isInitialized: () => true,
+      hasConfiguration: () => ready,
+      initializeModule: () async {},
+      restoreConfiguration: () async {
+        ready = true;
+        return true;
+      },
+      refreshConfiguration: () async {
+        loads++;
+        await background.future;
+      },
+    );
+    await bootstrap.ensureReady();
+    expect(ready, isTrue);
+    expect(loads, 0);
+    final refresh = bootstrap.ensureReady(forceRefresh: true);
+    await Future<void>.delayed(Duration.zero);
+    // UI consumers can use the accepted snapshot while OSS is still pending.
+    await bootstrap.ensureReady();
+    expect(loads, 1);
+    background.complete();
+    await refresh;
+  });
+
+  test('rejected snapshot still requires a successful remote configuration',
+      () async {
+    var ready = false;
+    var loads = 0;
+    final bootstrap = ConfigurationBootstrap(
+      isInitialized: () => true,
+      hasConfiguration: () => ready,
+      initializeModule: () async {},
+      restoreConfiguration: () async => false,
+      refreshConfiguration: () async {
+        loads++;
+        ready = true;
+      },
+    );
+    await bootstrap.ensureReady();
+    expect(loads, 1);
+    expect(ready, isTrue);
+  });
+
   test('early SDK consumer and startup await one config load', () async {
     var initialized = false;
     var ready = false;

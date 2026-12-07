@@ -28,6 +28,7 @@ actor TVRemoteConfigManager {
   static let shared = TVRemoteConfigManager()
   func apiBaseURL() throws -> URL { URL(string: "https://fastcat-test.invalid/api/v1")! }
   func connectivityBaseURLs() -> [URL] { [] }
+  func refreshGatewayCandidates() async throws -> [URL] { connectivityBaseURLs() }
   func useHealthyGateway(_ url: URL) {}
 }
 

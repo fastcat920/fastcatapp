@@ -13,6 +13,7 @@
 /// @param config   YAML configuration string.
 /// @return 0 on success, non-zero on error.
 extern int ClashCore_init(const char *homeDir, const char *config);
+extern char *ClashCore_initialization_error(void);
 
 /// Shut down the mihomo core and release all resources.
 extern void ClashCore_shutdown(void);

@@ -705,6 +705,9 @@ class FCboardConfig {
   static bool get isBalanceEnabled => true;
 
   /// 刷新配置
+  static Future<bool> restoreSignedSnapshot() =>
+      _accessor.restoreSignedSnapshot();
+
   static Future<void> refresh() async {
     await _accessor.refreshConfiguration();
   }

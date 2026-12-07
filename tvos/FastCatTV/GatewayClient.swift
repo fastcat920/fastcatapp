@@ -1,5 +1,8 @@
 import CryptoKit
 import Foundation
+#if os(iOS)
+import UIKit
+#endif
 
 struct QRLoginChallenge: Decodable {
   let id: String
@@ -277,8 +280,31 @@ struct GatewayClient {
     contentLanguage = TVLanguage.resolved(from: language) == .simplifiedChinese ? "zh-CN" : "en-US"
   }
 
-  static func configured() async throws -> GatewayClient {
-    GatewayClient(baseURL: try await TVRemoteConfigManager.shared.apiBaseURL())
+  static func configured(verifyGateway: Bool = false) async throws -> GatewayClient {
+#if FASTCAT_NATIVE_IOS && DEBUG && targetEnvironment(simulator)
+    if ProcessInfo.processInfo.environment["FASTCAT_UI_SCENARIO"] != nil { return GatewayClient(baseURL: URL(string: "https://native-preview.invalid/api/v1")!) }
+#endif
+    let preferred = try await TVRemoteConfigManager.shared.apiBaseURL()
+    guard verifyGateway else { return GatewayClient(baseURL: preferred) }
+    let candidates = await TVRemoteConfigManager.shared.connectivityBaseURLs()
+    let probe: @Sendable (URL) async throws -> Void = { url in
+      let client = GatewayClient(baseURL: url)
+      let _: TVGuestConfig = try await client.sendRequest(path: "/guest/comm/config", method: "GET", body: nil, timeout: 4)
+    }
+    let selected: URL
+    do {
+      selected = try await TVLoginGatewayVerification.shared.resolve(candidates: candidates, probe: probe)
+    } catch {
+      let original = error
+      guard let refreshed = try? await TVRemoteConfigManager.shared.refreshGatewayCandidates(),
+            !refreshed.isEmpty, refreshed != candidates else { throw original }
+      selected = try await TVLoginGatewayVerification.shared.resolve(candidates: refreshed, probe: probe)
+    }
+    guard await TVRemoteConfigManager.shared.connectivityBaseURLs().contains(selected) else {
+      throw GatewayError.server("登录服务配置已更新，请重试 / Sign-in configuration changed. Try again.")
+    }
+    await TVRemoteConfigManager.shared.useHealthyGateway(selected)
+    return GatewayClient(baseURL: selected)
   }
 
   func createQRSession() async throws -> QRLoginChallenge {
@@ -356,15 +382,28 @@ struct GatewayClient {
       let build_number: String
       let os_version: String
     }
-    let id = KeychainStore.read(key: "device-id") ?? "fastcat-" + UUID().uuidString.lowercased()
+#if os(iOS)
+    let platform = "ios"
+    let deviceName = await MainActor.run {
+      let device = UIDevice.current
+      let name = device.name.trimmingCharacters(in: .whitespacesAndNewlines)
+      return name.isEmpty ? device.model : name
+    }
+    let existingID = UserDefaults.standard.string(forKey: "flutter.xboard_device_id")
+#else
+    let platform = "tvos"
+    let deviceName = "Apple TV"
+    let existingID: String? = nil
+#endif
+    let id = KeychainStore.read(key: "device-id") ?? existingID ?? "fastcat-" + UUID().uuidString.lowercased()
     KeychainStore.write(id, key: "device-id")
     let bundle = Bundle.main
     let request = Request(
       email: email,
       password: password,
       device_id: id,
-      device_name: "Apple TV",
-      platform: "tvos",
+      device_name: deviceName,
+      platform: platform,
       app_version: bundle.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0",
       build_number: bundle.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "1",
       os_version: ProcessInfo.processInfo.operatingSystemVersionString
@@ -380,7 +419,8 @@ struct GatewayClient {
           path: "/passport/auth/login",
           method: "POST",
           body: AnyEncodable(request),
-          timeout: 10
+          timeout: 10,
+          surfaceBusinessReason: platform == "ios"
         )
         guard result.authData?.isEmpty == false || result.token?.isEmpty == false else {
           throw GatewayError.server("邮箱或密码错误")
@@ -412,25 +452,36 @@ struct GatewayClient {
 
   /// Returns a locally cached subscription after authenticating and decrypting
   /// its server envelope entirely in memory.
-  static func cachedSubscription(token: String) async throws -> String? {
+  static func cachedSubscription(token: String, account: String? = nil) async throws -> String? {
     let buildConfiguration = try TVBuildConfiguration.load()
-    return try await TVSubscriptionCache.shared.read(
-      token: token,
+    if let cached = try await TVSubscriptionCache.shared.read(
+      token: subscriptionCacheIdentity(token: token, account: account),
       configuration: buildConfiguration
-    )
+    ) { return cached }
+    // Upgrade from the earlier token-scoped cache without losing first-frame nodes.
+    guard account != nil else { return nil }
+    return try await TVSubscriptionCache.shared.read(token: token, configuration: buildConfiguration)
+  }
+
+  private static func subscriptionCacheIdentity(token: String, account: String?) -> String {
+    guard let account, !account.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return token }
+    return "native-ios-account:" + account.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
   }
 
   static func clearCachedSubscriptions() async {
     await TVSubscriptionCache.shared.clearAll()
   }
 
-  static func clearCachedSubscription(token: String) async {
+  static func clearCachedSubscription(token: String, account: String? = nil) async {
     await TVSubscriptionCache.shared.clear(token: token)
+    if account != nil {
+      await TVSubscriptionCache.shared.clear(token: subscriptionCacheIdentity(token: token, account: account))
+    }
   }
 
   /// The panel returns the per-user subscription URL after authorization. The
   /// original authenticated envelope is cached; plaintext remains in memory.
-  func downloadSubscription(token: String) async throws -> String {
+  func downloadSubscription(token: String, account: String? = nil) async throws -> String {
     struct Subscription: Decodable { let subscribeURL: String?; enum CodingKeys: String, CodingKey { case subscribeURL = "subscribe_url" } }
     let info: Subscription = try await sendRequest(
       path: "/user/getSubscribe", method: "GET", body: nil, authorization: token
@@ -442,14 +493,20 @@ struct GatewayClient {
     var queryItems = components.queryItems ?? []
     queryItems.removeAll { $0.name == "flag" || $0.name == "fc_fcn3" }
     queryItems.append(URLQueryItem(name: "flag", value: buildConfiguration.subscriptionFlag))
-    #if os(tvOS) && !targetEnvironment(simulator)
+    #if (os(tvOS) || os(iOS)) && !targetEnvironment(simulator)
     // The tvOS archive builds its packet tunnel core from the same revision.
     queryItems.append(URLQueryItem(name: "fc_fcn3", value: "1"))
     #endif
     components.queryItems = queryItems
     guard let url = components.url else { throw GatewayError.server("订阅链接无效") }
     var request = URLRequest(url: url)
+    request.timeoutInterval = 20
+    #if os(iOS)
+    let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"
+    request.setValue("FastCat/v\(version)/ios", forHTTPHeaderField: "User-Agent")
+    #else
     request.setValue("FastCat 3.5.9 · Windows", forHTTPHeaderField: "User-Agent")
+    #endif
     let (data, response) = try await URLSession.shared.data(for: request)
     guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode),
           let config = String(data: data, encoding: .utf8), !config.isEmpty else {
@@ -459,8 +516,14 @@ struct GatewayClient {
       config,
       configuration: buildConfiguration
     )
+#if FASTCAT_NATIVE_IOS
+    // Do not replace the last usable cache with a valid envelope containing no nodes.
+    guard !TVSubscriptionNodes.parse(from: plaintext).isEmpty else {
+      throw GatewayError.server("订阅中没有可选节点 / No selectable servers in the subscription")
+    }
+#endif
     do {
-      try await TVSubscriptionCache.shared.write(envelope: config, token: token)
+      try await TVSubscriptionCache.shared.write(envelope: config, token: Self.subscriptionCacheIdentity(token: token, account: account))
     } catch {
       // The verified network result remains usable when local storage is full
       // or unavailable. Never include the envelope, token or URL in this log.
@@ -477,7 +540,10 @@ struct GatewayClient {
   }
 
   func fetchSubscriptionSummary(token: String) async throws -> TVSubscriptionSummary {
-    try await sendRequest(
+#if FASTCAT_NATIVE_IOS && DEBUG && targetEnvironment(simulator)
+    if token == "ui-preview" { return try NativePreviewData.decode("/user/getSubscribe") }
+#endif
+    return try await sendRequest(
       path: "/user/getSubscribe", method: "GET", body: nil, authorization: token
     )
   }
@@ -516,6 +582,125 @@ struct GatewayClient {
     return status.device_policy
   }
 
+#if os(iOS)
+  #if FASTCAT_NATIVE_IOS
+  func nativeDiagnosticRead(_ path: String, token: String) async throws -> NativeJSON {
+    try await nativeUncachedRead(path, token: token)
+  }
+  func nativeBusinessEndpointHealth(token: String) async throws -> [NativeEndpointHealth] {
+    let status = try await nativeDiagnosticRead("/user/service-status", token: token)
+    return status["backends"].rows.map { row in
+      let state = row["status"].text
+      let http = row["status_code"].text
+      return NativeEndpointHealth(
+        endpoint: row["address"].text,
+        elapsed: Int(row["latency_ms"].number ?? 0),
+        available: ["healthy", "recovering"].contains(state),
+        reason: [state, http.isEmpty ? "" : "HTTP " + http].filter { !$0.isEmpty }.joined(separator: " · ")
+      )
+    }
+  }
+  func nativeEndpointHealth(token: String) async -> [NativeEndpointHealth] {
+    let alternatives = await TVRemoteConfigManager.shared.connectivityBaseURLs()
+    let candidates = Array(([baseURL] + alternatives.filter { $0 != baseURL }).prefix(3))
+    var results: [NativeEndpointHealth] = []
+    for endpoint in candidates {
+      if Task.isCancelled { break }
+      let started = Date()
+      do {
+        let client = endpoint == baseURL ? self : GatewayClient(baseURL: endpoint)
+        let _: NativeJSON = try await client.sendRequest(path: "/user/info", method: "GET", body: nil, authorization: token, timeout: 6, surfaceBusinessReason: true)
+        results.append(.init(endpoint: endpoint.absoluteString, elapsed: Int(Date().timeIntervalSince(started) * 1000), available: true, reason: ""))
+      } catch {
+        results.append(.init(endpoint: endpoint.absoluteString, elapsed: Int(Date().timeIntervalSince(started) * 1000), available: false, reason: error.localizedDescription))
+      }
+    }
+    return results
+  }
+  func nativeSnapshot(_ path: String, token: String) async -> NativeJSON? {
+    guard NativeResponseCache.lifetime(path) > 0,
+          let data = await NativeResponseCache.shared.snapshot(owner: token, key: baseURL.absoluteString + "|" + contentLanguage + "|" + path) else { return nil }
+    return try? JSONDecoder().decode(NativeJSON.self, from: data)
+  }
+  #endif
+  func nativeRead<T: Decodable>(_ path: String, token: String) async throws -> T {
+    try Task.checkCancellation()
+#if FASTCAT_NATIVE_IOS && DEBUG && targetEnvironment(simulator)
+    if token == "ui-preview" { return try NativePreviewData.decode(path) }
+#endif
+#if FASTCAT_NATIVE_IOS
+    let key = baseURL.absoluteString + "|" + contentLanguage + "|" + path
+    let data = try await NativeResponseCache.shared.read(owner: token, key: key, lifetime: NativeResponseCache.lifetime(path)) {
+      let value: NativeJSON = try await self.nativeUncachedRead(path, token: token)
+      return try JSONEncoder().encode(value)
+    }
+    return try JSONDecoder().decode(T.self, from: data)
+#else
+    return try await nativeUncachedRead(path, token: token)
+#endif
+  }
+  private func nativeUncachedRead<T: Decodable>(_ path: String, token: String) async throws -> T {
+    // These legacy GET endpoints mutate state and must never be replayed.
+    let canReplay = !path.hasPrefix("/user/invite/save") && !path.hasPrefix("/user/resetSecurity")
+    let candidates = canReplay ? await TVRemoteConfigManager.shared.connectivityBaseURLs().filter { $0 != baseURL } : []
+    let endpoints = Array(([baseURL] + candidates).prefix(3))
+    for (index, endpoint) in endpoints.enumerated() {
+      try Task.checkCancellation()
+      do {
+        let client = endpoint == baseURL ? self : GatewayClient(baseURL: endpoint)
+        let value: T = try await client.sendRequest(path: path, method: "GET", body: nil, authorization: token, timeout: 8, surfaceBusinessReason: true)
+        if endpoint != baseURL { await TVRemoteConfigManager.shared.useHealthyGateway(endpoint) }
+        return value
+      } catch where index < endpoints.count - 1 && Self.isRetryableLoginFailure(error) { continue }
+    }
+    throw GatewayError.invalidResponse
+  }
+  func nativeMutation<Body: Encodable>(_ path: String, method: String = "POST", body: Body, token: String) async throws {
+#if FASTCAT_NATIVE_IOS && DEBUG && targetEnvironment(simulator)
+    if token == "ui-preview" { throw GatewayError.server("布局预览不会提交操作 / No submissions in layout preview") }
+#endif
+    try await sendVoidRequest(path: path, method: method, body: AnyEncodable(body), authorization: token, requireAcknowledgement: true, surfaceBusinessReason: true)
+#if FASTCAT_NATIVE_IOS
+    await NativeResponseCache.shared.invalidate()
+#endif
+  }
+  #if FASTCAT_NATIVE_IOS
+  func nativeRedeemGiftCard(code: String, token: String) async throws {
+    #if DEBUG && targetEnvironment(simulator)
+    if token == "ui-preview" { throw GatewayError.server("布局预览不会提交操作 / No submissions in layout preview") }
+    #endif
+    let response: NativeJSON = try await sendRequest(path: "/user/redeemgiftcard", method: "POST",
+      body: AnyEncodable(["giftcard": code.trimmingCharacters(in: .whitespacesAndNewlines)]), authorization: token,
+      surfaceBusinessReason: true, unwrapData: false)
+    let data = response["data"]
+    let failed: Bool
+    if case .boolean(false) = data { failed = true } else { failed = data.isNull }
+    guard !failed else { throw GatewayError.server(response["message"].text.isEmpty ? "礼品卡兑换失败 / Gift card redemption failed" : response["message"].text) }
+    await NativeResponseCache.shared.invalidate()
+  }
+  #endif
+
+  func nativeWrite<T: Decodable, Body: Encodable>(_ path: String, body: Body, token: String) async throws -> T {
+#if FASTCAT_NATIVE_IOS && DEBUG && targetEnvironment(simulator)
+    if token == "ui-preview" {
+      guard path == "/user/order/preview" else { throw GatewayError.server("布局预览不会提交操作 / No submissions in layout preview") }
+      return try NativePreviewData.decode(path)
+    }
+#endif
+    let value: T = try await sendRequest(path: path, method: "POST", body: AnyEncodable(body), authorization: token, surfaceBusinessReason: true)
+#if FASTCAT_NATIVE_IOS
+    if path != "/user/order/preview" { await NativeResponseCache.shared.invalidate() }
+#endif
+    return value
+  }
+  func nativeCheckout<T: Decodable>(body: [String: String], token: String) async throws -> T {
+#if FASTCAT_NATIVE_IOS && DEBUG && targetEnvironment(simulator)
+    if token == "ui-preview" { throw GatewayError.server("No submissions in layout preview") }
+#endif
+    return try await sendRequest(path: "/user/order/checkout", method: "POST", body: AnyEncodable(body), authorization: token, surfaceBusinessReason: true, unwrapData: false)
+  }
+#endif
+
   private func send<T: Decodable>(path: String) async throws -> T {
     try await sendRequest(path: path, method: "GET", body: nil)
   }
@@ -524,7 +709,7 @@ struct GatewayClient {
     try await sendRequest(path: path, method: method, body: AnyEncodable(body))
   }
 
-  private func sendRequest<T: Decodable>(path: String, method: String, body: AnyEncodable?, authorization: String? = nil, timeout: TimeInterval = 20) async throws -> T {
+  private func sendRequest<T: Decodable>(path: String, method: String, body: AnyEncodable?, authorization: String? = nil, timeout: TimeInterval = 20, surfaceBusinessReason: Bool = false, unwrapData: Bool = true) async throws -> T {
     var request = URLRequest(
       url: try endpointURL(path),
       cachePolicy: .reloadIgnoringLocalCacheData,
@@ -546,10 +731,12 @@ struct GatewayClient {
     if let failure = Self.authorizationFailure(status: http.statusCode, data: data, authorization: authorization) {
       throw failure
     }
+    if surfaceBusinessReason, !(200..<300).contains(http.statusCode), ![408, 429, 502, 503, 504].contains(http.statusCode), let reason = Self.businessReason(data) { throw GatewayError.server(reason) }
     if http.statusCode >= 500 || http.statusCode == 408 || http.statusCode == 429 {
       throw GatewayError.temporarilyUnavailable(http.statusCode)
     }
     guard (200..<300).contains(http.statusCode) else { throw GatewayError.server("服务暂时不可用（\(http.statusCode)）") }
+    if !unwrapData { return try JSONDecoder().decode(T.self, from: data) }
     let envelope = try JSONDecoder().decode(APIEnvelope<T>.self, from: data)
     guard let value = envelope.data else { throw GatewayError.server(envelope.message ?? "请求失败") }
     return value
@@ -578,7 +765,7 @@ struct GatewayClient {
     }
   }
 
-  private func sendVoidRequest(path: String, method: String, body: AnyEncodable? = nil, authorization: String? = nil, requireAcknowledgement: Bool = false, timeout: TimeInterval = 20) async throws {
+  private func sendVoidRequest(path: String, method: String, body: AnyEncodable? = nil, authorization: String? = nil, requireAcknowledgement: Bool = false, timeout: TimeInterval = 20, surfaceBusinessReason: Bool = false) async throws {
     var request = URLRequest(
       url: try endpointURL(path),
       cachePolicy: .reloadIgnoringLocalCacheData,
@@ -600,6 +787,7 @@ struct GatewayClient {
     if let failure = Self.authorizationFailure(status: http.statusCode, data: data, authorization: authorization) {
       throw failure
     }
+    if surfaceBusinessReason, !(200..<300).contains(http.statusCode), let reason = Self.businessReason(data) { throw GatewayError.server(reason) }
     if requireAcknowledgement, path == "/user/newPeriod", [409, 422].contains(http.statusCode),
        let body = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
        let code = body["error_code"] as? String {
@@ -647,6 +835,12 @@ struct GatewayClient {
         throw GatewayError.invalidResponse
       }
     }
+  }
+
+  private static func businessReason(_ data: Data) -> String? {
+    guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any], let raw = (object["message"] ?? object["msg"]) as? String else { return nil }
+    let value = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+    return value.isEmpty ? nil : String(value.prefix(512))
   }
 
   private static func authorizationFailure(status: Int, data: Data, authorization: String?) -> GatewayError? {
@@ -864,4 +1058,74 @@ private struct AnyEncodable: Encodable {
   private let encodeBody: (Encoder) throws -> Void
   init(_ value: some Encodable) { encodeBody = value.encode }
   func encode(to encoder: Encoder) throws { try encodeBody(encoder) }
+}
+
+#if FASTCAT_NATIVE_IOS
+/// Persisted announcement snapshots, isolated by account/language; no auth token is stored.
+actor NativeNoticeRepository {
+  static let shared = NativeNoticeRepository()
+  private struct Item: Codable {
+    let id: Int
+    let title: String
+    let content: String
+    let visible: Bool
+    let date: TimeInterval?
+    init(_ value: TVNotice) {
+      id = value.id; title = value.title; content = value.content
+      visible = value.isVisible; date = value.createdAt
+    }
+    var notice: TVNotice { TVNotice(id: id, title: title, content: content, isVisible: visible, createdAt: date) }
+  }
+  private struct Snapshot: Codable { let items: [Item]; let fetchedAt: Date }
+  private var pending: [String: Task<[TVNotice], Error>] = [:]
+  private func key(_ scope: String) -> String {
+    "native.notice.snapshot.v1." + Data(scope.utf8).base64EncodedString()
+  }
+  private func snapshot(_ scope: String) -> Snapshot? {
+    guard let data = UserDefaults.standard.data(forKey: key(scope)) else { return nil }
+    return try? JSONDecoder().decode(Snapshot.self, from: data)
+  }
+  func cached(scope: String) -> [TVNotice]? { snapshot(scope)?.items.map(\.notice) }
+  func fetch(client: GatewayClient, token: String, scope: String, force: Bool = false) async throws -> [TVNotice] {
+    if !force, let saved = snapshot(scope), (0..<300).contains(Date().timeIntervalSince(saved.fetchedAt)) {
+      return saved.items.map(\.notice)
+    }
+    let requestKey = scope + "|" + token
+    if let task = pending[requestKey] { return try await task.value }
+    let task = Task { try await client.fetchNotices(token: token) }
+    pending[requestKey] = task
+    defer { pending[requestKey] = nil }
+    let values = try await task.value
+    let saved = Snapshot(items: values.map(Item.init), fetchedAt: Date())
+    if let data = try? JSONEncoder().encode(saved) { UserDefaults.standard.set(data, forKey: key(scope)) }
+    return values
+  }
+}
+
+#endif
+
+/// Verification is shared by startup, QR and password login, never by token-bearing reads.
+private actor TVLoginGatewayVerification {
+  static let shared = TVLoginGatewayVerification()
+  private var verified: (url: URL, date: Date)?
+  private var jobs: [String: Task<URL, Error>] = [:]
+  func resolve(candidates: [URL], probe: @escaping @Sendable (URL) async throws -> Void) async throws -> URL {
+    if let verified, candidates.contains(verified.url), (0..<60).contains(Date().timeIntervalSince(verified.date)) { return verified.url }
+    let key = candidates.map(\.absoluteString).joined(separator: "|")
+    if let task = jobs[key] { return try await task.value }
+    let task = Task<URL, Error> {
+      for candidate in candidates.prefix(3) {
+        try Task.checkCancellation()
+        do { try await probe(candidate); return candidate }
+        catch is CancellationError { throw CancellationError() }
+        catch { continue }
+      }
+      throw GatewayClient.GatewayError.server("登录服务暂时不可用，请检查网络后重试 / Sign-in service unavailable. Check your network and retry.")
+    }
+    jobs[key] = task
+    defer { jobs[key] = nil }
+    let url = try await task.value
+    verified = (url, Date())
+    return url
+  }
 }

@@ -351,6 +351,12 @@ class RemoteConfigManager {
     }
   }
 
+  /// Restores only re-authenticated, complete, unexpired signed envelopes.
+  Future<ConfigResult<Map<String, dynamic>>?> cachedUsableConfig(
+    bool Function(Map<String, dynamic>) isUsable,
+  ) =>
+      _loadBestCachedConfig(isUsable);
+
   Future<ConfigResult<Map<String, dynamic>>> _fetchUsable(
     bool Function(Map<String, dynamic>) isUsable,
   ) async {

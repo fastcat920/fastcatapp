@@ -553,7 +553,7 @@ struct TVLoginView: View {
     errorMessage = nil
     Task {
       do {
-        let client = try await GatewayClient.configured()
+        let client = try await GatewayClient.configured(verifyGateway: true)
         let result = try await client.login(email: normalizedEmail, password: password)
         guard let token = result.authData ?? result.token, !token.isEmpty else {
           throw GatewayClient.GatewayError.server(tvText("登录失败，请重试", "Sign in failed. Try again.", language: language))
@@ -585,7 +585,7 @@ struct TVLoginView: View {
     errorMessage = nil
     Task {
       do {
-        try await GatewayClient.configured().sendEmailVerification(to: normalizedEmail)
+        try await GatewayClient.configured(verifyGateway: true).sendEmailVerification(to: normalizedEmail)
         await MainActor.run {
           isSendingCode = false
           successMessage = tvText("验证码已发送", "Verification code sent", language: language)
@@ -614,7 +614,7 @@ struct TVLoginView: View {
     errorMessage = nil
     Task {
       do {
-        let client = try await GatewayClient.configured()
+        let client = try await GatewayClient.configured(verifyGateway: true)
         if isReset {
           try await client.resetPassword(email: normalizedEmail, password: password, emailCode: emailCode)
         } else {
@@ -639,7 +639,7 @@ struct TVLoginView: View {
 
   @MainActor
   private func loadGuestConfig() async {
-    do { guestConfig = try await GatewayClient.configured().fetchGuestConfig() }
+    do { guestConfig = try await GatewayClient.configured(verifyGateway: true).fetchGuestConfig() }
     catch { guestConfig = TVGuestConfig(requiresEmailVerification: false, requiresInviteCode: false) }
   }
 

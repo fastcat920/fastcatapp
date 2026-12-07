@@ -77,9 +77,11 @@ class FCboardInitializationNotifier extends StateNotifier<InitializationState> {
   /// - SDK 初始化
   ///
   /// 如果已经初始化完成，会直接返回（幂等性）
-  Future<void> initialize() async {
+  Future<void> initialize() => _initialize();
+
+  Future<void> _initialize({bool forceRefresh = false}) async {
     // 如果已经就绪，跳过初始化
-    if (state.isReady) {
+    if (state.isReady && !forceRefresh) {
       _logger.info('[Initialization] ✅ 已初始化，跳过重复执行');
       return;
     }
@@ -90,7 +92,7 @@ class FCboardInitializationNotifier extends StateNotifier<InitializationState> {
       return inFlight;
     }
 
-    final future = _runInitialization();
+    final future = _runInitialization(forceRefresh: forceRefresh);
     _initializationFuture = future;
     try {
       await future;
@@ -101,7 +103,7 @@ class FCboardInitializationNotifier extends StateNotifier<InitializationState> {
     }
   }
 
-  Future<void> _runInitialization() async {
+  Future<void> _runInitialization({bool forceRefresh = false}) async {
     try {
       _logger.info('[Initialization] 🚀 开始初始化流程');
       state = state.copyWith(
@@ -123,7 +125,7 @@ class FCboardInitializationNotifier extends StateNotifier<InitializationState> {
       final previousDomains = FCboardConfig.allPanelUrls.toSet();
 
       try {
-        await sdkConfigurationBootstrap.ensureReady(forceRefresh: true);
+        await sdkConfigurationBootstrap.ensureReady(forceRefresh: forceRefresh);
         _logger.info(
             '[Initialization] 远程配置加载完成，面板数: ${FCboardConfig.allPanelUrls.length}');
       } catch (e) {
@@ -161,13 +163,22 @@ class FCboardInitializationNotifier extends StateNotifier<InitializationState> {
       // ========== 步骤 1.5: 启动网关运行时配置 ==========
       final gatewayRuntime = GatewayRuntimeService.instance;
       await gatewayRuntime.bootstrapFromCurrentConfig();
-      final verifiedGateway =
-          await gatewayRuntime.verifyAndActivateBestCandidate(
+      var verifiedGateway = await gatewayRuntime.verifyAndActivateBestCandidate(
         userAgent: globalState.ua,
         // New launches re-check the fixed gateway_urls priority so a recovered
         // primary can be selected without switching gateways mid-session.
         preferCurrent: false,
       );
+      if (verifiedGateway == null && !forceRefresh) {
+        // Cached routes may have been retired. Fetch signed replacements once
+        // before asking the user to retry; never activate an unprobed endpoint.
+        await sdkConfigurationBootstrap.ensureReady(forceRefresh: true);
+        await gatewayRuntime.bootstrapFromCurrentConfig();
+        verifiedGateway = await gatewayRuntime.verifyAndActivateBestCandidate(
+          userAgent: globalState.ua,
+          preferCurrent: false,
+        );
+      }
       if (verifiedGateway == null) {
         final msg = appLocalizations.fcboardGatewayUnavailable;
         await _writeDiagnosticFile(msg);
@@ -239,6 +250,15 @@ class FCboardInitializationNotifier extends StateNotifier<InitializationState> {
         currentStepDescription: appLocalizations.fcboardInitReady,
         errorMessage: null,
       );
+      // Gateway verification and SDK readiness are already complete. Refresh
+      // signed configuration without holding the login screen in loading state.
+      if (!forceRefresh && !FCboardConfig.remoteConfigConfirmed) {
+        unawaited(sdkConfigurationBootstrap
+            .ensureReady(forceRefresh: true)
+            .catchError((Object error) {
+          _logger.warning('[Initialization] 后台配置刷新失败，保留已验证启动配置');
+        }));
+      }
     } catch (e, stackTrace) {
       _logger.error('[Initialization] ❌ 初始化失败', e, stackTrace);
 
@@ -283,8 +303,8 @@ class FCboardInitializationNotifier extends StateNotifier<InitializationState> {
     ref.invalidate(fcboardSdkProvider);
     _logger.info('[Initialization] 🗑️ 已清除 fcboardSdkProvider 缓存');
 
-    // 重新初始化
-    await initialize();
+    // Explicit retry must bypass the cache-first startup fast path.
+    await _initialize(forceRefresh: true);
   }
 
   /// 重置为初始状态
@@ -359,8 +379,7 @@ class FCboardInitializationNotifier extends StateNotifier<InitializationState> {
       sourceTag: 'startup_success',
     );
     if (saveResult.dataOrNull == true) {
-      _logger.info(
-          '[Initialization] 已写入 API 启动缓存: $usableDomain ($apiPrefix)');
+      _logger.info('[Initialization] 已写入 API 启动缓存: $usableDomain ($apiPrefix)');
     } else {
       _logger.warning('[Initialization] 写入 API 启动缓存失败');
     }

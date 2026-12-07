@@ -58,11 +58,35 @@ struct RemoteConfigTests {
     catch {}
   }
 
+  actor StartupGate {
+    var open = false
+    func release() { open = true }
+    func wait() async throws {
+      while !open { try await Task.sleep(nanoseconds: 1_000_000) }
+    }
+  }
+
   static func main() async throws {
     let suite = "fastcat-remote-tests-\(UUID().uuidString)"
     let defaults = UserDefaults(suiteName: suite)!
     defer { defaults.removePersistentDomain(forName: suite) }
     let one = try wire("1"), two = try wire("2"), three = try wire("3")
+    // A valid snapshot restores before remote fetching can finish, then updates.
+    let fastDefaults = UserDefaults(suiteName: suite + "-startup")!
+    defer { fastDefaults.removePersistentDomain(forName: suite + "-startup") }
+    try seed(["current": record(one)], fastDefaults)
+    let gate = StartupGate()
+    let startup = manager(fastDefaults, sources: [TVConfigSource(normal)]) { _ in
+      try await gate.wait(); return three
+    }
+    let restored = try await startup.startupConfiguration()
+    precondition(restored["config_version"] as? String == "1")
+    await gate.release()
+    let updated = try await startup.remoteConfig(forceRefresh: true)
+    precondition(updated["config_version"] as? String == "3")
+    try seed(["current": record(one, days: 31)], fastDefaults)
+    do { _ = try await manager(fastDefaults).startupConfiguration(); fatalError("Expired startup cache accepted") } catch {}
+
     let sources = [TVConfigSource(normal), TVConfigSource(backup), TVConfigSource(emergency, emergency: true)]
     let requests = ConfigRequests()
     let parallel = manager(defaults, sources: sources) { url in

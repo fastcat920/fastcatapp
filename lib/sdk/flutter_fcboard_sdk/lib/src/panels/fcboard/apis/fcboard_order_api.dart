@@ -10,14 +10,16 @@ class FCboardOrderApi {
 
   FCboardOrderApi(this._httpService);
 
-  Future<OrderResponse> fetchUserOrders({int page = 1, int pageSize = 30}) async {
+  Future<OrderResponse> fetchUserOrders(
+      {int page = 1, int pageSize = 30}) async {
     try {
-      final params = '?page=$page&pageSize=$pageSize';
+      final params = '?paginate=1&page=$page&pageSize=$pageSize';
       final result = await _httpService.getRequest('/user/order/fetch$params');
       final response = _parseOrderResponse(result);
       if (response.data.isEmpty) {
         // ignore: avoid_print
-        print('[fastcat][FCboardOrderApi] fetchUserOrders: 解析后订单列表为空。'
+        print(
+          '[fastcat][FCboardOrderApi] fetchUserOrders: 解析后订单列表为空。'
           ' raw data 类型: ${result['data']?.runtimeType}',
         );
       }
@@ -50,14 +52,12 @@ class FCboardOrderApi {
     } else {
       // ── 兜底：data 不是 List/Map，尝试从其他 key 提取 ──
       final altKeys = ['orders', 'list', 'items'];
-      rawOrders = altKeys
-          .map((k) => result[k])
-          .whereType<List>()
-          .firstOrNull ??
+      rawOrders = altKeys.map((k) => result[k]).whereType<List>().firstOrNull ??
           const [];
 
       // ignore: avoid_print
-        print('[fastcat][FCboardOrderApi] _parseOrderResponse: data 字段类型异常'
+      print(
+        '[fastcat][FCboardOrderApi] _parseOrderResponse: data 字段类型异常'
         ' (${dataField.runtimeType})，'
         'rawOrders 从 altKeys 提取: ${rawOrders.length} 条。'
         ' result keys: ${result.keys}',

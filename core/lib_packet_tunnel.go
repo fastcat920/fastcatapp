@@ -44,7 +44,15 @@ func ClashCore_init_probe(homeDir *C.char, configYaml *C.char) C.int {
 	return initIOSCore(homeDir, configYaml, true)
 }
 
+var iosInitializationError string
+
+//export ClashCore_initialization_error
+func ClashCore_initialization_error() *C.char {
+	return C.CString(iosInitializationError)
+}
+
 func initIOSCore(homeDir *C.char, configYaml *C.char, probe bool) C.int {
+	iosInitializationError = ""
 	started := time.Now()
 	log.Printf("[IOSCore] initialization begin probe=%v", probe)
 	defer func() { log.Printf("[IOSCore] initialization returned after %s", time.Since(started)) }()
@@ -115,6 +123,7 @@ func initIOSCore(homeDir *C.char, configYaml *C.char, probe bool) C.int {
 		SelectedMap: map[string]string{},
 	}
 	if err := setupConfig(params); err != nil {
+		iosInitializationError = err.Error()
 		log.Printf("[IOSCore] configuration initialization failed: %v", err)
 		return 3
 	}

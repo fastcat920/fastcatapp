@@ -129,6 +129,28 @@ class FCboardConfigAccessor {
     return _currentConfig;
   }
 
+  Future<bool> restoreSignedSnapshot() async {
+    final result = await _remoteManager.cachedUsableConfig((data) {
+      try {
+        final extracted = _parser.extractConfigFromRemoteResult(data);
+        if (extracted == null || !_hasCompleteRuntimeRoute(extracted)) {
+          return false;
+        }
+        _parser.parseFromJson(extracted);
+        return true;
+      } catch (_) {
+        return false;
+      }
+    });
+    if (result?.data == null) return false;
+    final data = _parser.extractConfigFromRemoteResult(result!.data!);
+    if (data == null) return false;
+    remoteConfirmed = false;
+    usingStaleCache = result.isStale;
+    await _processConfigData(data, result.source);
+    return true;
+  }
+
   /// 刷新配置（纯远程实时获取）
   Future<void> refreshConfiguration() async {
     remoteConfirmed = false;
@@ -163,7 +185,10 @@ class FCboardConfigAccessor {
     } catch (e) {
       remoteConfirmed = false;
       _lastError = 'Configuration refresh failed: $e';
-      await _updateState(ConfigAccessorState.error);
+      // A failed background refresh must not blank an accepted signed snapshot.
+      await _updateState(_currentConfig == null
+          ? ConfigAccessorState.error
+          : ConfigAccessorState.ready);
       _logger.error('Configuration refresh failed', e);
       rethrow;
     }

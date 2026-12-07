@@ -25,6 +25,7 @@ actor TVRemoteConfigManager {
   func connectivityBaseURLs() -> [URL] {
     [URL(string: "https://qr-test.invalid/api/v1")!, URL(string: "https://backup-test.invalid/api/v1")!]
   }
+  func refreshGatewayCandidates() async throws -> [URL] { connectivityBaseURLs() }
   func useHealthyGateway(_ url: URL) { selectedGateway = url }
 }
 
@@ -42,6 +43,8 @@ final class QRMockAPI: URLProtocol {
   static var requests: [URLRequest] = []
   static var body = "{}"
   static var primaryLoginStatus = 200
+  static var primaryHealthStatus = 200
+  static var backupHealthStatus = 200
   override class func canInit(with request: URLRequest) -> Bool { true }
   override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
   override func startLoading() {
@@ -49,7 +52,8 @@ final class QRMockAPI: URLProtocol {
     precondition(host == "qr-test.invalid" || host == "backup-test.invalid", "No external requests")
     Self.requests.append(request)
     let isPrimaryLogin = host == "qr-test.invalid" && request.url?.path.hasSuffix("/passport/auth/login") == true
-    let status = isPrimaryLogin ? Self.primaryLoginStatus : 200
+    let health = request.url?.path.hasSuffix("/guest/comm/config") == true
+    let status = health ? (host == "qr-test.invalid" ? Self.primaryHealthStatus : Self.backupHealthStatus) : (isPrimaryLogin ? Self.primaryLoginStatus : 200)
     let response = HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: nil)!
     client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
     client?.urlProtocol(self, didLoad: Data(Self.body.utf8))
@@ -199,6 +203,18 @@ struct TVQRLoginTests {
       preconditionFailure("Expected login rejection")
     } catch GatewayClient.GatewayError.unauthorized {}
     precondition(QRMockAPI.requests.count == beforeRejectedLogin + 1)
+    QRMockAPI.body = "{\"data\":{}}"
+    QRMockAPI.primaryHealthStatus = 503; QRMockAPI.backupHealthStatus = 503
+    do { _ = try await GatewayClient.configured(verifyGateway: true); fatalError("Unverified gateway accepted") } catch {}
+    QRMockAPI.backupHealthStatus = 200
+    let start = QRMockAPI.requests.count
+    async let startup = GatewayClient.configured(verifyGateway: true)
+    async let loginPreparation = GatewayClient.configured(verifyGateway: true)
+    _ = try await (startup, loginPreparation)
+    precondition(QRMockAPI.requests.count == start + 2, "Gateway probes must coalesce")
+    precondition(QRMockAPI.requests.suffix(2).allSatisfy { $0.value(forHTTPHeaderField: "Authorization") == nil })
+    _ = try await GatewayClient.configured(verifyGateway: true)
+    precondition(QRMockAPI.requests.count == start + 2, "Fresh gateway verification must be reused")
     print("PASS: QR legacy negotiation, generation isolation, expired refresh, failed cancel, sequential retry, ACK ordering and bounded HTTP bridge")
   }
 }

@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleDevelopmentRegion</key><string>$(DEVELOPMENT_LANGUAGE)</string>
+    <key>CFBundleDisplayName</key><string>FastCat</string>
+    <key>CFBundleExecutable</key><string>$(EXECUTABLE_NAME)</string>
+    <key>CFBundleIdentifier</key><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+    <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+    <key>CFBundleName</key><string>FastCat</string>
+    <key>CFBundlePackageType</key><string>APPL</string>
+    <key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
+    <key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
+    <key>UILaunchScreen</key><dict/>
+    <key>UIAppFonts</key><array><string>FlutterUI/MaterialIcons-Regular.otf</string></array>
+    <key>NSCameraUsageDescription</key><string>扫描快猫登录二维码，为你的电脑或电视授权登录。</string>
+    <key>UISupportedInterfaceOrientations</key>
+    <array><string>UIInterfaceOrientationPortrait</string></array>
+    <key>UISupportedInterfaceOrientations~ipad</key>
+    <array>
+        <string>UIInterfaceOrientationPortrait</string>
+        <string>UIInterfaceOrientationPortraitUpsideDown</string>
+        <string>UIInterfaceOrientationLandscapeLeft</string>
+        <string>UIInterfaceOrientationLandscapeRight</string>
+    </array>
+    <key>AppGroupIdentifier</key><string>$(APP_GROUP_ID)</string>
+    <key>FastCatXORKey</key><string>$(XOR_KEY)</string>
+    <key>FastCatRemoteConfigPublicKey</key><string>$(REMOTE_CONFIG_PUBLIC_KEY)</string>
+    <key>FastCatKeyCurrentID</key><string>$(FASTCAT_KEY_CURRENT_ID)</string>
+    <key>FastCatKeyCurrent</key><string>$(FASTCAT_KEY_CURRENT)</string>
+    <key>FastCatKeyNextID</key><string>$(FASTCAT_KEY_NEXT_ID)</string>
+    <key>FastCatKeyNext</key><string>$(FASTCAT_KEY_NEXT)</string>
+    <key>FastCatSubscriptionFlag</key><string>$(FASTCAT_SUBSCRIPTION_FLAG)</string>
+    <key>FastCatRequireEncryption</key><string>$(FASTCAT_REQUIRE_ENCRYPTION)</string>
+    <key>NSAppTransportSecurity</key>
+    <dict><key>NSAllowsArbitraryLoads</key><true/></dict>
+</dict>
+</plist>

@@ -35,6 +35,12 @@ private let kAppGroupId: String = {
 /// The bridging header PacketTunnel-Bridging-Header.h exposes
 /// the C API from libclash.a.
 class PacketTunnelProvider: NEPacketTunnelProvider {
+  private func recordLifecycle(_ event: String) {
+    guard let defaults = UserDefaults(suiteName: kAppGroupId) else { return }
+    var rows = defaults.stringArray(forKey: "fastcat.native.tunnel-events") ?? []
+    rows.append(ISO8601DateFormatter().string(from: Date()) + " " + event)
+    defaults.set(Array(rows.suffix(200)), forKey: "fastcat.native.tunnel-events")
+  }
   private let upstreamQueue = DispatchQueue(label: "fastcat.upstream-path")
   private var upstreamMonitor: NWPathMonitor?
   private var upstreamGeneration = UUID()
@@ -220,6 +226,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     startMemoryDiagnostics()
     sampleMemory("start.begin")
     NSLog("[PacketTunnel] startTunnel called")
+    recordLifecycle("Tunnel start requested")
     // The main app supplies the decoded profile only for this tunnel start.
     // Do not restore YAML from the shared container or VPN preferences: those
     // locations persist beyond the active session and expose node metadata.
@@ -251,12 +258,20 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     sampleMemory("core.init.after")
     guard initResult == 0 else {
       NSLog("[PacketTunnel] ERROR: ClashCore_init failed with code %d", initResult)
+      recordLifecycle("Core initialization failed: \(initResult)")
+      var detail = ""
+      #if os(iOS)
+      let detailPointer = ClashCore_initialization_error()
+      detail = detailPointer.map { String(cString: $0) } ?? ""
+      if let detailPointer { ClashCore_free(detailPointer) }
+      #endif
       ClashCore_shutdown()
-      let message = initResult == 6 ? "Bundled routing databases are missing or empty" : initResult == 5 ? "Saved proxy selection is unavailable; select a valid node" : "ClashCore_init failed: \(initResult)"
+      let message = !detail.isEmpty ? detail : initResult == 6 ? "Bundled routing databases are missing or empty" : initResult == 5 ? "Saved proxy selection is unavailable; select a valid node" : "ClashCore_init failed: \(initResult)"
       completionHandler(makeError(message))
       return
     }
     NSLog("[PacketTunnel] ClashCore_init succeeded")
+    recordLifecycle("Core initialized")
     guard startPacketForwarding() else {
       ClashCore_shutdown()
       completionHandler(makeError("Unable to start VPN packet stack"))
@@ -333,7 +348,10 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     let assets = resources.appendingPathComponent("GeoData")
     #else
     let app = Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent()
-    let assets = app.appendingPathComponent("Frameworks/App.framework/flutter_assets/assets/data")
+    let nativeAssets = app.appendingPathComponent("data", isDirectory: true)
+    let assets = files.fileExists(atPath: nativeAssets.path)
+      ? nativeAssets
+      : app.appendingPathComponent("Frameworks/App.framework/flutter_assets/assets/data")
     #endif
     try files.createDirectory(at: home, withIntermediateDirectories: true)
     let mapping = ["GeoIP.dat": "GeoIP.dat", "GeoSite.dat": "GeoSite.dat",
@@ -359,6 +377,7 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     completionHandler: @escaping () -> Void
   ) {
     NSLog("[PacketTunnel] stopTunnel reason=%ld", reason.rawValue)
+    recordLifecycle("Tunnel stopped: \(reason.rawValue)")
     upstreamQueue.sync {
       upstreamGeneration=UUID()
       upstreamMonitor?.cancel();upstreamMonitor=nil;upstreamIndex=0

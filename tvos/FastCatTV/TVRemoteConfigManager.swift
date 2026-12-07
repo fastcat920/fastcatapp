@@ -70,6 +70,7 @@ actor TVRemoteConfigManager {
   private var refreshID = UUID()
   private var resolvedSelection: TVRemoteSelection?
   private var checkedAt: Date?
+  private var backgroundAttemptAt: Date?
   private(set) var remoteConfirmed = false
   private(set) var usingStaleCache = false
 
@@ -125,7 +126,7 @@ actor TVRemoteConfigManager {
   }
 
   func apiBaseURL() async throws -> URL {
-    if let json = try? await remoteConfig(), let url = apiBaseURL(from: json) {
+    if let json = try? await startupConfiguration(), let url = apiBaseURL(from: json) {
       if let active = resolvedBaseURL, apiBaseURLs(from: json).contains(active) { return active }
       resolvedBaseURL = url
       return url
@@ -157,17 +158,44 @@ actor TVRemoteConfigManager {
     return result
   }
 
+  func refreshGatewayCandidates() async throws -> [URL] {
+    _ = try await remoteConfig(forceRefresh: true)
+    return connectivityBaseURLs()
+  }
+
   func useHealthyGateway(_ url: URL) {
     guard connectivityBaseURLs().contains(url) else { return }
     resolvedBaseURL = url
   }
 
-  func availableTVUpdate(language: TVLanguage) async -> TVUpdateInfo? {
+  func supportConfiguration() async -> (baseURL: URL, appKey: String)? {
+    func valid(_ values: [String: String]) -> (baseURL: URL, appKey: String)? {
+      guard let raw = values["base_url"], let url = URL(string: raw), ["https", "http"].contains(url.scheme ?? ""), url.host != nil, url.user == nil, url.password == nil, let key = values["app_key"], !key.isEmpty else { return nil }
+      return (url, key)
+    }
+    if let json = try? await remoteConfig(), let contact = json["contact"] as? [String: Any], let support = contact["fastcat_support"] as? [String: Any], let result = valid(support.compactMapValues { $0 as? String }) { return result }
+    guard let url = Bundle.main.url(forResource: "config", withExtension: "yaml"), let yaml = try? String(contentsOf: url, encoding: .utf8) else { return nil }
+    var inContact = false, inSupport = false, values: [String: String] = [:]
+    for line in yaml.components(separatedBy: .newlines) {
+      let trimmed = line.trimmingCharacters(in: .whitespaces)
+      if trimmed.isEmpty || trimmed.hasPrefix("#") { continue }
+      if !line.hasPrefix(" ") { inContact = trimmed == "contact_fallback:"; inSupport = false; continue }
+      guard inContact else { continue }
+      let indent = line.prefix(while: { $0 == " " }).count
+      if indent == 2 { inSupport = trimmed == "fastcat_support:"; continue }
+      guard inSupport, indent >= 4 else { continue }
+      let pair = trimmed.split(separator: ":", maxSplits: 1).map(String.init)
+      if pair.count == 2 { values[pair[0]] = pair[1].trimmingCharacters(in: .whitespaces).trimmingCharacters(in: CharacterSet(charactersIn: "\"'")) }
+    }
+    return valid(values)
+  }
+
+  func availableTVUpdate(language: TVLanguage, platformName: String = "tvos") async -> TVUpdateInfo? {
     guard let json = try? await remoteConfig(),
           let update = json["update"] as? [String: Any] else { return nil }
 
     guard let platforms = update["platforms"] as? [String: Any],
-          let platform = platforms["tvos"] as? [String: Any],
+          let platform = platforms[platformName] as? [String: Any],
           platform["enabled"] as? Bool != false else { return nil }
     let latest = cleanString(platform["latest_version"])
     let current = cleanString(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString"))
@@ -213,6 +241,30 @@ actor TVRemoteConfigManager {
   func refresh() async throws -> Bool {
     _ = try await remoteConfig(forceRefresh: true)
     return remoteConfirmed
+  }
+
+  /// Signed cache restores the UI; remote revalidation must not block startup.
+  func startupConfiguration(forceRefresh: Bool = false) async throws -> [String: Any] {
+    if forceRefresh { return try await remoteConfig(forceRefresh: true) }
+    if let record = resolvedSelection, validAge(record.verifiedAt), let resolvedConfig {
+      let lastAttempt = backgroundAttemptAt ?? checkedAt
+      if inFlight == nil, lastAttempt.map({ !(0..<300).contains(now().timeIntervalSince($0)) }) ?? true {
+        backgroundAttemptAt = now()
+        Task { _ = try? await self.remoteConfig(forceRefresh: true) }
+      }
+      return resolvedConfig
+    }
+    if let record = loadCache() {
+      let json = try decode(record.raw)
+      resolvedSelection = record; resolvedConfig = json; checkedAt = now()
+      remoteConfirmed = false
+      usingStaleCache = now().timeIntervalSince(record.verifiedAt) > Self.freshAge
+      TVLatencyDisplaySettings.apply(from: json)
+      backgroundAttemptAt = now()
+      Task { _ = try? await self.remoteConfig(forceRefresh: true) }
+      return json
+    }
+    return try await remoteConfig()
   }
 
   func remoteConfig(forceRefresh: Bool = false) async throws -> [String: Any] {

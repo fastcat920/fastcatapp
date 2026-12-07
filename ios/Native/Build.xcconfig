@@ -1,0 +1,10 @@
+PRODUCT_NAME = FastCatNative
+MARKETING_VERSION = 3.6.5
+CURRENT_PROJECT_VERSION = 11
+FASTCAT_SUBSCRIPTION_FLAG = fastcat-v1
+FASTCAT_REQUIRE_ENCRYPTION = true
+APS_ENVIRONMENT = production
+APS_ENVIRONMENT[config=Debug] = development
+OTHER_LDFLAGS = $(inherited) -lresolv
+
+#include? "Config.xcconfig"

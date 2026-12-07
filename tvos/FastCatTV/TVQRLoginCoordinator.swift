@@ -13,10 +13,10 @@ final class TVQRLoginCoordinator: ObservableObject {
 
     static var live: Transport {
       Transport(
-        create: { try await GatewayClient.configured().createQRSession() },
-        poll: { try await GatewayClient.configured().pollQRSession($0) },
-        cancel: { try await GatewayClient.configured().cancelQRSession($0) },
-        acknowledge: { try await GatewayClient.configured().acknowledgeQRSession($0, deliveryID: $1) })
+        create: { try await GatewayClient.configured(verifyGateway: true).createQRSession() },
+        poll: { try await GatewayClient.configured(verifyGateway: true).pollQRSession($0) },
+        cancel: { try await GatewayClient.configured(verifyGateway: true).cancelQRSession($0) },
+        acknowledge: { try await GatewayClient.configured(verifyGateway: true).acknowledgeQRSession($0, deliveryID: $1) })
     }
   }
 

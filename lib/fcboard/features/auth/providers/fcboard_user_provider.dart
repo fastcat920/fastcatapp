@@ -1,3 +1,4 @@
+import 'package:fl_clash/common/app_localizations.dart';
 import 'package:fl_clash/fcboard/features/settings/utils/account_routing_store.dart';
 import 'package:fl_clash/fcboard/features/auth/utils/customer_service_helper.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -15,7 +16,6 @@ import 'package:fl_clash/fcboard/adapter/state/user_state.dart';
 import 'package:fl_clash/fcboard/adapter/state/subscription_state.dart';
 import 'package:fl_clash/fcboard/adapter/state/plan_state.dart';
 import 'package:fl_clash/fcboard/adapter/state/order_state.dart';
-import 'package:fl_clash/fcboard/adapter/initialization/sdk_provider.dart';
 import 'package:fl_clash/fcboard/features/initialization/initialization.dart';
 import 'package:fl_clash/fcboard/config/fcboard_config.dart';
 import 'package:fl_clash/fcboard/config/gateway_config.dart';
@@ -665,15 +665,7 @@ class FCboardUserAuthNotifier extends Notifier<UserAuthState> {
       _logger.info('开始登录: ${SensitiveMasker.maskText(email)}');
 
       // 登录始终使用统一配置解析器选出的网关，不再按用户切换 OSS。
-      final gatewayUrl = gatewayBaseUrl;
-      if (gatewayUrl.isEmpty) {
-        await _refreshSdkForLogin();
-      } else {
-        _logger.info('使用统一网关登录: $gatewayUrl');
-        FCboardSDK.instance.dispose();
-        ref.invalidate(fcboardSdkProvider);
-        await ref.read(fcboardSdkProvider.future);
-      }
+      await _refreshSdkForLogin();
 
       if (!_isAuthGenerationActive(generation)) return false;
       final deviceInfo = await FCboardDeviceIdentityService.buildLoginPayload();
@@ -847,16 +839,37 @@ class FCboardUserAuthNotifier extends Notifier<UserAuthState> {
   }
 
   Future<void> _refreshSdkForLogin() async {
-    try {
-      _logger.info('登录前刷新 SDK，确保使用最新远程 API 地址');
-      FCboardSDK.instance.dispose();
-      ref.invalidate(fcboardSdkProvider);
-      await ref
-          .read(initializationProvider.notifier)
-          .refresh()
-          .timeout(const Duration(seconds: 25));
-    } catch (e) {
-      _logger.warning('登录前刷新 SDK 失败，继续使用当前 SDK: $e');
+    // Preparing a login must not tear down a ready SDK or refetch OSS.
+    await ref
+        .read(initializationProvider.notifier)
+        .initialize()
+        .timeout(const Duration(seconds: 25));
+    if (!ref.read(initializationProvider).isReady) {
+      throw StateError(ref.read(initializationProvider).errorMessage ??
+          appLocalizations.fcboardInitFailed);
+    }
+    final runtime = GatewayRuntimeService.instance;
+    await runtime.bootstrapFromCurrentConfig();
+    final active = runtime.activeConfig;
+    final age = active?.lastVerifiedAt == null
+        ? null
+        : DateTime.now().difference(active!.lastVerifiedAt!);
+    final allowed = active != null &&
+        FCboardConfig.gatewayUrls.any((url) =>
+            url.replaceAll(RegExp(r'/+$'), '') ==
+            active.baseUrl.replaceAll(RegExp(r'/+$'), ''));
+    if (allowed &&
+        active.verificationStatus == GatewayVerificationStatus.verified &&
+        age != null &&
+        !age.isNegative &&
+        age < const Duration(minutes: 1)) {
+      return;
+    }
+    final verified = await runtime
+        .verifyAndActivateBestCandidate(userAgent: globalState.ua)
+        .timeout(const Duration(seconds: 12), onTimeout: () => null);
+    if (verified == null) {
+      throw StateError(appLocalizations.fcboardGatewayUnavailable);
     }
   }
 

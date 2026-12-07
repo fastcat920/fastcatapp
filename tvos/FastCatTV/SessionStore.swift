@@ -22,7 +22,14 @@ final class SessionStore: ObservableObject {
 
   func restore() async {
     advanceLoginIdentity()
-#if DEBUG
+#if DEBUG && os(iOS) && targetEnvironment(simulator)
+    if ProcessInfo.processInfo.environment["FASTCAT_UI_SCENARIO"] != nil {
+      token = ProcessInfo.processInfo.environment["FASTCAT_UI_SCENARIO"] == "login" ? nil : "ui-preview"
+      email = token == nil ? nil : "preview@example.com"
+      return
+    }
+#endif
+#if DEBUG && os(tvOS)
     if ProcessInfo.processInfo.arguments.contains("-FastCatPreviewHome")
       || ProcessInfo.processInfo.environment["FASTCAT_PREVIEW_HOME"] == "1" {
       token = "preview-token"
@@ -36,14 +43,25 @@ final class SessionStore: ObservableObject {
 
   func signIn(token: String, email: String?) {
     advanceLoginIdentity()
+#if FASTCAT_NATIVE_IOS
+    let saveStatus = KeychainStore.write(token, key: "auth-token")
+#else
     KeychainStore.write(token, key: "auth-token")
+#endif
     if let email, !email.isEmpty { KeychainStore.write(email, key: "account-email") }
     self.token = token
     self.email = email
     errorMessage = nil
+#if FASTCAT_NATIVE_IOS
+    NativeActivityLog.shared.append("Session credential storage status: \(saveStatus)")
+#endif
   }
 
   func signOut() {
+#if FASTCAT_NATIVE_IOS
+    Task { await NativeResponseCache.shared.invalidate() }
+    NativeSupportNotifications.shared.unregister()
+#endif
     advanceLoginIdentity()
     KeychainStore.delete(key: "auth-token")
     KeychainStore.delete(key: "account-email")
@@ -97,7 +115,7 @@ final class SessionStore: ObservableObject {
       }
       let seconds = strict ? (failures == 0 ? Int.random(in: 120...300) : 600)
         : (failures == 0 ? Int.random(in: 20...30) : min(120, 60 * failures))
-      do { try await Task.sleep(for: .seconds(seconds)) } catch { return }
+      do { try await Task.sleep(nanoseconds: UInt64(seconds) * 1_000_000_000) } catch { return }
     }
   }
 }

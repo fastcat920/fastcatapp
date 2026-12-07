@@ -316,6 +316,41 @@ void main() {
     expect(started, ['only-working-normal']);
   });
 
+  test('startup cache restore rechecks signature and never fetches a source',
+      () async {
+    final data = {
+      'config_version': '8',
+      'domains': ['https://api.example.com'],
+      'gateway_urls': ['https://gateway.example.com']
+    };
+    final raw = await signPlain(data);
+    SharedPreferences.setMockInitialValues({
+      RemoteConfigManager.rawCacheKey: jsonEncode({
+        'current': {
+          'source': 'signed',
+          'verified_at': DateTime.now().toUtc().toIso8601String(),
+          'raw_content': raw,
+        }
+      })
+    });
+    var calls = 0;
+    final manager =
+        RemoteConfigManager(verificationPublicKey: testPublicKey, sources: [
+      _FakeConfigSource(
+          sourceName: 'network',
+          data: data,
+          delay: Duration.zero,
+          onFetch: (_) => calls++),
+    ]);
+    final cached = await manager
+        .cachedUsableConfig((value) => value['gateway_urls'] is List);
+    expect(cached?.data?['config_version'], '8');
+    expect(calls, 0);
+    final wrongKey = RemoteConfigManager(
+        verificationPublicKey: base64Encode(List.filled(32, 1)));
+    expect(await wrongKey.cachedUsableConfig((_) => true), isNull);
+  });
+
   test('complete cache preserves routes and update config during outage',
       () async {
     final cachedData = {

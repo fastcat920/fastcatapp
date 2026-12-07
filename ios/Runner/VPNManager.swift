@@ -1,6 +1,7 @@
 import Foundation
 import NetworkExtension
-#if os(macOS)
+#if FASTCAT_NATIVE_IOS
+#elseif os(macOS)
 import FlutterMacOS
 #else
 import Flutter
@@ -88,7 +89,15 @@ class VPNManager: NSObject {
           // The status notification arrives asynchronously after the start
           // request. An initial disconnected value is not a failed launch.
           if observedStarting || Date() >= deadline {
-            finish("VPN tunnel stopped before it became ready (status=\(status.rawValue))")
+            if #available(iOS 16.0, macOS 13.0, *) {
+              self.manager?.connection.fetchLastDisconnectError { error in
+                DispatchQueue.main.async {
+                  finish(error?.localizedDescription ?? "VPN tunnel stopped before it became ready (status=\(status.rawValue))")
+                }
+              }
+            } else {
+              finish("VPN tunnel stopped before it became ready (status=\(status.rawValue))")
+            }
           } else {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { poll() }
           }
@@ -273,6 +282,18 @@ class VPNManager: NSObject {
   }
 
   // MARK: - Connect / Disconnect (traffic routing toggle)
+
+#if FASTCAT_NATIVE_IOS
+  func activatePreparedTunnel(completion: @escaping (String?) -> Void) {
+    setTrafficMode(active: true) { error in
+      if error == nil {
+        self.isTrafficActive = true
+        self.notifyStatusChange()
+      }
+      completion(error)
+    }
+  }
+#endif
 
   /// Supply the decoded profile only to the active tunnel; never persist YAML.
   func connect(config: String, completion: @escaping (String?) -> Void) {
@@ -578,6 +599,7 @@ final class IOSVPNReply {
 
 // MARK: - Status event stream handler
 
+#if !FASTCAT_NATIVE_IOS
 class VPNStatusStreamHandler: NSObject, FlutterStreamHandler {
   private var sink: FlutterEventSink?
 
@@ -601,3 +623,4 @@ class VPNStatusStreamHandler: NSObject, FlutterStreamHandler {
     sink?(n.object as? String ?? "disconnected")
   }
 }
+#endif

@@ -7,23 +7,66 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		FCAD00010000000000000001 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
+        FC2026120600000000000005 /* NativeDiagnosticNetworking.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC2026120600000000000006; };
+        FC2026120600000000000003 /* NativeOrderDetailContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC2026120600000000000004; };
+        FC2026120600000000000001 /* NativeRichText.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC2026120600000000000002; };
+        FC2026120500000000000096 /* NativeDiagnosticResult.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC2026120500000000000097; };
+        FC2026120500000000000090 /* NativeResponseCache.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC2026120500000000000091; };
+        FC2026120500000000000092 /* NativeLatencyProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC2026120500000000000093; };
+        FC2026120500000000000094 /* libclash.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = CEA7B5677C247557AA529C6B; };
+		FC2026120500000000000062 /* NativeLatencyIndicator.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC2026120500000000000063; };
+		FC2026120500000000000060 /* NativeReferralGrowthCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC2026120500000000000061; };
+		FC2026120500000000000001 /* FCFlutterStyle.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC2026120500000000000002; };
+		FC2026120500000000000042 /* NativeTrafficPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC2026120500000000000043; };
+		FC2026120500000000000040 /* NativePlanTiming.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC2026120500000000000041; };
+		FC2026120500000000000034 /* NativeDNSServerPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC2026120500000000000035; };
+		FC2026120500000000000032 /* NativeDNSSettingsPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC2026120500000000000033; };
+		FC2026120500000000000030 /* NativeDNSSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC2026120500000000000031; };
+		FC2026120500000000000022 /* NativeNodeCountry.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC2026120500000000000023; };
+		FC2026120500000000000020 /* NativeCouponCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC2026120500000000000021; };
+		FC2026120500000000000014 /* NativeRoutingPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC2026120500000000000015; };
+		FC2026120500000000000012 /* NativeRoutingRuntime.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC2026120500000000000013; };
+		FC2026120500000000000010 /* NativeRoutingEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC2026120500000000000011; };
+		FC2026120500000000000003 /* FlutterUI in Resources */ = {isa = PBXBuildFile; fileRef = FC2026120500000000000004; };
+		00000000000000000000000B /* NativeAccountHomeView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000000C; };
+		000000000000000000000009 /* NativeAccountPlanSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 00000000000000000000000A; };
+		000000000000000000000007 /* NativeAccountMenuLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000008; };
+		000000000000000000000005 /* NativeAccountDestination.swift in Sources */ = {isa = PBXBuildFile; fileRef = 000000000000000000000006; };
 		0A003DC5C17EDBF684233282 /* Pods_RunnerTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 618FF9083B6D9945436C0C51 /* Pods_RunnerTests.framework */; };
+		0D42850600FA8BA1361D5958 /* TVProxyRouting.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4A0C2DE901C486B7E7B328A /* TVProxyRouting.swift */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
+		167C4D7F26E3B8137A3A4677 /* config.yaml in Resources */ = {isa = PBXBuildFile; fileRef = 08B3327117F136C3627F2D09 /* config.yaml */; };
+		FCA200030000000000000003 /* data in Resources */ = {isa = PBXBuildFile; fileRef = FCA200030000000000000004 /* data */; };
 		265A504634F07DDBBC2275E3 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0FEDD7F0ED8ADA3C74FB5AA0 /* Foundation.framework */; };
+		2AA6DE1D11345ED9136378AB /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35417CA3B8D0583A2C528E2B /* KeychainStore.swift */; };
+		2C0D7171631F974D3F3ACDE2 /* TVDesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = D36993F0B0844BEC30517DDD /* TVDesignSystem.swift */; };
 		331C808B294A63AB00263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C807B294A618700263BE5 /* RunnerTests.swift */; };
+		36D936594CD296057A8B5B80 /* PacketTunnel.appex in Embed Packet Tunnel */ = {isa = PBXBuildFile; fileRef = F4DFA43D4873C2F30CBD1454 /* PacketTunnel.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, CodeSignOnCopy, ); }; };
 		3B3967161E833CAA004F5970 /* AppFrameworkInfo.plist in Resources */ = {isa = PBXBuildFile; fileRef = 3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */; };
+		4C0B460FDB1F64BD58EBCD7D /* FastCatIOSApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BD21A7585FF235EE2A41C21 /* FastCatIOSApp.swift */; };
+		FC0010000000000000000001 /* NativeAccountFeatures.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC0010000000000000000002; };
+		FC0010000000000000000003 /* NativeBusinessRules.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC0010000000000000000004; };
 		51675F8186FF0D126979FD9D /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 36A8E592001B7BC14E4BF8AC /* Pods_Runner.framework */; };
+		53B9A94214DF1A0D6DC55F6E /* SessionStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 71B61A2FAA9F44C30EC8466C /* SessionStore.swift */; };
+		5B406EF597155ED28F41B159 /* FastCatSubscriptionDecoder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4469D39D82A83C3E6444AEFA /* FastCatSubscriptionDecoder.swift */; };
+		6519809598E84ED158696460 /* GatewayClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = 748ADBDB88D40BE6F69E888C /* GatewayClient.swift */; };
+		6EAEFFD9E45903FB837120A1 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = E8B23A1C6F0A4D218F1A0C02 /* PrivacyInfo.xcprivacy */; };
 		74858FAF1ED2DC5600515810 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74858FAE1ED2DC5600515810 /* AppDelegate.swift */; };
 		7D435F9723AB0C7EB3479FAD /* PacketTunnelProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = A0BD588B29791DD5961A05CE /* PacketTunnelProvider.swift */; };
 		97C146FE1CF9000F007C117D /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
 		A1B2C3D41234567800AABBCC /* VPNManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D51234567800AABBCC /* VPNManager.swift */; };
 		A1DADEC3711CD8F18D98EEE1 /* libclash.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = CEA7B5677C247557AA529C6B /* libclash.xcframework */; };
 		A1DADEC3711CD8F18D98EEE2 /* libclash.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = CEA7B5677C247557AA529C6B /* libclash.xcframework */; };
+		A7012CE20CA80F13612F15BF /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 0FEDD7F0ED8ADA3C74FB5AA0 /* Foundation.framework */; };
+		B28F8FA5CCF02F9D825B718E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FD1CF9000F007C117D /* Assets.xcassets */; };
+		C1C244C59EDEFE791B8086F1 /* TVRemoteConfigManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4CBBE4AD9A1FFAA503F55CD /* TVRemoteConfigManager.swift */; };
+		C4B147D208954E4254C86C17 /* VPNManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D51234567800AABBCC /* VPNManager.swift */; };
+		DCE6543410FFAF2DB61AAB22 /* TVBuildConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B90E15D6F95426454C93EBC /* TVBuildConfiguration.swift */; };
 		E8B23A1C6F0A4D218F1A0C01 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = E8B23A1C6F0A4D218F1A0C02 /* PrivacyInfo.xcprivacy */; };
 		E8B23A1C6F0A4D218F1A0C03 /* PacketTunnel.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = F4DFA43D4873C2F30CBD1454 /* PacketTunnel.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		FCA100010000000000000001 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = FCA100050000000000000005 /* InfoPlist.strings */; };
-		FCA200010000000000000001 /* PacketTunnel PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = FCA200020000000000000002 /* PrivacyInfo.xcprivacy */; };
+		FCA200010000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = FCA200020000000000000002 /* PrivacyInfo.xcprivacy */; };
+		FCAD00010000000000000001 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -41,9 +84,27 @@
 			remoteGlobalIDString = 6E145E6FDF801D7D0F965087;
 			remoteInfo = PacketTunnel;
 		};
+		DFF27F6D6B8E74765CC0BB9B /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 6E145E6FDF801D7D0F965087;
+			remoteInfo = PacketTunnel;
+		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
+		594E4E68CF1D10F590350FC4 /* Embed Packet Tunnel */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				36D936594CD296057A8B5B80 /* PacketTunnel.appex in Embed Packet Tunnel */,
+			);
+			name = "Embed Packet Tunnel";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		9705A1C41CF9048500538489 /* Embed Frameworks */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
@@ -68,19 +129,55 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+        FC2026120600000000000006 /* NativeDiagnosticNetworking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeDiagnosticNetworking.swift; sourceTree = "<group>"; };
+        FC2026120600000000000004 /* NativeOrderDetailContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeOrderDetailContent.swift; sourceTree = "<group>"; };
+        FC2026120600000000000002 /* NativeRichText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeRichText.swift; sourceTree = "<group>"; };
+        FC2026120500000000000097 /* NativeDiagnosticResult.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeDiagnosticResult.swift; sourceTree = "<group>"; };
+        FC2026120500000000000091 /* NativeResponseCache.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeResponseCache.swift; sourceTree = "<group>"; };
+        FC2026120500000000000093 /* NativeLatencyProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeLatencyProbe.swift; sourceTree = "<group>"; };
+		FC2026120500000000000063 /* NativeLatencyIndicator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeLatencyIndicator.swift; sourceTree = "<group>"; };
+		FC2026120500000000000061 /* NativeReferralGrowthCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeReferralGrowthCard.swift; sourceTree = "<group>"; };
+		FC2026120500000000000002 /* FCFlutterStyle.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FCFlutterStyle.swift; sourceTree = "<group>"; };
+		FC2026120500000000000043 /* NativeTrafficPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeTrafficPage.swift; sourceTree = "<group>"; };
+		FC2026120500000000000041 /* NativePlanTiming.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativePlanTiming.swift; sourceTree = "<group>"; };
+		FC2026120500000000000035 /* NativeDNSServerPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeDNSServerPage.swift; sourceTree = "<group>"; };
+		FC2026120500000000000033 /* NativeDNSSettingsPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeDNSSettingsPage.swift; sourceTree = "<group>"; };
+		FC2026120500000000000031 /* NativeDNSSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeDNSSettings.swift; sourceTree = "<group>"; };
+		FC2026120500000000000023 /* NativeNodeCountry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeNodeCountry.swift; sourceTree = "<group>"; };
+		FC2026120500000000000021 /* NativeCouponCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeCouponCard.swift; sourceTree = "<group>"; };
+		FC2026120500000000000015 /* NativeRoutingPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeRoutingPage.swift; sourceTree = "<group>"; };
+		FC2026120500000000000013 /* NativeRoutingRuntime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeRoutingRuntime.swift; sourceTree = "<group>"; };
+		FC2026120500000000000011 /* NativeRoutingEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeRoutingEntry.swift; sourceTree = "<group>"; };
+		FC2026120500000000000004 /* FlutterUI */ = {isa = PBXFileReference; lastKnownFileType = folder; path = FlutterUI; sourceTree = "<group>"; };
+		00000000000000000000000C /* NativeAccountHomeView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAccountHomeView.swift; sourceTree = "<group>"; };
+		00000000000000000000000A /* NativeAccountPlanSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAccountPlanSummary.swift; sourceTree = "<group>"; };
+		000000000000000000000008 /* NativeAccountMenuLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAccountMenuLabel.swift; sourceTree = "<group>"; };
+		000000000000000000000006 /* NativeAccountDestination.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAccountDestination.swift; sourceTree = "<group>"; };
+		FCA200030000000000000004 /* data */ = {isa = PBXFileReference; lastKnownFileType = folder; name = data; path = ../assets/data; sourceTree = SOURCE_ROOT; };
+		08B3327117F136C3627F2D09 /* config.yaml */ = {isa = PBXFileReference; includeInIndex = 1; name = config.yaml; path = ../assets/config/config.yaml; sourceTree = "<group>"; };
+		0BD21A7585FF235EE2A41C21 /* FastCatIOSApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FastCatIOSApp.swift; sourceTree = "<group>"; };
+		FC0010000000000000000002 /* NativeAccountFeatures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeAccountFeatures.swift; sourceTree = "<group>"; };
+		FC0010000000000000000004 /* NativeBusinessRules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeBusinessRules.swift; sourceTree = "<group>"; };
 		0FEDD7F0ED8ADA3C74FB5AA0 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		11F7A942873E2CB6D70598E3 /* Pods-Runner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"; sourceTree = "<group>"; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
 		260EAB033FF7C8DF881CA00D /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		2FC22C971DA5B362013AC46C /* Pods-RunnerTests.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.profile.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.profile.xcconfig"; sourceTree = "<group>"; };
+		32C2C196197AAA9D67BD0B48 /* Config.xcconfig.example */ = {isa = PBXFileReference; includeInIndex = 1; path = Config.xcconfig.example; sourceTree = "<group>"; };
 		331C807B294A618700263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
 		331C8081294A63A400263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		35417CA3B8D0583A2C528E2B /* KeychainStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
 		36A8E592001B7BC14E4BF8AC /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		3B3967151E833CAA004F5970 /* AppFrameworkInfo.plist */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.xml; name = AppFrameworkInfo.plist; path = Flutter/AppFrameworkInfo.plist; sourceTree = "<group>"; };
+		3B90E15D6F95426454C93EBC /* TVBuildConfiguration.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TVBuildConfiguration.swift; sourceTree = "<group>"; };
+		4469D39D82A83C3E6444AEFA /* FastCatSubscriptionDecoder.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FastCatSubscriptionDecoder.swift; sourceTree = "<group>"; };
 		618FF9083B6D9945436C0C51 /* Pods_RunnerTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RunnerTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		62283522D122A01CD0C08BD9 /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		71B61A2FAA9F44C30EC8466C /* SessionStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SessionStore.swift; sourceTree = "<group>"; };
 		74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = "Runner-Bridging-Header.h"; sourceTree = "<group>"; };
 		74858FAE1ED2DC5600515810 /* AppDelegate.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		748ADBDB88D40BE6F69E888C /* GatewayClient.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GatewayClient.swift; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
 		9740EEB21CF90195004384FC /* Debug.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Debug.xcconfig; path = Flutter/Debug.xcconfig; sourceTree = "<group>"; };
 		9740EEB31CF90195004384FC /* Generated.xcconfig */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.xcconfig; name = Generated.xcconfig; path = Flutter/Generated.xcconfig; sourceTree = "<group>"; };
@@ -89,12 +186,17 @@
 		97C146FD1CF9000F007C117D /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		97C147001CF9000F007C117D /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		97C147021CF9000F007C117D /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		9FD9D3D346D9B30B606F8891 /* FastCatNative.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = FastCatNative.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A0BD588B29791DD5961A05CE /* PacketTunnelProvider.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PacketTunnelProvider.swift; sourceTree = "<group>"; };
 		A1B2C3D51234567800AABBCC /* VPNManager.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = VPNManager.swift; sourceTree = "<group>"; };
 		A1B2C3D61234567800AABBCC /* Runner.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Runner.entitlements; sourceTree = "<group>"; };
 		A75D09A6FF4490EFA25DD9AF /* Pods-Runner.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.debug.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.debug.xcconfig"; sourceTree = "<group>"; };
 		AC1B417379907901E5F51284 /* Pods-Runner.profile.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.profile.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.profile.xcconfig"; sourceTree = "<group>"; };
+		B4A0C2DE901C486B7E7B328A /* TVProxyRouting.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TVProxyRouting.swift; sourceTree = "<group>"; };
+		B4CBBE4AD9A1FFAA503F55CD /* TVRemoteConfigManager.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TVRemoteConfigManager.swift; sourceTree = "<group>"; };
+		C3FAE3C0C0EF7038DE62C84E /* Build.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = Build.xcconfig; sourceTree = "<group>"; };
 		CEA7B5677C247557AA529C6B /* libclash.xcframework */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = wrapper.xcframework; name = libclash.xcframework; path = Frameworks/libclash.xcframework; sourceTree = "<group>"; };
+		D36993F0B0844BEC30517DDD /* TVDesignSystem.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TVDesignSystem.swift; sourceTree = "<group>"; };
 		D93357E9F89DCEFADB632A79 /* PacketTunnel-Bridging-Header.h */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.c.h; path = "PacketTunnel-Bridging-Header.h"; sourceTree = "<group>"; };
 		DB0FF636496E282C7114F1B0 /* Pods-RunnerTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.release.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.release.xcconfig"; sourceTree = "<group>"; };
 		DD275664D403A623C6AE1EC5 /* Pods-RunnerTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RunnerTests.debug.xcconfig"; path = "Target Support Files/Pods-RunnerTests/Pods-RunnerTests.debug.xcconfig"; sourceTree = "<group>"; };
@@ -107,6 +209,15 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		10B28FC1EAC07B82C20EB849 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+                FC2026120500000000000094 /* libclash.xcframework in Frameworks */,
+				A7012CE20CA80F13612F15BF /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		610083C2EA8A9B470D924094 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -155,6 +266,22 @@
 			name = iOS;
 			sourceTree = "<group>";
 		};
+		24260254CF648EDC50C577C5 /* Apple shared source */ = {
+			isa = PBXGroup;
+			children = (
+				D36993F0B0844BEC30517DDD /* TVDesignSystem.swift */,
+				3B90E15D6F95426454C93EBC /* TVBuildConfiguration.swift */,
+				B4CBBE4AD9A1FFAA503F55CD /* TVRemoteConfigManager.swift */,
+				4469D39D82A83C3E6444AEFA /* FastCatSubscriptionDecoder.swift */,
+				748ADBDB88D40BE6F69E888C /* GatewayClient.swift */,
+				35417CA3B8D0583A2C528E2B /* KeychainStore.swift */,
+				71B61A2FAA9F44C30EC8466C /* SessionStore.swift */,
+				B4A0C2DE901C486B7E7B328A /* TVProxyRouting.swift */,
+			);
+			name = "Apple shared source";
+			path = ../tvos/FastCatTV;
+			sourceTree = "<group>";
+		};
 		331C8082294A63A400263BE5 /* RunnerTests */ = {
 			isa = PBXGroup;
 			children = (
@@ -184,6 +311,9 @@
 				11621BA55B3A77A2C036E5E3 /* Frameworks */,
 				FCBD460264F4AF5E8E2600F0 /* PacketTunnel */,
 				C908BF1D475917B87383A33F /* Pods */,
+				9F099EFFBDFCEB87C7CB0CD9 /* Native iOS */,
+				24260254CF648EDC50C577C5 /* Apple shared source */,
+				08B3327117F136C3627F2D09 /* config.yaml */,
 			);
 			sourceTree = "<group>";
 		};
@@ -193,6 +323,7 @@
 				97C146EE1CF9000F007C117D /* Runner.app */,
 				331C8081294A63A400263BE5 /* RunnerTests.xctest */,
 				F4DFA43D4873C2F30CBD1454 /* PacketTunnel.appex */,
+				9FD9D3D346D9B30B606F8891 /* FastCatNative.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -214,6 +345,44 @@
 				E8B23A1C6F0A4D218F1A0C02 /* PrivacyInfo.xcprivacy */,
 			);
 			path = Runner;
+			sourceTree = "<group>";
+		};
+		9F099EFFBDFCEB87C7CB0CD9 /* Native iOS */ = {
+			isa = PBXGroup;
+			children = (
+                FC2026120600000000000006 /* NativeDiagnosticNetworking.swift */,
+                FC2026120600000000000004 /* NativeOrderDetailContent.swift */,
+                FC2026120600000000000002 /* NativeRichText.swift */,
+                FC2026120500000000000097 /* NativeDiagnosticResult.swift */,
+                FC2026120500000000000091 /* NativeResponseCache.swift */,
+                FC2026120500000000000093 /* NativeLatencyProbe.swift */,
+				0BD21A7585FF235EE2A41C21 /* FastCatIOSApp.swift */,
+				FC0010000000000000000002 /* NativeAccountFeatures.swift */,
+				FC2026120500000000000002 /* FCFlutterStyle.swift */,
+				FC2026120500000000000043 /* NativeTrafficPage.swift */,
+				FC2026120500000000000061 /* NativeReferralGrowthCard.swift */,
+				FC2026120500000000000063 /* NativeLatencyIndicator.swift */,
+				FC2026120500000000000041 /* NativePlanTiming.swift */,
+				FC2026120500000000000035 /* NativeDNSServerPage.swift */,
+				FC2026120500000000000033 /* NativeDNSSettingsPage.swift */,
+				FC2026120500000000000031 /* NativeDNSSettings.swift */,
+				FC2026120500000000000023 /* NativeNodeCountry.swift */,
+				FC2026120500000000000021 /* NativeCouponCard.swift */,
+				FC2026120500000000000015 /* NativeRoutingPage.swift */,
+				FC2026120500000000000013 /* NativeRoutingRuntime.swift */,
+				FC2026120500000000000011 /* NativeRoutingEntry.swift */,
+				FC2026120500000000000004 /* FlutterUI */,
+				00000000000000000000000C /* NativeAccountHomeView.swift */,
+				00000000000000000000000A /* NativeAccountPlanSummary.swift */,
+				000000000000000000000008 /* NativeAccountMenuLabel.swift */,
+				000000000000000000000006 /* NativeAccountDestination.swift */,
+				FC0010000000000000000004 /* NativeBusinessRules.swift */,
+				C3FAE3C0C0EF7038DE62C84E /* Build.xcconfig */,
+				32C2C196197AAA9D67BD0B48 /* Config.xcconfig.example */,
+				62283522D122A01CD0C08BD9 /* Info.plist */,
+			);
+			name = "Native iOS";
+			path = Native;
 			sourceTree = "<group>";
 		};
 		C908BF1D475917B87383A33F /* Pods */ = {
@@ -243,6 +412,26 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		122F76077C4E180DBF5003DE /* FastCatNative */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 88E2C03DA7B5234A6801E4D8 /* Build configuration list for PBXNativeTarget "FastCatNative" */;
+			buildPhases = (
+				FCA200030000000000000005 /* Validate native archive parameters */,
+				8791871C9B277D64B7C52C72 /* Sources */,
+				10B28FC1EAC07B82C20EB849 /* Frameworks */,
+				6E8334792F937666B0CB0E67 /* Resources */,
+				594E4E68CF1D10F590350FC4 /* Embed Packet Tunnel */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				DC0ABB8938244D70A0A66D88 /* PBXTargetDependency */,
+			);
+			name = FastCatNative;
+			productName = FastCatNative;
+			productReference = 9FD9D3D346D9B30B606F8891 /* FastCatNative.app */;
+			productType = "com.apple.product-type.application";
+		};
 		331C8080294A63A400263BE5 /* RunnerTests */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = 331C8087294A63A400263BE5 /* Build configuration list for PBXNativeTarget "RunnerTests" */;
@@ -341,6 +530,7 @@
 				97C146ED1CF9000F007C117D /* Runner */,
 				331C8080294A63A400263BE5 /* RunnerTests */,
 				6E145E6FDF801D7D0F965087 /* PacketTunnel */,
+				122F76077C4E180DBF5003DE /* FastCatNative */,
 			);
 		};
 /* End PBXProject section */
@@ -350,6 +540,18 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		6E8334792F937666B0CB0E67 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B28F8FA5CCF02F9D825B718E /* Assets.xcassets in Resources */,
+				6EAEFFD9E45903FB837120A1 /* PrivacyInfo.xcprivacy in Resources */,
+				167C4D7F26E3B8137A3A4677 /* config.yaml in Resources */,
+				FC2026120500000000000003 /* FlutterUI in Resources */,
+				FCA200030000000000000003 /* data in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -369,13 +571,26 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				FCA200010000000000000001 /* PacketTunnel PrivacyInfo.xcprivacy in Resources */,
+				FCA200010000000000000001 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		FCA200030000000000000005 /* Validate native archive parameters */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = ();
+			inputPaths = ("$(SRCROOT)/../scripts/check_native_ios_archive.rb");
+			name = "Validate native archive parameters";
+			outputPaths = ();
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "if [ \"$ACTION\" = install ]; then\n  /usr/bin/ruby \"$SCRIPT_INPUT_FILE_0\"\nfi\n";
+			showEnvVarsInLog = 0;
+		};
 		2A7D52F87679B35344FBF510 /* [CP] Embed Pods Frameworks */ = {
 			isa = PBXShellScriptBuildPhase;
 			buildActionMask = 2147483647;
@@ -479,6 +694,48 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		8791871C9B277D64B7C52C72 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+                FC2026120600000000000005 /* NativeDiagnosticNetworking.swift in Sources */,
+                FC2026120600000000000003 /* NativeOrderDetailContent.swift in Sources */,
+                FC2026120600000000000001 /* NativeRichText.swift in Sources */,
+                FC2026120500000000000096 /* NativeDiagnosticResult.swift in Sources */,
+                FC2026120500000000000090 /* NativeResponseCache.swift in Sources */,
+                FC2026120500000000000092 /* NativeLatencyProbe.swift in Sources */,
+				2C0D7171631F974D3F3ACDE2 /* TVDesignSystem.swift in Sources */,
+				DCE6543410FFAF2DB61AAB22 /* TVBuildConfiguration.swift in Sources */,
+				C1C244C59EDEFE791B8086F1 /* TVRemoteConfigManager.swift in Sources */,
+				5B406EF597155ED28F41B159 /* FastCatSubscriptionDecoder.swift in Sources */,
+				6519809598E84ED158696460 /* GatewayClient.swift in Sources */,
+				2AA6DE1D11345ED9136378AB /* KeychainStore.swift in Sources */,
+				53B9A94214DF1A0D6DC55F6E /* SessionStore.swift in Sources */,
+				0D42850600FA8BA1361D5958 /* TVProxyRouting.swift in Sources */,
+				4C0B460FDB1F64BD58EBCD7D /* FastCatIOSApp.swift in Sources */,
+				FC0010000000000000000001 /* NativeAccountFeatures.swift in Sources */,
+				FC2026120500000000000001 /* FCFlutterStyle.swift in Sources */,
+				FC2026120500000000000042 /* NativeTrafficPage.swift in Sources */,
+				FC2026120500000000000060 /* NativeReferralGrowthCard.swift in Sources */,
+				FC2026120500000000000062 /* NativeLatencyIndicator.swift in Sources */,
+				FC2026120500000000000040 /* NativePlanTiming.swift in Sources */,
+				FC2026120500000000000034 /* NativeDNSServerPage.swift in Sources */,
+				FC2026120500000000000032 /* NativeDNSSettingsPage.swift in Sources */,
+				FC2026120500000000000030 /* NativeDNSSettings.swift in Sources */,
+				FC2026120500000000000022 /* NativeNodeCountry.swift in Sources */,
+				FC2026120500000000000020 /* NativeCouponCard.swift in Sources */,
+				FC2026120500000000000014 /* NativeRoutingPage.swift in Sources */,
+				FC2026120500000000000012 /* NativeRoutingRuntime.swift in Sources */,
+				FC2026120500000000000010 /* NativeRoutingEntry.swift in Sources */,
+				00000000000000000000000B /* NativeAccountHomeView.swift in Sources */,
+				000000000000000000000009 /* NativeAccountPlanSummary.swift in Sources */,
+				000000000000000000000007 /* NativeAccountMenuLabel.swift in Sources */,
+				000000000000000000000005 /* NativeAccountDestination.swift in Sources */,
+				FC0010000000000000000003 /* NativeBusinessRules.swift in Sources */,
+				C4B147D208954E4254C86C17 /* VPNManager.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		97C146EA1CF9000F007C117D /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -510,6 +767,12 @@
 			name = PacketTunnel;
 			target = 6E145E6FDF801D7D0F965087 /* PacketTunnel */;
 			targetProxy = AB885447ED465B834EE7584D /* PBXContainerItemProxy */;
+		};
+		DC0ABB8938244D70A0A66D88 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = PacketTunnel;
+			target = 6E145E6FDF801D7D0F965087 /* PacketTunnel */;
+			targetProxy = DFF27F6D6B8E74765CC0BB9B /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -558,7 +821,6 @@
 				);
 				INFOPLIST_FILE = PacketTunnel/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -568,6 +830,7 @@
 					"$(inherited)",
 					"$(PROJECT_DIR)/Frameworks",
 				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-lclash",
@@ -649,9 +912,14 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lresolv",
+					"-Wl,-u,_fastCatSupportsFCN",
+					"-Wl,-export_dynamic",
+				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.fastcat.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				OTHER_LDFLAGS = "$(inherited) -lresolv -Wl,-u,_fastCatSupportsFCN -Wl,-export_dynamic";
 				SWIFT_OBJC_BRIDGING_HEADER = "Runner/Runner-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
@@ -723,7 +991,6 @@
 				);
 				INFOPLIST_FILE = PacketTunnel/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -733,6 +1000,7 @@
 					"$(inherited)",
 					"$(PROJECT_DIR)/Frameworks",
 				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-lclash",
@@ -763,7 +1031,6 @@
 				);
 				INFOPLIST_FILE = PacketTunnel/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
-				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -773,6 +1040,7 @@
 					"$(inherited)",
 					"$(PROJECT_DIR)/Frameworks",
 				);
+				MARKETING_VERSION = "$(FLUTTER_BUILD_NAME)";
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-lclash",
@@ -787,6 +1055,30 @@
 				VALIDATE_PRODUCT = YES;
 			};
 			name = Profile;
+		};
+		95CBF3D8FD8457C7D6D0BF9F /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = C3FAE3C0C0EF7038DE62C84E /* Build.xcconfig */;
+			buildSettings = {
+				APP_GROUP_ID = group.com.fastcat.app;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
+				DEVELOPMENT_TEAM = 995AQ265K2;
+				INFOPLIST_FILE = Native/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.fastcat.app;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG FASTCAT_NATIVE_IOS";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
 		};
 		97C147031CF9000F007C117D /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -948,6 +1240,56 @@
 			};
 			name = Release;
 		};
+		9FA0373A39322164E8D8C3A5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = C3FAE3C0C0EF7038DE62C84E /* Build.xcconfig */;
+			buildSettings = {
+				APP_GROUP_ID = group.com.fastcat.app;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
+				DEVELOPMENT_TEAM = 995AQ265K2;
+				INFOPLIST_FILE = Native/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.fastcat.app;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) FASTCAT_NATIVE_IOS";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		ABFBD5EB05F5356D5953079C /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = C3FAE3C0C0EF7038DE62C84E /* Build.xcconfig */;
+			buildSettings = {
+				APP_GROUP_ID = group.com.fastcat.app;
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = Runner/Runner.entitlements;
+				DEVELOPMENT_TEAM = 995AQ265K2;
+				INFOPLIST_FILE = Native/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.fastcat.app;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) FASTCAT_NATIVE_IOS";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Profile;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -957,6 +1299,16 @@
 				331C8088294A63A400263BE5 /* Debug */,
 				331C8089294A63A400263BE5 /* Release */,
 				331C808A294A63A400263BE5 /* Profile */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		88E2C03DA7B5234A6801E4D8 /* Build configuration list for PBXNativeTarget "FastCatNative" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9FA0373A39322164E8D8C3A5 /* Release */,
+				95CBF3D8FD8457C7D6D0BF9F /* Debug */,
+				ABFBD5EB05F5356D5953079C /* Profile */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

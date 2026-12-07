@@ -52,6 +52,7 @@ release_config_plaintext.json
 
 # Local Xcode release parameters (contains private keys)
 /ios/Flutter/ReleaseSecrets.xcconfig
+/ios/Native/Config.xcconfig
 
 # Local SDK resolution and Xcode's default generated workspace
 /packages/fastcat_support/pubspec.lock

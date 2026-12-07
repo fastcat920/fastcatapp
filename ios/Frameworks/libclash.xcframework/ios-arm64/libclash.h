@@ -21,13 +21,13 @@ extern const char *_GoStringPtr(_GoString_ s);
 /* Start of preamble from import "C" comments.  */
 
 
-#line 5 "apple_upstream_ios.go"
+#line 5 "apple_upstream_packet_tunnel.go"
 
 #include <stdint.h>
 
 #line 1 "cgo-generated-wrapper"
 
-#line 5 "lib_ios.go"
+#line 5 "lib_packet_tunnel.go"
 
 #include <stdlib.h>
 
@@ -97,6 +97,7 @@ extern void ClashCore_set_upstream_interface(unsigned int index);
 extern int fastCatSupportsV2(void);
 extern int ClashCore_init(char* homeDir, char* configYaml);
 extern int ClashCore_init_probe(char* homeDir, char* configYaml);
+extern char* ClashCore_initialization_error(void);
 extern int ClashCore_get_mixed_port(void);
 extern void ClashCore_shutdown(void);
 extern char* ClashCore_invoke(char* method, char* data);
