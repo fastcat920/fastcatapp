@@ -495,8 +495,13 @@ class VPNManager: NSObject {
     let identity = connectionIdentity
     let connectedDate = session.connectedDate
     let reply = IOSVPNReply(completion)
-    // A download probe can spend the full ten seconds sampling before replying.
-    let timeout: Double = method == "_updateConfig" ? 30 : method == "streamingProbe" ? 20 : 10
+    let timeout: Double
+    if method == "streamingProbe" {
+      // Allow time to return the result after the ten-second sampling window.
+      timeout = 20
+    } else {
+      timeout = method == "_updateConfig" ? 30 : 10
+    }
     DispatchQueue.global().asyncAfter(deadline: .now() + timeout) { reply.finish(nil) }
     do {
       try session.sendProviderMessage(encoded) { responseData in
