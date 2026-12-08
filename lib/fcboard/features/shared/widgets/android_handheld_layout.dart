@@ -15,6 +15,19 @@ abstract final class AndroidHandheldLayout {
   static const navigationBottomGap = 8.0;
   static const navigationTopGap = 4.0;
 
+  // Read at the route boundary, before its Scaffold consumes the status bar.
+  // The enclosing navigation Scaffold reports the measured capsule and system
+  // inset together as bottom padding when its body extends underneath.
+  static EdgeInsets rootScrollInsets(BuildContext context) {
+    if (!enabled) return EdgeInsets.zero;
+    final padding = MediaQuery.paddingOf(context);
+    return EdgeInsets.only(
+      top: padding.top +
+          (AppBarTheme.of(context).toolbarHeight ?? kToolbarHeight),
+      bottom: padding.bottom,
+    );
+  }
+
   static bool locksPortrait(Display display) =>
       display.size.shortestSide / display.devicePixelRatio < 600;
 
@@ -48,6 +61,7 @@ class FastCatPageScaffold extends StatelessWidget {
     final handheld = AndroidHandheldLayout.enabled;
     final bar = appBar;
     return Scaffold(
+      extendBodyBehindAppBar: handheld && rootPage && bar is AppBar,
       backgroundColor: backgroundColor,
       appBar: handheld && rootPage && bar is AppBar
           ? _HandheldRootBar(source: bar)
@@ -70,7 +84,7 @@ class FastCatPageScaffold extends StatelessWidget {
       );
 }
 
-class _HandheldRootBar extends StatelessWidget implements PreferredSizeWidget {
+class _HandheldRootBar extends StatefulWidget implements PreferredSizeWidget {
   const _HandheldRootBar({required this.source});
 
   final AppBar source;
@@ -79,7 +93,38 @@ class _HandheldRootBar extends StatelessWidget implements PreferredSizeWidget {
   Size get preferredSize => source.preferredSize;
 
   @override
+  State<_HandheldRootBar> createState() => _HandheldRootBarState();
+}
+
+class _HandheldRootBarState extends State<_HandheldRootBar> {
+  ScrollNotificationObserverState? _observer;
+  double _progress = 0;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final observer = ScrollNotificationObserver.maybeOf(context);
+    if (_observer == observer) return;
+    _observer?.removeListener(_updateTint);
+    _observer = observer;
+    observer?.addListener(_updateTint);
+  }
+
+  void _updateTint(ScrollNotification event) {
+    if (event.depth != 0 || event.metrics.axis != Axis.vertical) return;
+    final next = (event.metrics.extentBefore / 48).clamp(0.0, 1.0);
+    if (next != _progress) setState(() => _progress = next);
+  }
+
+  @override
+  void dispose() {
+    _observer?.removeListener(_updateTint);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final source = widget.source;
     final theme = Theme.of(context);
     return LayoutBuilder(builder: (context, constraints) {
       final gutter = math.max(
@@ -108,10 +153,10 @@ class _HandheldRootBar extends StatelessWidget implements PreferredSizeWidget {
                 .copyWith(statusBarColor: Colors.transparent)
             : SystemUiOverlayStyle.dark
                 .copyWith(statusBarColor: Colors.transparent),
-        backgroundColor: WidgetStateColor.resolveWith((states) =>
-            states.contains(WidgetState.scrolledUnder)
-                ? theme.colorScheme.surfaceContainerHigh.withValues(alpha: 0.92)
-                : Colors.transparent),
+        backgroundColor: _progress == 0
+            ? Colors.transparent
+            : theme.colorScheme.surfaceContainerHigh
+                .withValues(alpha: 0.85 * _progress),
       );
     });
   }

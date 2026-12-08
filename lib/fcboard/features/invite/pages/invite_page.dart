@@ -85,27 +85,32 @@ class _InvitePageState extends ConsumerState<InvitePage>
         inviteState.hasInviteData || inviteState.userInfo != null;
     final bool hasError = inviteState.errorMessage != null;
 
+    final insets = AndroidHandheldLayout.rootScrollInsets(context);
     Widget body;
     if (!dataReady && !hasError) {
       // 全屏加载中
-      body = const Center(child: CircularProgressIndicator());
+      body = Padding(
+        padding: insets,
+        child: const Center(child: CircularProgressIndicator()),
+      );
     } else if (!dataReady && hasError) {
       // 加载失败
       final errorContent = XbErrorState(
         message: inviteState.errorMessage!,
         onRetry: _doRefresh,
       );
-      body = errorContent;
+      body = Padding(padding: insets, child: errorContent);
     } else {
       // 数据已就绪 → 显示完整内容
       body = RefreshIndicator(
+        edgeOffset: insets.top,
         onRefresh: _doRefresh,
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
             SliverToBoxAdapter(
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                padding: insets + const EdgeInsets.fromLTRB(16, 12, 16, 12),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

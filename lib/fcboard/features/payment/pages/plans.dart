@@ -479,6 +479,7 @@ class _PlansViewState extends ConsumerState<PlansView> {
     final useSideNavigation = size.width > size.height || system.isTV;
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
+    final insets = AndroidHandheldLayout.rootScrollInsets(context);
     final scaffold = FastCatPageScaffold(
       rootPage: true,
       backgroundColor: isDarkMode ? null : XbUiTokens.pageBackgroundLight,
@@ -539,19 +540,25 @@ class _PlansViewState extends ConsumerState<PlansView> {
               children: [
                 Expanded(
                   child: RefreshIndicator(
+                    edgeOffset: insets.top,
                     onRefresh: _refreshPlans,
                     child: Consumer(
                       builder: (context, ref, child) {
                         final allPlans = ref.watch(fcboardSubscriptionProvider);
                         final plans = allPlans;
                         if (allPlans.isEmpty && _planLoadError == null) {
-                          return const Center(
-                              child: CircularProgressIndicator());
+                          return Padding(
+                            padding: insets,
+                            child: const Center(child: CircularProgressIndicator()),
+                          );
                         }
                         if (_planLoadError != null && allPlans.isEmpty) {
-                          return XbErrorState(
-                            message: _planLoadError!,
-                            onRetry: _refreshPlans,
+                          return Padding(
+                            padding: insets,
+                            child: XbErrorState(
+                              message: _planLoadError!,
+                              onRetry: _refreshPlans,
+                            ),
                           );
                         }
                         if (allPlans.isEmpty) {
@@ -575,7 +582,7 @@ class _PlansViewState extends ConsumerState<PlansView> {
                               : useSideNavigation;
                           if (isDesktop || twoColumns) {
                             const gap = 12.0;
-                            const padding = EdgeInsets.symmetric(
+                            final padding = insets + const EdgeInsets.symmetric(
                                 horizontal: 16, vertical: 12);
                             final width =
                                 available.maxWidth - padding.horizontal;
@@ -598,7 +605,8 @@ class _PlansViewState extends ConsumerState<PlansView> {
                             );
                           }
                           return ListView.builder(
-                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            padding: insets +
+                                const EdgeInsets.symmetric(vertical: 12),
                             itemCount: plans.length,
                             itemBuilder: (context, index) =>
                                 _buildPlanCard(plans[index]),

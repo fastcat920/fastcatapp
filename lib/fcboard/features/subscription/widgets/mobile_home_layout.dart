@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 class MobileHomeLayout extends StatefulWidget {
   const MobileHomeLayout({
     super.key,
+    this.scrollInsets = EdgeInsets.zero,
     required this.information,
     required this.connection,
     required this.nodeSelector,
@@ -15,6 +16,7 @@ class MobileHomeLayout extends StatefulWidget {
     required this.nodeHeight,
   });
 
+  final EdgeInsets scrollInsets;
   final Widget information;
   final Widget connection;
   final Widget nodeSelector;
@@ -40,15 +42,18 @@ class _MobileHomeLayoutState extends State<MobileHomeLayout> {
     return LayoutBuilder(builder: (context, constraints) {
       // Use the body width, including split-window constraints, rather than
       // identifying a tablet or assuming a particular screen orientation.
-      if (constraints.maxWidth >= 720 && constraints.maxHeight >= 480) {
+      final availableHeight =
+          constraints.maxHeight - widget.scrollInsets.vertical;
+      if (constraints.maxWidth >= 720 && availableHeight >= 480) {
         final minimumHeight = math.max(
               informationHeight + nodeHeight + 24,
               connectionHeight,
             ) +
             48;
         return SingleChildScrollView(
+          padding: widget.scrollInsets,
           child: SizedBox(
-            height: math.max(constraints.maxHeight, minimumHeight),
+            height: math.max(availableHeight, minimumHeight),
             child: Padding(
               padding: const EdgeInsets.all(24),
               child: Row(
@@ -97,8 +102,9 @@ class _MobileHomeLayoutState extends State<MobileHomeLayout> {
           nodeHeight +
           bottomInset;
       return SingleChildScrollView(
+        padding: widget.scrollInsets,
         child: SizedBox(
-          height: math.max(constraints.maxHeight, minimumHeight),
+          height: math.max(availableHeight, minimumHeight),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(16, topInset, 16, bottomInset),
             child: Column(

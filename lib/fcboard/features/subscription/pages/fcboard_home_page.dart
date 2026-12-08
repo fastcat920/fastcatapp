@@ -240,6 +240,7 @@ class _FCboardHomePageState extends ConsumerState<FCboardHomePage>
     final isDesktop =
         Platform.isLinux || Platform.isWindows || Platform.isMacOS;
     final isTvHome = system.isTV;
+    final insets = AndroidHandheldLayout.rootScrollInsets(context);
     final mediaSize = MediaQuery.sizeOf(context);
     final isCompactMobileHome =
         isTvHome || (!isDesktop && mediaSize.height < 640);
@@ -399,13 +400,14 @@ class _FCboardHomePageState extends ConsumerState<FCboardHomePage>
                   final textScale =
                       MediaQuery.textScalerOf(context).scale(14) / 14;
                   final compact = shouldUseCompactHomeLayout(context) ||
-                      constraints.maxHeight < 560 ||
+                      constraints.maxHeight - insets.vertical < 560 ||
                       textScale > 1.3;
                   final tablet = MediaQuery.sizeOf(context).shortestSide >= 600;
                   final buttonSize = compact ? 144.0 : (tablet ? 168.0 : 151.2);
                   final statusHeight = 40.0 * textScale.clamp(1.0, 2.0);
                   final modeHeight = 48.0 * textScale.clamp(1.0, 2.0);
                   return MobileHomeLayout(
+                    scrollInsets: insets,
                     information: _buildTopInfoSection(compact: compact),
                     informationHeight:
                         compact ? 72.0 * textScale.clamp(1.0, 2.0) : 148.0,

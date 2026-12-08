@@ -27,6 +27,42 @@ void main() {
     }
   });
 
+  testWidgets('floating bars preserve the home controls within the usable area',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const bars = EdgeInsets.only(top: 80, bottom: 96);
+    const connection = Key('connection');
+    const node = Key('node');
+    for (final size in [const Size(390, 920), const Size(760, 840)]) {
+      tester.view.physicalSize = size;
+      Rect? originalButton, originalNode;
+      for (final extended in [false, true]) {
+        await tester.pumpWidget(MaterialApp(
+          home: Padding(
+            padding: extended ? EdgeInsets.zero : bars,
+            child: MobileHomeLayout(
+              scrollInsets: extended ? bars : EdgeInsets.zero,
+              information: const SizedBox.expand(),
+              connection: const SizedBox.expand(key: connection),
+              nodeSelector: const SizedBox.expand(key: node),
+              informationHeight: 148, connectionHeight: 284, nodeHeight: 64,
+            ),
+          ),
+        ));
+        if (extended) {
+          expect(tester.getRect(find.byKey(connection)), originalButton);
+          expect(tester.getRect(find.byKey(node)), originalNode);
+          expect(tester.getRect(find.byType(SingleChildScrollView)),
+              Offset.zero & size);
+        } else {
+          originalButton = tester.getRect(find.byKey(connection));
+          originalNode = tester.getRect(find.byKey(node));
+        }
+      }
+    }
+  });
+
   for (final size in [
     const Size(390, 650),
     const Size(1032, 1250),

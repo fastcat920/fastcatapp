@@ -9,6 +9,7 @@ class AdaptiveNavigationFrame extends StatelessWidget {
     required this.child,
     this.hideNavigation = false,
     this.bottomOnly = false,
+    this.extendBody = false,
   });
 
   final Widget sideNavigation;
@@ -16,12 +17,14 @@ class AdaptiveNavigationFrame extends StatelessWidget {
   final Widget child;
   final bool hideNavigation;
   final bool bottomOnly;
+  final bool extendBody;
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(builder: (context, constraints) {
       final side = !bottomOnly && constraints.maxWidth >= 600;
       return Scaffold(
+        extendBody: extendBody && !side && !hideNavigation,
         body: Row(
           children: [
             if (!hideNavigation && side)

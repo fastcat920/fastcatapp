@@ -292,6 +292,7 @@ class _MinePageState extends ConsumerState<MinePage>
       );
     }
 
+    final insets = AndroidHandheldLayout.rootScrollInsets(context);
     return FastCatPageScaffold(
       rootPage: true,
       backgroundColor: isDark ? null : const Color(0xFFFAFBFD),
@@ -312,10 +313,11 @@ class _MinePageState extends ConsumerState<MinePage>
         ],
       ),
       body: RefreshIndicator(
+        edgeOffset: insets.top,
         onRefresh: _doRefresh,
         child: ListView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+          padding: insets + const EdgeInsets.fromLTRB(16, 12, 16, 12),
           children: [
 // Desktop title + actions are now in the fixed AppBar.
             _buildAccountInfoCard(

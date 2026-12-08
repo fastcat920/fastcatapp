@@ -79,7 +79,8 @@ class MobileNavigationBar extends ConsumerWidget {
               constraints: const BoxConstraints(
                   maxWidth: AndroidHandheldLayout.navigationWidth),
               child: Material(
-                color: colorScheme.surfaceContainerLow,
+                color: colorScheme.surfaceContainerLow.withValues(alpha: 0.82),
+                surfaceTintColor: Colors.transparent,
                 shadowColor: colorScheme.shadow.withValues(alpha: 0.3),
                 elevation: 3,
                 shape: StadiumBorder(

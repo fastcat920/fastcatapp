@@ -113,6 +113,9 @@ class _AdaptiveShellLayoutState extends ConsumerState<AdaptiveShellLayout> {
       child: AdaptiveNavigationFrame(
         hideNavigation: system.isTV,
         bottomOnly: AndroidHandheldLayout.enabled,
+        extendBody: AndroidHandheldLayout.enabled &&
+            const {'/', '/plans', '/invite', '/mine'}
+                .contains(GoRouterState.of(context).uri.path),
         sideNavigation: DesktopNavigationRail(
           selectedIndex: currentIndex,
           onDestinationSelected: (index) =>

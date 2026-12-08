@@ -49,6 +49,10 @@ void main() {
       tester.view.devicePixelRatio = 1;
       tester.view.physicalSize = const Size(1200, 800);
       addTearDown(tester.view.reset);
+      tester.view.padding = const FakeViewPadding(top: 24, bottom: 20);
+      tester.view.viewPadding = const FakeViewPadding(top: 24, bottom: 20);
+      final controller = ScrollController();
+      addTearDown(controller.dispose);
       var tapped = -1;
       await tester.pumpWidget(ProviderScope(
           child: MaterialApp(
@@ -61,18 +65,24 @@ void main() {
         ),
         home: AdaptiveNavigationFrame(
           bottomOnly: true,
+          extendBody: true,
           sideNavigation: const Text('side navigation'),
           bottomNavigation: MobileNavigationBar(
               selectedIndex: 0,
               onDestinationSelected: (value) => tapped = value),
-          child: FastCatPageScaffold(
-            rootPage: true,
-            appBar: AppBar(title: const Text('Title')),
-            body: ListView.builder(
-                itemCount: 100,
-                itemExtent: 60,
-                itemBuilder: (context, index) => Text('Item $index')),
-          ),
+          child: Builder(
+              builder: (context) => FastCatPageScaffold(
+                    rootPage: true,
+                    appBar: AppBar(title: const Text('Title')),
+                    body: ListView.builder(
+                        controller: controller,
+                        padding:
+                            AndroidHandheldLayout.rootScrollInsets(context) +
+                                const EdgeInsets.symmetric(vertical: 12),
+                        itemCount: 100,
+                        itemExtent: 60,
+                        itemBuilder: (context, index) => Text('Item $index')),
+                  )),
         ),
       )));
       await tester.pumpAndSettle();
@@ -90,7 +100,22 @@ void main() {
           .descendant(of: find.byType(AppBar), matching: find.byType(Material))
           .first;
       expect(tester.widget<Material>(barMaterial).color, Colors.transparent);
-      await tester.drag(list, const Offset(0, -400));
+      expect(tester.getTopLeft(list).dy, 0);
+      expect(tester.getBottomRight(list).dy, 800);
+      expect(
+          tester.getTopLeft(find.text('Item 0')).dy, 24 + kToolbarHeight + 12);
+      expect(tester.getBottomRight(capsule).dy, 800 - 20 - 8);
+      expect(tester.widget<Material>(capsule).color!.a, closeTo(0.82, 0.01));
+      for (final offset in [24.0, 48.0, 96.0, 0.0]) {
+        controller.jumpTo(offset);
+        await tester.pumpAndSettle();
+        final alpha = tester.widget<Material>(barMaterial).color!.a;
+        expect(alpha, closeTo((offset / 48).clamp(0.0, 1.0) * 0.85, 0.01));
+      }
+      controller.jumpTo(controller.position.maxScrollExtent);
+      await tester.pumpAndSettle();
+      expect(tester.getBottomRight(find.text('Item 99')).dy,
+          lessThanOrEqualTo(tester.getTopLeft(capsule).dy - 12));
       await tester.pumpAndSettle();
       expect(tester.getTopLeft(title), origin);
       expect(tester.widget<Material>(barMaterial).color,
