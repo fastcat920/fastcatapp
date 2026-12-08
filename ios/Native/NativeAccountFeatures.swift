@@ -1,9 +1,9 @@
+import FastCatSupport
 import SwiftUI
 import NetworkExtension
 import Network
 import AVFoundation
 import WebKit
-import QuickLook
 import UserNotifications
 
 @MainActor enum NativeDeviceIdentity {
@@ -183,13 +183,243 @@ enum NativePreviewData {
 @MainActor
 final class NativeSupportNotifications: NSObject, ObservableObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
   static let shared = NativeSupportNotifications()
-  @Published var token = ""
+  struct SupportNotification: Equatable {
+    let conversationID: String
+    let messageID: String
+  }
+
   @Published var unreadCount = UIApplication.shared.applicationIconBadgeNumber
-  @Published var openSupport = false
-  var visibleConversation: String?
+  @Published var pendingNotification: SupportNotification?
   @Published var notice: String?
-  func unregister() {
-    unreadCount = 0; UIApplication.shared.applicationIconBadgeNumber = 0
+  var chatVisible = false
+  private var deviceToken: Data?
+  private var support: FastCatSupport?
+  private var owner: SessionStore.LoginIdentity?
+  private var logoutTask: Task<Void, Never>?
+  private var connectionTask: Task<Void, Never>?
+  private var registrationInFlight = false
+  private var lastRegistration: PushRegistration?
+  private var lastRegistrationAt: Date?
+  private var requestedPermission = false
+  private var recentMessages: [String] = []
+  private var player: AVAudioPlayer?
+  private static let soundKey = "fastcat.native.support.sound"
+
+  private struct PushRegistration: Equatable {
+    let conversation: String
+    let token: Data
+    let language: String
+  }
+
+
+  func client(for session: SessionStore, language: String) async -> FastCatSupport? {
+#if DEBUG && targetEnvironment(simulator)
+    if ProcessInfo.processInfo.environment["FASTCAT_UI_SCENARIO"] != nil { return nil }
+#endif
+    let currentOwner = session.loginIdentity
+    await logoutTask?.value
+    guard !Task.isCancelled, session.loginIdentity == currentOwner else { return nil }
+    if let support, owner == currentOwner { return support }
+    guard let configuration = await TVRemoteConfigManager.shared.supportConfiguration(),
+          !Task.isCancelled, session.loginIdentity == currentOwner,
+          configuration.baseURL.scheme == "https" else { return nil }
+    if let support, owner == currentOwner { return support }
+
+    let email = session.email?.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard currentOwner == nil || email?.isEmpty == false else { return nil }
+    let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+    let client = FastCatSupport(configuration: .init(
+      baseURL: configuration.baseURL, appKey: configuration.appKey,
+      user: .init(id: email?.lowercased() ?? "guest", email: email, profile: [
+        "platform": .string("ios"), "appVersion": .string(version),
+      ]),
+      apnsEnvironment: Self.environment == "sandbox" ? .sandbox : .production
+    ))
+    client.hostLanguage = TVLanguage.resolved(from: language).locale.languageCode ?? "en"
+    client.incomingSoundManagedByHost = true
+    client.soundEnabled = UserDefaults.standard.object(forKey: Self.soundKey) as? Bool ?? true
+    client.onIncomingMessage = { [weak self, weak client] message in
+      guard let self, let client, self.support === client else { return }
+      self.playIncomingMessage(message.id)
+    }
+    client.onUnreadCount = { [weak self, weak client] count in
+      guard let self, let client, self.support === client else { return }
+      self.unreadCount = count
+      UIApplication.shared.applicationIconBadgeNumber = count
+    }
+    client.diagnosticHandlers["basic"] = { request in
+      try request.checkAuthorization()
+      return ["platform": .string("ios"), "appVersion": .string(version),
+              "osVersion": .string(ProcessInfo.processInfo.operatingSystemVersionString)]
+    }
+    client.diagnosticHandlers["status"] = { request in
+      try request.checkAuthorization()
+      return ["connection": .object(["status": .string(VPNManager.shared.statusString)])]
+    }
+    client.diagnosticHandlers["network"] = { request in
+      try request.checkAuthorization()
+      let start = ProcessInfo.processInfo.systemUptime
+      let probe = URLRequest(url: URL(string: "https://www.gstatic.com/generate_204")!, timeoutInterval: 8)
+      let (_, response) = try await URLSession.shared.data(for: probe)
+      try request.checkAuthorization()
+      let milliseconds = (ProcessInfo.processInfo.systemUptime - start) * 1000
+      return ["checks": .object(["systemRouteHTTPS": .number(Double((response as? HTTPURLResponse)?.statusCode ?? 0)),
+                                  "elapsedMs": .number(milliseconds.rounded())])]
+    }
+    client.diagnosticHandlers["logs"] = { request in
+      try request.checkAuthorization()
+      return ["logs": .array(NativeActivityLog.shared.rows.suffix(60).map { .string($0) })]
+    }
+    owner = currentOwner
+    support = client
+    return client
+  }
+
+  func monitor(session: SessionStore, language: String) async {
+    guard session.isSignedIn else { return }
+    let currentOwner = session.loginIdentity
+    while !Task.isCancelled && session.loginIdentity == currentOwner {
+      if let client = await client(for: session, language: language) {
+        client.hostLanguage = TVLanguage.resolved(from: language).locale.languageCode ?? "en"
+        await connect(client)
+        guard !Task.isCancelled, support === client else { return }
+        if !client.conversationID.isEmpty {
+          if !requestedPermission && Self.environment != nil {
+            requestedPermission = true
+            let settings = await UNUserNotificationCenter.current().notificationSettings()
+            if settings.authorizationStatus == .notDetermined && !Task.isCancelled && support === client {
+              await enable()
+            }
+          }
+          if deviceToken == nil && Self.environment != nil && !Task.isCancelled {
+            let settings = await UNUserNotificationCenter.current().notificationSettings()
+            if settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional {
+              UIApplication.shared.registerForRemoteNotifications()
+            }
+          }
+          await registerToken()
+        }
+      }
+      do { try await Task.sleep(nanoseconds: 30_000_000_000) }
+      catch { return }
+    }
+  }
+
+  func connect(_ client: FastCatSupport) async {
+    guard support === client else { return }
+    if let connectionTask { await connectionTask.value; return }
+    let task = Task { await client.connect() }
+    connectionTask = task
+    await task.value
+    if support === client { connectionTask = nil }
+  }
+
+  func updateChatVisibility(_ visible: Bool, client: FastCatSupport) {
+    guard support === client else { return }
+    chatVisible = visible
+    Task {
+      guard self.support === client, self.chatVisible == visible, self.owner != nil else { return }
+      if visible {
+        await client.setVisible(true)
+        await self.connect(client)
+      } else {
+        await client.leaveChat()
+      }
+    }
+  }
+
+  func saveSoundPreference(_ enabled: Bool) {
+    UserDefaults.standard.set(enabled, forKey: Self.soundKey)
+    if enabled { playTone() }
+  }
+
+  private func playIncomingMessage(_ id: String) {
+    guard !id.isEmpty, UIApplication.shared.applicationState == .active,
+          !recentMessages.contains(id) else { return }
+    recentMessages.append(id)
+    if recentMessages.count > 128 { recentMessages.removeFirst() }
+    if support?.soundEnabled == true { playTone() }
+  }
+
+  private func playTone() {
+    guard let url = Bundle.main.url(forResource: "SupportNotification", withExtension: "wav") else { return }
+    player = try? AVAudioPlayer(contentsOf: url)
+    player?.play()
+  }
+
+  func registerToken() async {
+    guard owner != nil, Self.environment != nil, let support, let deviceToken,
+          !support.conversationID.isEmpty, !registrationInFlight else { return }
+    let registration = PushRegistration(conversation: support.conversationID, token: deviceToken, language: support.hostLanguage)
+    if lastRegistration == registration, let lastRegistrationAt,
+       Date().timeIntervalSince(lastRegistrationAt) < 6 * 3600 { return }
+    registrationInFlight = true
+    defer { registrationInFlight = false }
+    do {
+      try await support.registerAPNsToken(deviceToken)
+      guard self.support === support else { return }
+      lastRegistration = registration
+      lastRegistrationAt = Date()
+      notice = nil
+    } catch {
+      if self.support === support { notice = "推送注册失败，可稍后重试 / Push registration failed. Try again later." }
+    }
+  }
+
+  func openNotification(for session: SessionStore, language: String) async -> Bool {
+    guard session.isSignedIn, let notification = pendingNotification,
+          let support = await client(for: session, language: language) else { return false }
+    await connect(support)
+    guard !Task.isCancelled, self.support === support, pendingNotification == notification else { return false }
+    pendingNotification = nil
+    let opensChat = support.handleNotification([
+      "type": "support.reply", "conversationId": notification.conversationID, "messageId": notification.messageID,
+    ])
+    return opensChat
+  }
+
+  func endSession(email: String? = nil) {
+    let previous = support
+    connectionTask?.cancel()
+    connectionTask = nil
+    support = nil
+    owner = nil
+    lastRegistration = nil
+    lastRegistrationAt = nil
+    recentMessages.removeAll()
+    player?.stop()
+    player = nil
+    chatVisible = false
+    notice = nil
+    unreadCount = 0
+    UIApplication.shared.applicationIconBadgeNumber = 0
+    let address = email?.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard previous != nil || address?.isEmpty == false else { return }
+    let priorLogout = logoutTask
+    logoutTask = Task {
+      await priorLogout?.value
+      let client: FastCatSupport
+      if let previous {
+        client = previous
+      } else {
+        guard let address, let config = await TVRemoteConfigManager.shared.supportConfiguration(),
+              config.baseURL.scheme == "https" else { return }
+        client = FastCatSupport(configuration: .init(
+          baseURL: config.baseURL, appKey: config.appKey,
+          user: .init(id: address.lowercased(), email: address)
+        ))
+      }
+      do { try await client.logout() }
+      catch {
+        try? await client.unregisterPushDevice()
+        await client.stop()
+      }
+    }
+  }
+
+  func unregister(email: String?) {
+    pendingNotification = nil
+    endSession(email: email)
     guard let saved = KeychainStore.read(key: "support-push-revoke"), let bytes = saved.data(using: .utf8), let object = try? JSONDecoder().decode([String: String].self, from: bytes), let raw = object["url"], let url = URL(string: raw), let token = object["token"], let body = object["body"] else { return }
     var request = URLRequest(url: url, timeoutInterval: 15); request.httpMethod = "DELETE"
     request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization"); request.setValue("application/json", forHTTPHeaderField: "Content-Type"); request.httpBody = body.data(using: .utf8)
@@ -197,9 +427,25 @@ final class NativeSupportNotifications: NSObject, ObservableObject, UIApplicatio
       if let (_, response) = try? await URLSession.shared.data(for: request), let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode), KeychainStore.read(key: "support-push-revoke") == saved { KeychainStore.delete(key: "support-push-revoke") }
     }
   }
-  func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool { UNUserNotificationCenter.current().delegate = self; return true }
+  func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+    UNUserNotificationCenter.current().delegate = self
+    if Self.environment != nil {
+      Task {
+        let settings = await UNUserNotificationCenter.current().notificationSettings()
+        switch settings.authorizationStatus {
+        case .authorized, .provisional, .ephemeral:
+          application.registerForRemoteNotifications()
+        default:
+          break
+        }
+      }
+    }
+    return true
+  }
   func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data) {
-    NativeSupportNotifications.shared.token = deviceToken.map { String(format: "%02x", $0) }.joined()
+    let bridge = NativeSupportNotifications.shared
+    bridge.deviceToken = deviceToken
+    Task { await bridge.registerToken() }
   }
   func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
     NativeSupportNotifications.shared.notice = "推送暂不可用 / Push is currently unavailable"
@@ -224,136 +470,35 @@ final class NativeSupportNotifications: NSObject, ObservableObject, UIApplicatio
   }
   nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
     let count = notification.request.content.badge?.intValue
-    let conversation = notification.request.content.userInfo["conversationId"] as? String
+    let info = notification.request.content.userInfo
+    let conversation = info["type"] as? String == "support.reply" ? info["conversationId"] as? String : nil
+    let messageID = info["messageId"] as? String
     Task { @MainActor in
       let bridge = NativeSupportNotifications.shared
-      if let count { bridge.unreadCount = max(0, count) }
-      completionHandler(conversation != nil && conversation == bridge.visibleConversation ? [] : [.banner, .sound, .badge])
+      let belongsToCurrentChat = conversation != nil && conversation == bridge.support?.conversationID
+      if belongsToCurrentChat {
+        if let messageID { bridge.playIncomingMessage(messageID) }
+        if bridge.chatVisible {
+          completionHandler([])
+          return
+        }
+        if let count { bridge.unreadCount = max(0, count) }
+        completionHandler([.banner, .list, .badge])
+      } else {
+        completionHandler([.banner, .list, .sound, .badge])
+      }
     }
   }
   nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
-    Task { @MainActor in NativeSupportNotifications.shared.openSupport = true }
-    completionHandler()
-  }
-}
-
-struct NativeAttachmentPreview: UIViewControllerRepresentable {
-  let url: URL
-  func makeCoordinator() -> Coordinator { Coordinator(url: url) }
-  func makeUIViewController(context: Context) -> QLPreviewController { let controller = QLPreviewController(); controller.dataSource = context.coordinator; return controller }
-  func updateUIViewController(_ controller: QLPreviewController, context: Context) {}
-  final class Coordinator: NSObject, QLPreviewControllerDataSource {
-    let url: URL
-    init(url: URL) { self.url = url }
-    func numberOfPreviewItems(in controller: QLPreviewController) -> Int { 1 }
-    func previewController(_ controller: QLPreviewController, previewItemAt index: Int) -> QLPreviewItem { url as NSURL }
-  }
-}
-
-struct NativeSupportAssistancePage: View {
-  @ObservedObject var session: SessionStore
-  let language: String
-  let base: URL
-  let appKey: String
-  let conversation: String
-  let supportToken: String
-  @State private var state: NativeJSON = .null
-  @State private var busy = false
-  @State private var error: String?
-  @State private var confirm: NativeJSON?
-  @State private var confirming = false
-  @State private var active = true
-  @State private var consentSession = UUID().uuidString
-  private let capabilities = ["basic", "status", "network", "logs"]
-  private var deviceID: String { NativeDeviceIdentity.value }
-  private func t(_ zh: String, _ en: String) -> String { tvText(zh, en, language: language) }
-  var body: some View {
-    List {
-      Text(t("只有你确认后才会提交诊断信息。不会提供账户令牌、订阅配置或支付信息；不会远程修改网络设置。", "Diagnostic information is sent only after your confirmation. Account tokens, subscription profiles and payment information are excluded. Network settings cannot be changed remotely.")).fcFont(.caption).foregroundColor(.secondary)
-      if busy { ProgressView() }
-      if let error { Text(error).foregroundColor(FCStatus.error) }
-      FCFlutterSection(t("查询授权", "Diagnostic Permission")) {
-        Button(t("允许本次会话的诊断查询", "Allow Diagnostics for This Session")) { Task { await control("scope_grant") } }.disabled(busy)
-        Button(t("撤销查询授权", "Revoke Permission"), role: .destructive) { Task { await control("scope_revoke") } }.disabled(busy)
-        Text(t("每项查询仍需单独确认，退出本页将撤销授权。", "Each query still requires confirmation. Leaving this page revokes permission.")).fcFont(.caption).foregroundColor(.secondary)
+    let info = response.notification.request.content.userInfo
+    if info["type"] as? String == "support.reply",
+       let conversationID = info["conversationId"] as? String,
+       let messageID = info["messageId"] as? String {
+      Task { @MainActor in
+        NativeSupportNotifications.shared.pendingNotification = .init(conversationID: conversationID, messageID: messageID)
       }
-      ForEach(Array(state["requests"].rows.enumerated()), id: \.offset) { _, row in
-        if row["status"].text == "pending", capabilities.contains(row["capability"].text) {
-          VStack(alignment: .leading, spacing: 10) {
-            Text(capabilityName(row["capability"].text)).fcFont(.input, weight: .medium)
-            Button(t("查看并允许", "Review and Allow")) { confirm = row; confirming = true }.disabled(busy)
-            Button(t("拒绝", "Decline"), role: .destructive) { Task { await act(row, action: "decline") } }.disabled(busy)
-          }
-        }
-      }
-      Button(t("刷新请求", "Refresh Requests")) { Task { await refresh(register: false) } }.disabled(busy)
-    }.navigationTitle(t("诊断协助", "Diagnostic Assistance")).navigationBarTitleDisplayMode(.inline)
-      .task {
-        active = true; await refresh(register: true)
-        while !Task.isCancelled {
-          do { try await Task.sleep(nanoseconds: 5_000_000_000) } catch { return }
-          await refresh(register: false)
-        }
-      }
-      .onDisappear { active = false; Task { _ = try? await exchange(["action": "scope_revoke", "scope": "query", "deviceId": deviceID, "consentSessionId": consentSession]) } }
-      .alert(t("提交这项诊断信息？", "Send This Diagnostic Information?"), isPresented: $confirming) {
-        Button(t("取消", "Cancel"), role: .cancel) { confirm = nil }
-        Button(t("允许并提交", "Allow and Send")) { if let confirm { Task { await act(confirm, action: "accept") } } }
-      } message: { Text(capabilityName(confirm?["capability"].text ?? "") + "\n" + t("信息会发送给当前客服会话。", "Information will be sent to this support conversation.")) }
-  }
-  private func capabilityName(_ name: String) -> String {
-    switch name {
-    case "basic": return t("客户端与系统版本", "App and System Version")
-    case "status": return t("VPN 连接状态", "VPN Connection Status")
-    case "network": return t("HTTPS 连通性与耗时", "HTTPS Reachability and Timing")
-    case "logs": return t("脱敏的运行事件", "Redacted Activity Events")
-    default: return name
     }
-  }
-  @MainActor private func exchange(_ body: [String: Any]? = nil) async throws -> NativeJSON {
-    guard var components = URLComponents(url: base.appendingPathComponent("api/widget/assistance"), resolvingAgainstBaseURL: false) else { throw URLError(.badURL) }
-    components.queryItems = [URLQueryItem(name: "appKey", value: appKey), URLQueryItem(name: "client", value: "sdk")]
-    if body == nil { components.queryItems!.append(URLQueryItem(name: "id", value: conversation)) }
-    guard let url = components.url else { throw URLError(.badURL) }
-    var request = URLRequest(url: url, timeoutInterval: 20); request.setValue("Bearer " + supportToken, forHTTPHeaderField: "Authorization")
-    if var body { body["id"] = conversation; request.httpMethod = "POST"; request.httpBody = try JSONSerialization.data(withJSONObject: body); request.setValue("application/json", forHTTPHeaderField: "Content-Type") }
-    let (data, response) = try await URLSession.shared.data(for: request)
-    guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else { throw URLError(.badServerResponse) }
-    return try JSONDecoder().decode(NativeJSON.self, from: data)
-  }
-  @MainActor private func refresh(register: Bool) async {
-    guard !busy, active else { return }; busy = true; defer { busy = false }; let owner = session.loginIdentity
-    do {
-      let value = try await exchange(register ? ["action": "register", "deviceId": deviceID, "capabilities": capabilities, "repairCapabilities": [String](), "repairProtocol": 3, "consentProtocol": 1, "consentSessionId": consentSession, "routeOptions": [[String: String]]()] : nil)
-      guard active, session.loginIdentity == owner else { return }; state = value; error = nil
-    } catch { if active, session.loginIdentity == owner { self.error = t("协助状态暂时无法读取，请重试。", "Could not load assistance status. Try again.") } }
-  }
-  @MainActor private func control(_ action: String) async {
-    guard !busy else { return }; busy = true; defer { busy = false }; let owner = session.loginIdentity
-    do {
-      let value = try await exchange(["action": action, "scope": "query", "deviceId": deviceID, "consentSessionId": consentSession])
-      guard active, session.loginIdentity == owner else { return }; state = value; error = nil
-    } catch { self.error = t("授权状态更新失败", "Could not update permission") }
-  }
-  @MainActor private func act(_ row: NativeJSON, action: String) async {
-    guard !busy, active, capabilities.contains(row["capability"].text) else { return }; busy = true; defer { busy = false }; let owner = session.loginIdentity
-    do {
-      let accepted = try await exchange(["action": action, "deviceId": deviceID, "requestId": row["id"].text])
-      guard active, session.loginIdentity == owner else { return }; state = accepted
-      guard action == "accept", let request = accepted["requests"].rows.first(where: { $0["id"].text == row["id"].text }), let expiry = request["expires"].number, expiry > Date().timeIntervalSince1970 * 1000 else { return }
-      var report: [String: Any] = [:]
-      switch row["capability"].text {
-      case "basic": report = ["appVersion": Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "", "platform": "ios", "osVersion": ProcessInfo.processInfo.operatingSystemVersionString]
-      case "status": report = ["connection": ["status": VPNManager.shared.statusString]]
-      case "logs": report = ["events": Array(NativeActivityLog.shared.rows.suffix(60))]
-      case "network":
-        let started = Date(); let (_, response) = try await URLSession.shared.data(for: URLRequest(url: URL(string: "https://www.gstatic.com/generate_204")!, timeoutInterval: 8))
-        report = ["systemRouteHTTPS": (response as? HTTPURLResponse)?.statusCode ?? 0, "elapsedMs": Int(Date().timeIntervalSince(started) * 1000)]
-      default: return
-      }
-      guard active, session.loginIdentity == owner, expiry > Date().timeIntervalSince1970 * 1000 else { return }
-      state = try await exchange(["action": "result", "deviceId": deviceID, "requestId": row["id"].text, "report": report]); error = nil
-    } catch { if active, session.loginIdentity == owner { self.error = t("诊断提交未完成，请刷新状态后重试。", "Diagnostic submission did not complete. Refresh the status before retrying.") } }
+    completionHandler()
   }
 }
 
@@ -521,8 +666,11 @@ struct NativeDiagnosticPage: View {
   @State private var services = false
   @State private var domain = "www.google.com"
   @State private var vpnState = VPNManager.shared.statusString
-  private var connected: Bool { preview ? ProcessInfo.processInfo.environment["FASTCAT_UI_STATE"] == "connected" : vpnState == "connected" }
+  private var connected: Bool { preview ? ["connected", "diagnostic-results"].contains(ProcessInfo.processInfo.environment["FASTCAT_UI_STATE"] ?? "") : vpnState == "connected" }
   private func t(_ zh: String, _ en: String) -> String { tvText(zh, en, language: language) }
+  private func diagnosticText(_ key: String) -> String {
+    FCFlutterText.get("fcboardNetworkDiagnostics" + key, language: language)
+  }
   private var historyKey: String { "\(streaming)|\(services)|\(language)" }
   private var completed: Int { items.filter { $0.status == .success || $0.status == .warning || $0.status == .failure }.count }
   private var preview: Bool {
@@ -576,8 +724,7 @@ struct NativeDiagnosticPage: View {
           Label(busy ? t("停止检测", "Stop checks") : items.isEmpty ? t("开始检测", "Run checks") : t("重新检测", "Run again"), systemImage: busy ? "stop.circle" : "play.circle")
         }.buttonStyle(FCFlutterPrimaryButtonStyle()).disabled(!busy && (!connected || (!streaming && !services && !NativeDiagnosticNetworking.validDomain(domain))))
         if !streaming && !services {
-          Button(t("下载测速（最多消耗 100 MB）", "Download test (uses up to 100 MB)")) { checkTask = Task { await speedTest() } }
-            .frame(maxWidth: .infinity, minHeight: 44).disabled(busy || !connected)
+          Text(diagnosticText("DownloadTrafficNote")).fcFont(.caption).foregroundStyle(.secondary)
         }
         if let checkedAt { Text(t("检测时间：", "Checked: ") + checkedAt.formatted()).fcFont(.caption).foregroundStyle(.secondary) }
       }.fcCard()
@@ -599,6 +746,9 @@ struct NativeDiagnosticPage: View {
         resultOwner = session.token ?? "guest"
         if let cached = NativeDiagnosticHistory.shared.load(owner: session.token ?? "guest", key: historyKey) {
           items = cached.items; checkedAt = cached.checkedAt; node = cached.node
+        }
+        if preview, !streaming, !services, ProcessInfo.processInfo.environment["FASTCAT_UI_STATE"] == "diagnostic-results" {
+          checkTask = Task { await check() }
         }
       }
       .onReceive(NotificationCenter.default.publisher(for: Notification.Name("fastcat.vpn.statusChanged"))) { _ in
@@ -629,12 +779,13 @@ struct NativeDiagnosticPage: View {
       ]
     }
     return [
-      section(t("网络与 DNS", "Network & DNS")) { ["network", "dns", "IPv4", "IPv6"].contains($0) },
+      section(diagnosticText("Conclusion")) { $0 == "conclusion" },
+      section(diagnosticText("DownloadSpeed")) { $0 == "download" },
+      section(t("网络与 DNS", "Network & DNS")) { ["vpn", "network", "dns", "IPv4", "IPv6"].contains($0) },
       section(t("节点分层检测", "Layered node checks")) { $0 == "node" || $0.hasPrefix("node-") },
       section(t("本机 HTTP", "Local HTTP")) { $0.hasPrefix(t("本机 HTTP ·", "Local HTTP ·")) },
       section(t("本机 HTTPS", "Local HTTPS")) { $0.hasPrefix(t("本机 HTTPS ·", "Local HTTPS ·")) },
-      section(t("节点代理 HTTPS", "Node proxy HTTPS")) { $0.hasPrefix("Proxy ·") },
-      section(t("下载测速", "Download speed")) { $0 == "download" }
+      section(t("节点代理 HTTPS", "Node proxy HTTPS")) { $0.hasPrefix("Proxy ·") }
     ]
   }
 
@@ -668,7 +819,7 @@ struct NativeDiagnosticPage: View {
     checkTask?.cancel(); checkTask = nil; busy = false
     let id = runID; runID = UUID().uuidString
     for index in items.indices where items[index].status == .pending || items[index].status == .running { items[index].status = .cancelled }
-    Task { _ = await ipc("cancelStreamingProbes", ["run-id": id]) }
+    if !preview { Task { _ = await NativeCoreIPC.invoke("cancelStreamingProbes", data: id) } }
   }
   @MainActor private func set(_ id: String, _ status: NativeDiagnosticResult.Status, _ detail: String = "", resultLabel: String? = nil) {
     guard let index = items.firstIndex(where: { $0.id == id }) else { return }
@@ -703,6 +854,8 @@ struct NativeDiagnosticPage: View {
     ] : targets.map { .init(id: $0.0, title: $0.0) }
     if !streaming && !services {
       items.insert(contentsOf: [
+        .init(id: "vpn", title: diagnosticText("VpnStatus")),
+        .init(id: "node-delay", title: t("当前节点", "Current node")),
         .init(id: "network", title: t("本机网络", "Device network")),
         .init(id: "dns", title: t("DNS 解析", "DNS lookup")),
         .init(id: "node", title: t("节点入口", "Node endpoint")),
@@ -710,6 +863,8 @@ struct NativeDiagnosticPage: View {
         .init(id: "node-tcp", title: t("TCP 端口", "TCP port")),
         .init(id: "node-proxy", title: t("代理握手与 HTTP", "Proxy handshake & HTTP"))
       ], at: 0)
+      items.append(.init(id: "download", title: diagnosticText("DownloadSpeed")))
+      items.append(.init(id: "conclusion", title: diagnosticText("Conclusion")))
     }
     if preview {
       node = t("模拟节点", "Sample node")
@@ -718,6 +873,12 @@ struct NativeDiagnosticPage: View {
         set(item.id, .running)
         try? await Task.sleep(nanoseconds: 300_000_000)
         guard !Task.isCancelled, runID == id else { return }
+        if item.id == "download" {
+          displayDownload(.object(["status": .string("complete"), "sample-us": .number(5_050_000), "bytes": .number(99_999_999)]))
+          continue
+        }
+        if item.id == "conclusion" { setNetworkConclusion(.null); continue }
+        if item.id == "vpn" { set("vpn", .success, diagnosticText("Connected") + " · 00:01:22"); continue }
         set(item.id, index % 5 == 2 ? .warning : index % 5 == 3 ? .failure : .success, index % 5 == 2 ? t("访问受限 · HTTP 403 · 180 ms", "Restricted · HTTP 403 · 180 ms") : index % 5 == 3 ? t("连接超时", "Connection timed out") : "HTTP 200 · 120 ms")
       }
       return
@@ -733,7 +894,10 @@ struct NativeDiagnosticPage: View {
       await checkServices(id: id)
       return
     }
+    var nodeDiagnostic: NativeJSON = .null
     if !streaming {
+      let uptime = VPNManager.shared.connectedSince.map { NativeConnectionClock.format(Date().timeIntervalSince($0)) }
+      set("vpn", .success, [diagnosticText("Connected"), uptime.map { diagnosticText("RunningTime") + " " + $0 }].compactMap { $0 }.joined(separator: " · "))
       set("network", .running)
       let network = await NativeDiagnosticNetworking.networkType()
       guard !Task.isCancelled, runID == id, connected else { return }
@@ -743,19 +907,30 @@ struct NativeDiagnosticPage: View {
       guard !Task.isCancelled, runID == id, connected else { return }
       let fake = dns.ipv4.contains { $0.hasPrefix("198.18.") || $0.hasPrefix("198.19.") }
       set("dns", dns.ipv4.isEmpty && dns.ipv6.isEmpty ? .failure : .success,
-          [dns.ipv4.isEmpty ? nil : "A: " + dns.ipv4.joined(separator: ", "), dns.ipv6.isEmpty ? nil : "AAAA: " + dns.ipv6.joined(separator: ", "), fake ? t("fake-IP 模式正常结果", "Normal fake-IP result") : nil, dns.error, "\(dns.milliseconds) ms"].compactMap { $0 }.joined(separator: "\n"))
+          [domain, dns.ipv4.isEmpty ? nil : "A: " + dns.ipv4.map(NativeDiagnosticNetworking.maskedEndpoint).joined(separator: ", "), dns.ipv6.isEmpty ? nil : "AAAA: " + dns.ipv6.map(NativeDiagnosticNetworking.maskedEndpoint).joined(separator: ", "), fake ? t("fake-IP 模式正常结果", "Normal fake-IP result") : nil, dns.error, "\(dns.milliseconds) ms"].compactMap { $0 }.joined(separator: "\n"))
       if !node.isEmpty {
+        set("node-delay", .running)
+        let delayReply = await ipc("asyncTestDelay", ["proxy-name": node, "test-url": "https://www.gstatic.com/generate_204", "timeout": 5000])
+        guard !Task.isCancelled, runID == id, session.loginIdentity == owner else { return }
+        let delay = delayReply?.data(using: .utf8).flatMap { try? JSONDecoder().decode(NativeJSON.self, from: $0) }?["value"].number ?? 0
+        set("node-delay", delay > 0 ? .success : .failure, node, resultLabel: delay > 0 ? "\(Int(delay)) ms" : nil)
         set("node", .running)
         let reply = await ipc("diagnoseProxy", ["proxy-name": node, "test-url": "https://www.gstatic.com/generate_204", "timeout": 5000])
         guard !Task.isCancelled, connected, runID == id, session.loginIdentity == owner else { return }
         if let bytes = reply?.data(using: .utf8), let value = try? JSONDecoder().decode(NativeJSON.self, from: bytes) {
-          let endpoint = ["proxy-type", "network", "port"].map { value[$0].text }.filter { !$0.isEmpty }.joined(separator: " · ")
-          let failure = value["error"].text
+          nodeDiagnostic = value
+          let port = value["port"].text
+          let host = value["host"].text
+          let address = host.isEmpty ? "" : NativeDiagnosticNetworking.maskedEndpoint(host)
+            + (port.isEmpty ? "" : ":" + NativeDiagnosticNetworking.maskedPort(port))
+          let endpoint = [value["proxy-type"].text, value["network"].text.uppercased(), address].filter { !$0.isEmpty }.joined(separator: " · ")
+          let failure = value["failure-stage"].text
           set("node", value["host"].text.isEmpty ? .warning : .success, endpoint)
           func layer(_ id: String, status: String, elapsed: String) {
             let skipped = ["skipped", "unavailable", ""].contains(status)
             let detail = skipped ? t("此阶段未执行", "Stage not tested") : [elapsed.isEmpty ? "" : "\(elapsed) ms", status == "success" ? "" : failure].filter { !$0.isEmpty }.joined(separator: " · ")
-            set(id, status == "success" ? .success : skipped ? .warning : .failure, detail)
+            let addresses = id == "node-dns" ? value["resolved-ips"].rows.map { NativeDiagnosticNetworking.maskedEndpoint($0.text) }.joined(separator: ", ") : ""
+            set(id, status == "success" ? .success : skipped ? .warning : .failure, [status, addresses, detail].filter { !$0.isEmpty }.joined(separator: " · "))
           }
           layer("node-dns", status: value["dns-status"].text, elapsed: value["dns-elapsed-ms"].text)
           layer("node-tcp", status: value["tcp-status"].text, elapsed: value["tcp-elapsed-ms"].text)
@@ -765,7 +940,7 @@ struct NativeDiagnosticPage: View {
           for key in ["node-dns", "node-tcp", "node-proxy"] { set(key, .warning, t("此阶段未执行", "Stage not tested")) }
         }
       } else {
-        for key in ["node", "node-dns", "node-tcp", "node-proxy"] { set(key, .warning, t("未能读取当前节点", "Current node unavailable")) }
+        for key in ["node-delay", "node", "node-dns", "node-tcp", "node-proxy"] { set(key, .warning, t("未能读取当前节点", "Current node unavailable")) }
       }
     }
     for (name, url) in targets {
@@ -790,16 +965,48 @@ struct NativeDiagnosticPage: View {
           assessment = NativeStreamingRules.classify(service: name, status: http, body: String(decoding: data.prefix(524288), as: UTF8.self), finalURL: response.url?.absoluteString ?? "")
         }
         guard !Task.isCancelled, connected, runID == id, session.loginIdentity == owner else { return }
-        let outcome: NativeDiagnosticResult.Status = assessment == .reachable ? .success : assessment == .unreachable ? .failure : .warning
+        let expectedHTTP = name == "IPv4" || name == "IPv6" || url.contains("www.baidu.com") ? 200 : 204
+        let outcome: NativeDiagnosticResult.Status = streaming
+          ? (assessment == .reachable ? .success : assessment == .unreachable ? .failure : .warning)
+          : (http == expectedHTTP ? .success : .failure)
         let timing = "HTTP \(http) · \(elapsed) ms"
-        set(name, outcome, streaming ? timing : statusTitle(assessment) + " · " + timing,
+        set(name, outcome, timing,
             resultLabel: streaming ? statusTitle(assessment) : nil)
       } catch {
         guard !Task.isCancelled, connected, runID == id, session.loginIdentity == owner else { return }
         set(name, .failure, error.localizedDescription)
       }
     }
+    if !streaming, runID == id, connected, !Task.isCancelled, session.loginIdentity == owner {
+      setNetworkConclusion(nodeDiagnostic)
+      await measureDownload(id: id, nodeName: node)
+    }
   }
+
+  private func setNetworkConclusion(_ diagnostic: NativeJSON) {
+    let direct = items.filter { $0.id.hasPrefix(t("本机 HTTP", "Local HTTP")) }
+    let directOK = direct.contains { $0.status == .success }
+    let ipOK = items.contains { ["IPv4", "IPv6"].contains($0.id) && $0.status == .success }
+    let proxyOK = items.contains { $0.id.hasPrefix("Proxy ·") && $0.status == .success }
+    let dnsOK = items.contains { $0.id == "dns" && $0.status == .success }
+    let stage = diagnostic["failure-stage"].text
+    let result: (NativeDiagnosticResult.Status, String)
+    if !proxyOK && stage == "configuration" { result = (.failure, "Configuration") }
+    else if !proxyOK && !node.isEmpty && ["", "unavailable", "core_unavailable"].contains(diagnostic["diagnostic-status"].text) { result = (.warning, "CoreUnavailable") }
+    else if !proxyOK && !directOK && !ipOK && items.contains(where: { $0.id == "network" && $0.status == .failure }) { result = (.failure, "NoNetwork") }
+    else if proxyOK {
+      result = dnsOK && ipOK && direct.allSatisfy { $0.status == .success } ? (.success, "Healthy") : (.warning, "ProxyWorking")
+    } else if !directOK && !ipOK { result = (.warning, "RouteUncertain") }
+    else if !dnsOK { result = (.failure, "Dns") }
+    else if node.isEmpty { result = (.warning, "NodeUnknown") }
+    else {
+      let reason = ["dns": "NodeDns", "tcp": diagnostic["tcp-status"].text == "refused" ? "TcpRefused" : "Tcp",
+                    "tls": "Tls", "protocol": "Protocol", "udp": "Udp"]
+      result = (.failure, reason[stage] ?? "Proxy")
+    }
+    set("conclusion", result.0, diagnosticText("Conclusion" + result.1))
+  }
+
   @MainActor private func checkServices(id: String) async {
     guard let owner = session.loginIdentity else { return }
     do {
@@ -867,19 +1074,42 @@ struct NativeDiagnosticPage: View {
     }.joined(separator: "\n")
   }
 
-  @MainActor private func speedTest() async {
-    guard !busy, connected else { return }
-    busy = true; checkedAt = Date(); runID = UUID().uuidString
-    let id = runID; let owner = session.loginIdentity
-    if !items.contains(where: { $0.id == "download" }) { items.append(.init(id: "download", title: t("下载测速", "Download speed"))) }
-    set("download", .running)
-    defer { if runID == id { busy = false; save() } }
-    if preview { try? await Task.sleep(nanoseconds: 500_000_000); guard !Task.isCancelled, runID == id else { return }; set("download", .success, "100 Mbps · " + t("模拟结果", "Sample result")); return }
-    let name = await NativeCoreIPC.effectiveNode()
-    let reply = await ipc("streamingProbe", ["proxy-name": name, "url": "https://www.gstatic.com/generate_204", "timeout": 5000, "max-body-size": 1024, "download-speed": true, "run-id": id])
+  @MainActor private func measureDownload(id: String, nodeName: String) async {
+    guard !nodeName.isEmpty else { set("download", .warning, diagnosticText("DownloadNoNode")); return }
+    set("download", .running, diagnosticText("DownloadRunning"))
+    let owner = session.loginIdentity
+    guard await NativeCoreIPC.effectiveNode() == nodeName, !Task.isCancelled, runID == id else {
+      if runID == id { set("download", .cancelled, diagnosticText("DownloadCancelled")) }
+      return
+    }
+    let reply = await ipc("streamingProbe", ["proxy-name": nodeName, "url": "", "timeout": 10000, "download-speed": true, "run-id": id])
     guard !Task.isCancelled, connected, runID == id, session.loginIdentity == owner else { return }
-    guard let data = reply?.data(using: .utf8), let value = try? JSONDecoder().decode(NativeJSON.self, from: data), let bytes = value["download"]["bytes"].number, let duration = value["download"]["sample-us"].number, duration > 0 else { set("download", .failure, t("下载测速未完成", "Download test did not complete")); return }
-    set("download", .success, String(format: "%.2f Mbps", bytes * 8 / duration))
+    let current = await NativeCoreIPC.effectiveNode()
+    guard !Task.isCancelled, runID == id else { return }
+    guard current == nodeName else { set("download", .cancelled, diagnosticText("DownloadCancelled")); return }
+    let result = reply?.data(using: .utf8).flatMap { try? JSONDecoder().decode(NativeJSON.self, from: $0) }?["download"] ?? .null
+    displayDownload(result)
+  }
+
+  private func displayDownload(_ result: NativeJSON) {
+    let bytes = result["bytes"].number ?? 0
+    let sample = result["sample-us"].number ?? 0
+    var lines: [String] = []
+    let status: NativeDiagnosticResult.Status
+    switch result["status"].text {
+    case "complete" where bytes > 0 && sample > 0:
+      status = .success
+      lines.append(diagnosticText("DownloadAverageSpeed") + ": " + String(format: "%.2f Mbps", bytes * 8 / sample))
+    case "no-node": status = .warning; lines.append(diagnosticText("DownloadNoNode"))
+    case "cancelled": status = .cancelled; lines.append(diagnosticText("DownloadCancelled"))
+    default:
+      status = .failure; lines.append(diagnosticText("DownloadFailed"))
+      if let code = result["http-status"].number, code != 200 { lines.append("HTTP \(Int(code))") }
+    }
+    if sample > 0 { lines.append(diagnosticText("DownloadSampleTime") + ": " + String(format: "%.2f ", sample / 1_000_000) + diagnosticText("DownloadSecondsUnit")) }
+    if bytes > 0 { lines.append(diagnosticText("DownloadTotalBytes") + ": " + String(format: "%.2f MB", bytes / 1_000_000)) }
+    if status == .success && sample < 1_000_000 { lines.append(diagnosticText("DownloadShort")) }
+    set("download", status, lines.joined(separator: "\n"))
   }
   private func statusTitle(_ value: NativeStreamingStatus) -> String {
     switch value {

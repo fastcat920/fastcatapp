@@ -1,3 +1,4 @@
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 import 'dart:io';
 
 import 'package:fl_clash/fcboard/features/payment/providers/coupon_wallet_provider.dart';
@@ -74,7 +75,7 @@ class _CouponWalletPageState extends ConsumerState<CouponWalletPage> {
     final plans = ref.watch(fcboardSubscriptionProvider);
     final planNames = {for (final plan in plans) plan.id: plan.name};
 
-    return Scaffold(
+    return FastCatPageScaffold(
       backgroundColor: Theme.of(context).brightness == Brightness.dark
           ? null
           : const Color(0xFFFAFBFD),

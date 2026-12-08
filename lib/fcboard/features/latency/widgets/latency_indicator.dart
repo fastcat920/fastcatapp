@@ -28,7 +28,7 @@ class LatencyIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final useNumber = displayNumber ?? FCboardConfig.latencyDisplayNumber;
-    if (useNumber) {
+    if (useNumber && delayValue != null) {
       return _buildNumberIndicator(context, discountPercent);
     }
     return _buildIconIndicator(context);
@@ -96,13 +96,6 @@ class LatencyIndicator extends StatelessWidget {
         ),
       );
     }
-    if (delayValue == null) {
-      return GestureDetector(
-        onTap: onTap,
-        child: Text('—', style: theme.textTheme.labelSmall),
-      );
-    }
-
     final timeoutText = AppLocalizations.of(context).fcboardTimeout;
     final displayValue =
         applyLatencyDisplayDiscount(delayValue, discountPercent)!;
@@ -117,10 +110,11 @@ class LatencyIndicator extends StatelessWidget {
       onTap: onTap,
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-        decoration: BoxDecoration(
+        decoration: ShapeDecoration(
           color: color.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(4),
-          border: Border.all(color: color.withValues(alpha: 0.3)),
+          shape: StadiumBorder(
+            side: BorderSide(color: color.withValues(alpha: 0.3)),
+          ),
         ),
         child: Text(
           isCompact && !timedOut ? '$displayValue' : label,

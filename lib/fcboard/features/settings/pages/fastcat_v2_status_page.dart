@@ -1,3 +1,4 @@
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 import 'package:fl_clash/clash/clash.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:flutter/material.dart';
@@ -33,7 +34,7 @@ class _FastCatV2StatusState extends ConsumerState<FastCatV2StatusPage> {
       'unavailable': zh ? '不可用' : 'Unavailable',
       'disabled': zh ? '节点未启用' : 'Disabled for node',
     };
-    return Scaffold(
+    return FastCatPageScaffold(
       appBar: AppBar(
         title: Text(zh ? 'FastCat v2 连接状态' : 'FastCat v2 connections'),
         actions: [

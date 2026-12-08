@@ -1,3 +1,4 @@
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 import 'package:fl_clash/common/cached_cupertino_page.dart';
 import 'package:fl_clash/common/serial_operation_queue.dart';
 import 'package:fl_clash/fcboard/features/auth/widgets/customer_service_viewport.dart';
@@ -655,7 +656,7 @@ class CustomerServiceHelper {
       Future<void> openView(BuildContext viewContext) async =>
           _openEmbeddedCustomerService(viewContext,
               signature: signature,
-              builder: (hide, session) => Scaffold(
+              builder: (hide, session) => FastCatPageScaffold(
                     appBar: AppBar(
                         title: Text(
                             AppLocalizations.of(viewContext).onlineSupportTitle),
@@ -1090,7 +1091,8 @@ class _EmbeddedCustomerServiceFrameState
     );
     final mediaQuery = MediaQuery.of(context);
     final size = mediaQuery.size;
-    final useSideNavigation = size.width > size.height || system.isTV;
+    final useSideNavigation = !AndroidHandheldLayout.enabled &&
+        (size.width > size.height || system.isTV);
 
     if (useSideNavigation) {
       return Positioned(
@@ -1105,7 +1107,10 @@ class _EmbeddedCustomerServiceFrameState
       );
     }
 
-    final bottom = _mobileRootMenuHeight + mediaQuery.padding.bottom;
+    final menuHeight = AndroidHandheldLayout.enabled
+        ? AndroidHandheldLayout.navigationSpace(mediaQuery.textScaler)
+        : _mobileRootMenuHeight;
+    final bottom = menuHeight + mediaQuery.padding.bottom;
     return Positioned(
       left: 0,
       top: 0,

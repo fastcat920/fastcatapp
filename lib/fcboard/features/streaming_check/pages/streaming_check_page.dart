@@ -1,3 +1,4 @@
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 import 'package:fl_clash/common/app_dialog.dart';
 import 'package:fl_clash/fcboard/features/shared/widgets/tv_page_frame.dart';
 import 'package:fl_clash/widgets/tv_back_button.dart';
@@ -714,7 +715,7 @@ class _StreamingCheckPageState extends ConsumerState<StreamingCheckPage> {
       unawaited(_verifyStoredNode());
     });
 
-    return Scaffold(
+    return FastCatPageScaffold(
       backgroundColor: XbUiTokens.pageBackground(context),
       appBar: AppBar(
         leadingWidth: system.isTV ? 68 : null,

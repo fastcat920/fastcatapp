@@ -1,3 +1,4 @@
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -153,7 +154,8 @@ class _InvitePageState extends ConsumerState<InvitePage>
     }
 
     final isDark = theme.brightness == Brightness.dark;
-    return Scaffold(
+    return FastCatPageScaffold(
+      rootPage: true,
       backgroundColor: isDark ? null : const Color(0xFFFAFBFD),
       appBar: AppBar(
         title: Text(appLocalizations.invite),

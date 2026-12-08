@@ -1,3 +1,4 @@
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 import 'package:fl_clash/fcboard/features/mine/utils/ticket_presentation.dart';
 import 'dart:io';
 
@@ -62,7 +63,7 @@ class _TicketPageState extends ConsumerState<TicketPage>
     final l10n = AppLocalizations.of(context);
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    return Scaffold(
+    return FastCatPageScaffold(
       backgroundColor: isDark ? null : XbUiTokens.pageBackgroundLight,
       appBar: AppBar(
         title: Text(l10n.fcboardMyTickets),

@@ -480,8 +480,8 @@ struct TVLatencyIndicator: View {
           .font(TVFont.medium(12))
           .foregroundStyle(color)
           .padding(.horizontal, tv(5)).padding(.vertical, tv(3))
-          .background(color.opacity(0.1))
-          .clipShape(RoundedRectangle(cornerRadius: tv(4), style: .continuous))
+          .background(color.opacity(0.1), in: Capsule())
+          .overlay(Capsule().strokeBorder(color.opacity(0.3), lineWidth: tv(1)))
       }
       else {
         Canvas { context, size in

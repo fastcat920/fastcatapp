@@ -30,6 +30,35 @@ void main() {
     expect(find.byTooltip('测速失败'), findsNothing);
   });
 
+  testWidgets('numeric node indicator shows the bolt until a result arrives',
+      (tester) async {
+    Future<void> show(int? delay) => tester.pumpWidget(MaterialApp(
+          home: Scaffold(
+            body: LatencyIndicator(
+              delayValue: delay,
+              displayNumber: true,
+            ),
+          ),
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: AppLocalizations.delegate.supportedLocales,
+        ));
+
+    await show(null);
+    expect(find.byIcon(Icons.bolt_rounded), findsOneWidget);
+    expect(find.text('—'), findsNothing);
+    await show(0);
+    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    await show(-1);
+    expect(find.byIcon(Icons.bolt_rounded), findsNothing);
+    expect(find.text('Timeout'), findsOneWidget);
+    await show(80);
+    expect(find.byIcon(Icons.bolt_rounded), findsNothing);
+    expect(find.text('80ms'), findsOneWidget);
+  });
+
   for (final brightness in Brightness.values) {
     testWidgets('signal states, no visible numbers, and taps: $brightness',
         (tester) async {

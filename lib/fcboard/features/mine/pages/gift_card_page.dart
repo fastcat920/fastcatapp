@@ -1,3 +1,4 @@
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/fcboard/features/auth/providers/fcboard_user_provider.dart';
 import 'package:fl_clash/fcboard/features/mine/services/gift_card_redeem_service.dart';
@@ -15,8 +16,11 @@ class GiftCardPage extends ConsumerStatefulWidget {
   ConsumerState<GiftCardPage> createState() => _GiftCardPageState();
 }
 
+enum _GiftCardSection { instructions, records }
+
 class _GiftCardPageState extends ConsumerState<GiftCardPage> {
   final _codeCtrl = TextEditingController();
+  _GiftCardSection _section = _GiftCardSection.instructions;
   bool _isSubmitting = false;
   bool _isLoadingRecords = true;
   String? _recordsError;
@@ -63,13 +67,14 @@ class _GiftCardPageState extends ConsumerState<GiftCardPage> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    return Scaffold(
+    return FastCatPageScaffold(
       backgroundColor: isDark ? null : XbUiTokens.pageBackgroundLight,
       appBar: AppBar(
-        title: Text(AppLocalizations.of(context).fcboardGiftCardRedeem),
+        title: Text(l10n.fcboardGiftCardRedeem),
         centerTitle: true,
       ),
       body: SafeArea(
@@ -83,6 +88,7 @@ class _GiftCardPageState extends ConsumerState<GiftCardPage> {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 700),
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       _GiftCardSurface(
                         child: _GiftCardForm(
@@ -92,17 +98,33 @@ class _GiftCardPageState extends ConsumerState<GiftCardPage> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      _GiftCardSurface(
-                        child: const _GiftCardUsageGuide(),
+                      SegmentedButton<_GiftCardSection>(
+                        expandedInsets: EdgeInsets.zero,
+                        showSelectedIcon: false,
+                        segments: [
+                          ButtonSegment(
+                            value: _GiftCardSection.instructions,
+                            label: Text(l10n.fcboardUsageInstructions),
+                          ),
+                          ButtonSegment(
+                            value: _GiftCardSection.records,
+                            label: Text(l10n.fcboardGiftCardRedemptionRecords),
+                          ),
+                        ],
+                        selected: {_section},
+                        onSelectionChanged: (selection) =>
+                            setState(() => _section = selection.single),
                       ),
                       const SizedBox(height: 16),
                       _GiftCardSurface(
-                        child: _GiftCardRecords(
-                          records: _records,
-                          isLoading: _isLoadingRecords,
-                          errorMessage: _recordsError,
-                          onRetry: _loadRecords,
-                        ),
+                        child: _section == _GiftCardSection.instructions
+                            ? const _GiftCardUsageGuide()
+                            : _GiftCardRecords(
+                                records: _records,
+                                isLoading: _isLoadingRecords,
+                                errorMessage: _recordsError,
+                                onRetry: _loadRecords,
+                              ),
                       ),
                     ],
                   ),
@@ -184,16 +206,6 @@ class _GiftCardRecords extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(children: [
-          Icon(Icons.history_outlined,
-              color: theme.colorScheme.primary, size: 20),
-          const SizedBox(width: 8),
-          Text(
-            AppLocalizations.of(context).fcboardGiftCardRedemptionRecords,
-            style: XbUiText.sectionTitle(context),
-          ),
-        ]),
-        const SizedBox(height: 12),
         if (isLoading)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 24),
@@ -300,17 +312,9 @@ class _GiftCardUsageGuide extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(children: [
-          Icon(Icons.info_outline, color: theme.colorScheme.primary, size: 20),
-          const SizedBox(width: 8),
-          Text(l10n.fcboardUsageInstructions,
-              style: XbUiText.sectionTitle(context)),
-        ]),
-        const SizedBox(height: 12),
         _GuideItem(l10n.fcboardGiftCardUsageGuideItem1),
         const SizedBox(height: 8),
         _GuideItem(l10n.fcboardGiftCardUsageGuideItem2),
@@ -366,7 +370,6 @@ class _GiftCardForm extends StatelessWidget {
             controller: controller,
             decoration: InputDecoration(
               labelText: AppLocalizations.of(context).fcboardGiftCardCode,
-              
               border:
                   OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
               contentPadding:

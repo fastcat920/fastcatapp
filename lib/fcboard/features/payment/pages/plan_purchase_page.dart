@@ -1,3 +1,4 @@
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 import 'package:fl_clash/common/app_typography.dart';
 import 'package:fl_clash/common/app_dialog.dart';
 import 'package:fl_clash/widgets/tv_focusable.dart';
@@ -439,7 +440,7 @@ class _PlanPurchasePageState extends ConsumerState<PlanPurchasePage> {
     }
 
     // 移动端全屏或独立页面：带 AppBar 的 Scaffold
-    return Scaffold(
+    return FastCatPageScaffold(
       backgroundColor: isDark ? null : const Color(0xFFFAFBFD),
       appBar: AppBar(
         leading: const BackButton(),

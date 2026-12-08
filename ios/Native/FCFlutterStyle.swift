@@ -194,6 +194,7 @@ struct FCFlutterRow: View {
 }
 
 struct FCFlutterPrimaryButtonStyle: ButtonStyle {
+  var fill: Color = .accentColor
   var busy = false
   var horizontalPadding: CGFloat = 14
   @Environment(\.isEnabled) private var enabled
@@ -202,7 +203,7 @@ struct FCFlutterPrimaryButtonStyle: ButtonStyle {
     configuration.label.fcFont(.input, weight: .medium)
       .foregroundStyle(enabled || busy ? FCFlutterStyle.onPrimary(scheme) : (scheme == .dark ? FCFlutterStyle.darkText : Color.primary).opacity(0.38)).frame(maxWidth: .infinity, minHeight: 48)
       .padding(.horizontal, horizontalPadding)
-      .background(enabled || busy ? Color.accentColor.opacity(configuration.isPressed ? 0.82 : 1) : (scheme == .dark ? FCFlutterStyle.darkText : Color.primary).opacity(0.12),
+      .background(enabled || busy ? fill.opacity(configuration.isPressed ? 0.82 : 1) : (scheme == .dark ? FCFlutterStyle.darkText : Color.primary).opacity(0.12),
                   in: RoundedRectangle(cornerRadius: FCFlutterStyle.fieldRadius))
   }
 }
@@ -249,9 +250,16 @@ struct NativeVersionLink<Destination: View>: View {
   @ViewBuilder var destination: () -> Destination
   var body: some View {
     NavigationLink(destination: destination) {
-      Text(tvText("当前版本：V", "Current version: V", language: language) + (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""))
-        .fcFont(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, minHeight: 44)
+      NativeVersionLabel(language: language)
     }.buttonStyle(.plain)
+  }
+}
+
+struct NativeVersionLabel: View {
+  let language: String
+  var body: some View {
+    Text(tvText("当前版本：V", "Current version: V", language: language) + (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""))
+      .fcFont(.caption).foregroundStyle(.secondary).frame(maxWidth: .infinity, minHeight: 44)
   }
 }
 

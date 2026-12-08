@@ -1,3 +1,4 @@
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -160,7 +161,7 @@ class _SubscriptionPageState extends State<SubscriptionPage>
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
-    return Scaffold(
+    return FastCatPageScaffold(
       backgroundColor: isDark ? null : XbUiTokens.pageBackgroundLight,
       appBar: AppBar(
         title: Text(AppLocalizations.of(context).fcboardTrafficDetails),

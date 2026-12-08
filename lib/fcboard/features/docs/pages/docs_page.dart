@@ -1,3 +1,4 @@
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/gestures.dart';
 import 'dart:async';
@@ -88,7 +89,7 @@ class _DocsPageState extends ConsumerState<DocsPage>
     final asyncArticles = ref.watch(knowledgeArticlesProvider(language));
     final isDarkScaffold = Theme.of(context).brightness == Brightness.dark;
 
-    return Scaffold(
+    return FastCatPageScaffold(
       backgroundColor: isDarkScaffold ? null : const Color(0xFFFAFBFD),
       appBar: AppBar(
         title: Text(AppLocalizations.of(context).fcboardDocsCenter),
@@ -1098,7 +1099,7 @@ p{margin:8px 0}
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) unawaited(_closeDetailPage());
       },
-      child: Scaffold(
+      child: FastCatPageScaffold(
         backgroundColor: theme.scaffoldBackgroundColor,
         appBar: AppBar(
           leading: IconButton(

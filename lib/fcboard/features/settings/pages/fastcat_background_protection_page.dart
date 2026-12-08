@@ -1,3 +1,4 @@
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 import 'dart:async';
 import 'package:fl_clash/common/constant.dart';
 import 'package:flutter/material.dart';
@@ -158,7 +159,7 @@ class _FastCatBackgroundProtectionPageState
             ? (zh ? '受限制' : 'Restricted')
             : check('batteryExempt', zh ? '已允许' : 'Allowed',
                 zh ? '受限制' : 'Restricted');
-    return Scaffold(
+    return FastCatPageScaffold(
       backgroundColor: XbUiTokens.pageBackground(context),
       appBar: AppBar(
         title: Text(zh ? '连接保护' : 'Connection protection'),

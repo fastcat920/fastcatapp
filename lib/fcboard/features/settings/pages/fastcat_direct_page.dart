@@ -1,3 +1,4 @@
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -322,7 +323,7 @@ class _DirectState extends ConsumerState<FastCatDirectPage> {
 
     return PopScope(
         canPop: !_busy,
-        child: Scaffold(
+        child: FastCatPageScaffold(
             appBar: AppBar(
                 title: Text(_text('FastCat v2 直连', 'FastCat v2 Direct'))),
             body: ListView(padding: const EdgeInsets.all(20), children: [

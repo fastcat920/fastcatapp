@@ -75,6 +75,7 @@ data object VpnPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
     private var isBind: Boolean = false
     private lateinit var scope: CoroutineScope
     private var lastStartForegroundParams: StartForegroundParams? = null
+    private var lastClockFormat: String? = null
     private var timerJob: Job? = null
     private var heartbeatJob: Job? = null
     private var startupJob: Job? = null
@@ -276,9 +277,11 @@ data object VpnPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
         val startForegroundParams = runCatching {
             Gson().fromJson(data, StartForegroundParams::class.java)
         }.getOrNull() ?: return
+        val clockFormat = startForegroundParams.clockFormat(System.currentTimeMillis())
         val shouldUpdate = GlobalState.runLock.withLock {
             if (GlobalState.runState.value != RunState.START) return@withLock false
-            if (lastStartForegroundParams != startForegroundParams) {
+            if (lastStartForegroundParams != startForegroundParams || lastClockFormat != clockFormat) {
+                lastClockFormat = clockFormat
                 lastStartForegroundParams = startForegroundParams
                 true
             } else {
@@ -286,10 +289,7 @@ data object VpnPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
             }
         }
         if (shouldUpdate) {
-            fastCatService?.startForeground(
-                startForegroundParams.title,
-                startForegroundParams.content,
-            )
+            fastCatService?.startForeground(startForegroundParams, clockFormat)
         }
     }
 

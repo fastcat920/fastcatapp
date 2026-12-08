@@ -21,6 +21,24 @@ enum NativeDiagnosticNetworking {
     }
   }
   private static let queue: OperationQueue = { let value = OperationQueue(); value.maxConcurrentOperationCount = 2; return value }()
+  static func maskedPort(_ port: String) -> String {
+    guard port.count > 2 else { return String(repeating: "*", count: port.count) }
+    return port.prefix(1) + String(repeating: "*", count: port.count - 2) + port.suffix(1)
+  }
+
+  static func maskedEndpoint(_ host: String) -> String {
+    if host.contains(":") {
+      let parts = host.components(separatedBy: ":")
+      return (parts.first ?? "") + ":***:***:" + (parts.last ?? "")
+    }
+    let parts = host.components(separatedBy: ".")
+    if parts.count == 4, parts.allSatisfy({ UInt8($0) != nil }) { return parts[0] + ".***.***." + parts[3] }
+    return parts.map { part in
+      guard let first = part.first, let last = part.last, part.count > 1 else { return "*" }
+      return part.count == 2 ? "\(first)*" : "\(first)" + String(repeating: "*", count: part.count - 2) + "\(last)"
+    }.joined(separator: ".")
+  }
+
   static func validDomain(_ value: String) -> Bool {
     !value.isEmpty && value.count <= 253 && value.split(separator: ".", omittingEmptySubsequences: false).allSatisfy {
       !$0.isEmpty && $0.count <= 63 && $0.range(of: "^[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?$", options: .regularExpression) != nil

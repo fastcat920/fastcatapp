@@ -1,3 +1,4 @@
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 import 'dart:async';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -159,7 +160,7 @@ class _OrderDetailPageState extends ConsumerState<OrderDetailPage>
     final userInfo = ref.watch(userInfoProvider);
     final fallbackPlan = widget.plan ?? _resolvedOrderPlan;
 
-    return Scaffold(
+    return FastCatPageScaffold(
       backgroundColor: isDark ? null : XbUiTokens.pageBackgroundLight,
       appBar: AppBar(title: Text(l10n.fcboardOrderInfo)),
       body: orderAsync.when(

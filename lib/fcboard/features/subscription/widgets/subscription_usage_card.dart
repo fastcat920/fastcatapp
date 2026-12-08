@@ -59,6 +59,7 @@ class SubscriptionUsageCard extends ConsumerWidget {
   final bool showActions;
   final bool usePlainBackground;
   final bool prefixUsedTraffic;
+  final MainAxisAlignment contentAlignment;
   final double? fixedHeight;
   final double topOffset;
   final bool isSyncing;
@@ -71,6 +72,7 @@ class SubscriptionUsageCard extends ConsumerWidget {
     this.showActions = true,
     this.usePlainBackground = false,
     this.prefixUsedTraffic = false,
+    this.contentAlignment = MainAxisAlignment.start,
     this.fixedHeight,
     this.topOffset = 0,
     this.isSyncing = false,
@@ -136,9 +138,17 @@ class SubscriptionUsageCard extends ConsumerWidget {
     return _buildUsageCard(theme, context, ref);
   }
 
+  // A fixed-height, centered summary uses its spare height as the vertical
+  // inset. All of that space stays available when the traffic text wraps.
+  EdgeInsets _contentPadding(EdgeInsets regular) =>
+      contentAlignment == MainAxisAlignment.center
+          ? const EdgeInsets.symmetric(horizontal: 16)
+          : regular;
+
   Widget _buildEmptyCard(ThemeData theme, BuildContext context) {
     final isDark = theme.brightness == Brightness.dark;
     return Container(
+      height: fixedHeight,
       decoration: BoxDecoration(
         color: isDark
             ? theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.15)
@@ -155,8 +165,9 @@ class SubscriptionUsageCard extends ConsumerWidget {
                 ),
               ],
       ),
-      padding: const EdgeInsets.all(16),
+      padding: _contentPadding(const EdgeInsets.all(16)),
       child: Column(
+        mainAxisAlignment: contentAlignment,
         children: [
           Icon(
             Icons.cloud_off,
@@ -235,6 +246,7 @@ class SubscriptionUsageCard extends ConsumerWidget {
     }
     final isDark = theme.brightness == Brightness.dark;
     return Container(
+      height: fixedHeight,
       decoration: BoxDecoration(
         color: isDark
             ? theme.colorScheme.surfaceContainerHighest.withValues(alpha: 0.15)
@@ -261,8 +273,9 @@ class SubscriptionUsageCard extends ConsumerWidget {
                 ),
               ],
       ),
-      padding: const EdgeInsets.all(16),
+      padding: _contentPadding(const EdgeInsets.all(16)),
       child: Column(
+        mainAxisAlignment: contentAlignment,
         children: [
           Row(
             children: [
@@ -641,8 +654,9 @@ class SubscriptionUsageCard extends ConsumerWidget {
                 ),
               ],
       ),
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+      padding: _contentPadding(const EdgeInsets.fromLTRB(16, 14, 16, 16)),
       child: Column(
+        mainAxisAlignment: contentAlignment,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _reserveRefreshSpace(Text(
@@ -652,6 +666,7 @@ class SubscriptionUsageCard extends ConsumerWidget {
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: XbFontWeight.semibold,
             ),
+            maxLines: contentAlignment == MainAxisAlignment.center ? 1 : null,
             overflow: TextOverflow.ellipsis,
           )),
           if (expiryText != null) ...[
@@ -881,8 +896,9 @@ class SubscriptionUsageCard extends ConsumerWidget {
                 ),
               ],
       ),
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      padding: _contentPadding(const EdgeInsets.fromLTRB(16, 12, 16, 12)),
       child: Column(
+        mainAxisAlignment: contentAlignment,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // ── 套餐名 ──
@@ -895,6 +911,7 @@ class SubscriptionUsageCard extends ConsumerWidget {
               color: cardTextColor,
               letterSpacing: 0.3,
             ),
+            maxLines: contentAlignment == MainAxisAlignment.center ? 1 : null,
             overflow: TextOverflow.ellipsis,
           )),
 

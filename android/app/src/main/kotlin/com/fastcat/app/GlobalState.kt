@@ -48,6 +48,7 @@ object GlobalState {
             plugin?.getStatus()
             val connectionState = plugin?.getConnectionState() ?: "disconnected"
             withContext(Dispatchers.Main){
+                if (runState.value == RunState.PENDING) return@withContext
                 runState.value = when {
                     connectionState == "connected" ||
                             connectionState == "degraded" -> RunState.START

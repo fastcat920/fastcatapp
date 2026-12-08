@@ -1,3 +1,4 @@
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 import 'package:fl_clash/widgets/tv_focusable.dart';
 import 'package:fl_clash/fcboard/features/shared/widgets/tv_deferred_input.dart';
 import 'package:fl_clash/common/common.dart' show system;
@@ -42,7 +43,7 @@ class _FastCatLogsPageState extends ConsumerState<FastCatLogsPage> {
         .reversed
         .where((log) => _matches(context, log))
         .toList();
-    return Scaffold(
+    return FastCatPageScaffold(
       backgroundColor: XbUiTokens.pageBackground(context),
       appBar: AppBar(
         leadingWidth: system.isTV ? 68 : null,

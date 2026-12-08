@@ -1,3 +1,4 @@
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 import 'support_unread_badge.dart';
 import 'package:fl_clash/fcboard/features/shared/styles/font_weights.dart';
 import 'package:flutter/material.dart';
@@ -25,6 +26,78 @@ class MobileNavigationBar extends ConsumerWidget {
       updateCheckProvider.select((state) => state.hasUpdate),
     );
 
+    final items = Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: [
+        _MobileNavItem(
+          index: 0,
+          selectedIndex: selectedIndex,
+          icon: Icons.home_outlined,
+          selectedIcon: Icons.home,
+          label: appLocalizations.fcboardHome,
+          onTap: onDestinationSelected,
+        ),
+        _MobileNavItem(
+          index: 1,
+          selectedIndex: selectedIndex,
+          icon: Icons.shopping_bag_outlined,
+          selectedIcon: Icons.shopping_bag,
+          label: appLocalizations.fcboardPlans,
+          onTap: onDestinationSelected,
+        ),
+        _MobileNavItem(
+          index: 2,
+          selectedIndex: selectedIndex,
+          icon: Icons.group_add_outlined,
+          selectedIcon: Icons.group_add,
+          label: appLocalizations.invite,
+          onTap: onDestinationSelected,
+        ),
+        _MobileNavItem(
+          index: 3,
+          selectedIndex: selectedIndex,
+          icon: Icons.person_outline,
+          selectedIcon: Icons.person,
+          label: appLocalizations.fcboardMine,
+          showBadge: hasUpdate,
+          onTap: onDestinationSelected,
+        ),
+      ],
+    );
+    if (AndroidHandheldLayout.enabled) {
+      return SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(
+              16,
+              AndroidHandheldLayout.navigationTopGap,
+              16,
+              AndroidHandheldLayout.navigationBottomGap),
+          child: Align(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                  maxWidth: AndroidHandheldLayout.navigationWidth),
+              child: Material(
+                color: colorScheme.surfaceContainerLow,
+                shadowColor: colorScheme.shadow.withValues(alpha: 0.3),
+                elevation: 3,
+                shape: StadiumBorder(
+                    side: BorderSide(
+                        color: colorScheme.outlineVariant
+                            .withValues(alpha: 0.55))),
+                clipBehavior: Clip.antiAlias,
+                child: SizedBox(
+                  height: AndroidHandheldLayout.navigationHeight(
+                      MediaQuery.textScalerOf(context)),
+                  child: items,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    }
     return Material(
       color: isDark ? colorScheme.surface : Colors.white,
       child: Container(
@@ -40,44 +113,7 @@ class MobileNavigationBar extends ConsumerWidget {
                   ),
                 ),
               ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            _MobileNavItem(
-              index: 0,
-              selectedIndex: selectedIndex,
-              icon: Icons.home_outlined,
-              selectedIcon: Icons.home,
-              label: appLocalizations.fcboardHome,
-              onTap: onDestinationSelected,
-            ),
-            _MobileNavItem(
-              index: 1,
-              selectedIndex: selectedIndex,
-              icon: Icons.shopping_bag_outlined,
-              selectedIcon: Icons.shopping_bag,
-              label: appLocalizations.fcboardPlans,
-              onTap: onDestinationSelected,
-            ),
-            _MobileNavItem(
-              index: 2,
-              selectedIndex: selectedIndex,
-              icon: Icons.group_add_outlined,
-              selectedIcon: Icons.group_add,
-              label: appLocalizations.invite,
-              onTap: onDestinationSelected,
-            ),
-            _MobileNavItem(
-              index: 3,
-              selectedIndex: selectedIndex,
-              icon: Icons.person_outline,
-              selectedIcon: Icons.person,
-              label: appLocalizations.fcboardMine,
-              showBadge: hasUpdate,
-              onTap: onDestinationSelected,
-            ),
-          ],
-        ),
+        child: items,
       ),
     );
   }
@@ -165,6 +201,7 @@ class _MobileNavItem extends StatelessWidget {
                 label,
                 style: TextStyle(
                   fontSize: 11,
+                  height: AndroidHandheldLayout.enabled ? 1.2 : null,
                   fontWeight:
                       isSelected ? XbFontWeight.semibold : FontWeight.normal,
                   color: isSelected

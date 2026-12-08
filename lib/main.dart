@@ -1,3 +1,4 @@
+import 'package:fl_clash/manager/android_rotation_policy.dart';
 import 'package:fl_clash/fcboard/features/notice/providers/notice_bootstrap.dart';
 import 'package:fl_clash/fcboard/core/content_locale.dart';
 import 'package:fl_clash/providers/config.dart';
@@ -252,11 +253,14 @@ Future<void> main(List<String> args) async {
     child: Consumer(builder: (context, ref, _) {
       final locale =
           ref.watch(appSettingProvider.select((state) => state.locale));
-      return PrivacyGate(
+      final gate = PrivacyGate(
         preferences: prefs,
         localeTag: locale,
         child: const Application(),
       );
+      return Platform.isAndroid && !system.isTV
+          ? AndroidRotationPolicy(child: gate)
+          : gate;
     }),
   ));
   unawaited(bootDiagLog('runApp called'));
@@ -408,7 +412,13 @@ Future<void> _service(List<String> flags) async {
 
   vpn?.handleGetStartForegroundParams = () {
     final traffic = clashLibHandler.getTraffic();
-    return json.encode({"title": localizedAppName, "content": "$traffic"});
+    final startedAt = clashLibHandler.getRunTime();
+    return json.encode({
+      'title': localizedAppName,
+      'content': '$traffic',
+      'status': appLocalizations.connected,
+      'connectedAt': startedAt?.millisecondsSinceEpoch,
+    });
   };
 
   vpn?.handleHeartbeat = () {

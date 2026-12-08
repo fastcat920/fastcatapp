@@ -1,3 +1,4 @@
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 import 'package:fl_clash/common/app_dialog.dart';
 import 'dart:convert';
 import 'package:fl_clash/state.dart';
@@ -93,7 +94,7 @@ class _FastCatDnsSettingsPageState
 
     return PopScope(
       canPop: !_applying,
-      child: Scaffold(
+      child: FastCatPageScaffold(
         backgroundColor: XbUiTokens.pageBackground(context),
         appBar: AppBar(
           title: const Text('DNS'),

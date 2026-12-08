@@ -1,3 +1,4 @@
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/providers/config.dart';
 import 'package:fl_clash/state.dart';
@@ -111,6 +112,7 @@ class _AdaptiveShellLayoutState extends ConsumerState<AdaptiveShellLayout> {
       },
       child: AdaptiveNavigationFrame(
         hideNavigation: system.isTV,
+        bottomOnly: AndroidHandheldLayout.enabled,
         sideNavigation: DesktopNavigationRail(
           selectedIndex: currentIndex,
           onDestinationSelected: (index) =>

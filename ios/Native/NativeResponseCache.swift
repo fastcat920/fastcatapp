@@ -53,11 +53,11 @@ actor NativeResponseCache {
     guard displayPath(key), let entry = persisted()[key], (0..<86400).contains(Date().timeIntervalSince(entry.date)) else { return nil }
     return entry.data
   }
-  func read(owner: String, key: String, lifetime: TimeInterval,
+  func read(owner: String, key: String, lifetime: TimeInterval, forceRefresh: Bool = false,
             work: @escaping @Sendable () async throws -> Data) async throws -> Data {
     guard lifetime > 0 else { return try await work() }
     if self.owner != owner { invalidate(clearPersisted: false); self.owner = owner; accountScope = nil }
-    if let entry = entries[key], Date().timeIntervalSince(entry.date) < lifetime { return entry.data }
+    if !forceRefresh, let entry = entries[key], Date().timeIntervalSince(entry.date) < lifetime { return entry.data }
     if let job = jobs[key] {
       let revision = generation
       let data = try await job.value

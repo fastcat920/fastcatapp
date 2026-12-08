@@ -31,4 +31,17 @@ data class VpnOptions(
 data class StartForegroundParams(
     val title: String,
     val content: String,
-)
+    val status: String?,
+    val connectedAt: Long?,
+) {
+    // Chronometer supplies MM:SS in the first hour and H:MM:SS after that.
+    fun clockFormat(now: Long): String? {
+        val start = connectedAt ?: return null
+        val hours = (now - start).coerceAtLeast(0L) / 3_600_000L
+        return when (hours) {
+            0L -> "00:%s"
+            in 1L..9L -> "0%s"
+            else -> "%s"
+        }
+    }
+}

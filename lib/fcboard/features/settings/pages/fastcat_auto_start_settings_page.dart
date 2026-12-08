@@ -1,3 +1,4 @@
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 import 'package:fl_clash/widgets/tv_focusable.dart';
 import 'package:fl_clash/widgets/tv_back_button.dart';
 import 'package:fl_clash/common/common.dart' show system;
@@ -20,7 +21,7 @@ class FastCatAutoStartSettingsPage extends ConsumerWidget {
     final supportsBootLaunch =
         Platform.isWindows || Platform.isLinux || Platform.isMacOS;
 
-    return Scaffold(
+    return FastCatPageScaffold(
       backgroundColor: XbUiTokens.pageBackground(context),
       appBar: AppBar(
         leadingWidth: system.isTV ? 68 : null,

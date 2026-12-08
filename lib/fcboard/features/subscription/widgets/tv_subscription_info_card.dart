@@ -7,7 +7,12 @@ import 'subscription_usage_card.dart';
 
 /// The same read-only plan summary on the TV home and account screens.
 class TVSubscriptionInfoCard extends ConsumerWidget {
-  const TVSubscriptionInfoCard({super.key, this.isSyncing = false});
+  const TVSubscriptionInfoCard({
+    super.key,
+    this.isSyncing = false,
+    this.contentAlignment = MainAxisAlignment.start,
+  });
+  final MainAxisAlignment contentAlignment;
   final bool isSyncing;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -32,6 +37,7 @@ class TVSubscriptionInfoCard extends ConsumerWidget {
             usePlainBackground: true,
             prefixUsedTraffic: true,
             fixedHeight: 148,
+            contentAlignment: contentAlignment,
             isSyncing: isSyncing));
   }
 }

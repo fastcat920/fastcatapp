@@ -21,6 +21,13 @@ import Foundation
     check(reset(time + 86400 * 30, time + 86400 * 5, nil) == 5)
     check(reset(time + 86400 * 30, time - 1, nil) == nil)
     check(reset(time + 86400 * 30, nil, nil) == nil)
+    for (bytes, expected): (Int64, String) in [
+      (-1, "0 B"), (0, "0 B"), (1023, "1023 B"), (1024, "1 KB"), (1536, "1.5 KB"),
+      (1280, "1.25 KB"), (102528, "100.1 KB"), (1 << 20, "1 MB"), (1 << 40, "1024 GB")
+    ] { check(NativePlanTiming.trafficText(bytes) == expected) }
+    check(NativePlanTiming.percentText(0.9) == "90%")
+    check(NativePlanTiming.percentText(0.901) == "90.1%")
+    check(NativePlanTiming.percentText(1.125) == "113%")
     print("Native plan timing: \(count) checks passed")
   }
 }

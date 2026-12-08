@@ -623,14 +623,14 @@ struct GatewayClient {
     return try? JSONDecoder().decode(NativeJSON.self, from: data)
   }
   #endif
-  func nativeRead<T: Decodable>(_ path: String, token: String) async throws -> T {
+  func nativeRead<T: Decodable>(_ path: String, token: String, forceRefresh: Bool = false) async throws -> T {
     try Task.checkCancellation()
 #if FASTCAT_NATIVE_IOS && DEBUG && targetEnvironment(simulator)
     if token == "ui-preview" { return try NativePreviewData.decode(path) }
 #endif
 #if FASTCAT_NATIVE_IOS
     let key = baseURL.absoluteString + "|" + contentLanguage + "|" + path
-    let data = try await NativeResponseCache.shared.read(owner: token, key: key, lifetime: NativeResponseCache.lifetime(path)) {
+    let data = try await NativeResponseCache.shared.read(owner: token, key: key, lifetime: NativeResponseCache.lifetime(path), forceRefresh: forceRefresh) {
       let value: NativeJSON = try await self.nativeUncachedRead(path, token: token)
       return try JSONEncoder().encode(value)
     }

@@ -1,3 +1,4 @@
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 import 'package:fl_clash/fcboard/features/shared/widgets/tv_page_frame.dart';
 import 'package:fl_clash/widgets/tv_split_focus_row.dart';
 import 'package:fl_clash/fcboard/features/latency/widgets/latency_indicator.dart';
@@ -96,7 +97,7 @@ class _FastCatNodesPageState extends ConsumerState<FastCatNodesPage> {
       );
     }
 
-    return Scaffold(
+    return FastCatPageScaffold(
       backgroundColor: XbUiTokens.pageBackground(context),
       appBar: AppBar(
         leadingWidth: system.isTV ? 68 : null,

@@ -199,7 +199,11 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
 
   /// Whether traffic routing (proxy/DNS network settings) is active.
   /// When false, mihomo is running for IPC (delay tests etc.) but no traffic is routed.
-  private var isTrafficEnabled = false
+  private var isTrafficEnabled = false {
+    didSet {
+      UserDefaults(suiteName: kAppGroupId)?.set(isTrafficEnabled, forKey: "fastcat.system-control.connected")
+    }
+  }
 
   /// Cached mixed-port from mihomo, used when toggling traffic on/off.
   private var cachedMixedPort: Int = 0

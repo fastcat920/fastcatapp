@@ -1,3 +1,4 @@
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 import 'package:flutter/material.dart';
 import 'dart:io';
 import 'package:flutter/services.dart';
@@ -341,7 +342,7 @@ class _DeviceManagementPageState extends ConsumerState<DeviceManagementPage>
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isMobile = Platform.isAndroid || Platform.isIOS;
 
-    return Scaffold(
+    return FastCatPageScaffold(
       backgroundColor: isDark ? null : XbUiTokens.pageBackgroundLight,
       appBar: AppBar(
         title: Text(AppLocalizations.of(context).fcboardDeviceManagement),

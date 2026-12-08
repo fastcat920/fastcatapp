@@ -8,6 +8,7 @@ import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import com.fastcat.app.GlobalState
+import com.fastcat.app.models.StartForegroundParams
 import com.fastcat.app.models.VpnOptions
 
 
@@ -46,12 +47,8 @@ class FastCatService : Service(), BaseServiceInterface {
     }
 
     @SuppressLint("ForegroundServiceType")
-    override suspend fun startForeground(title: String, content: String) {
-        startForeground(
-            notificationBuilder()
-                .setContentTitle(title)
-                .setContentText(content).build()
-        )
+    override suspend fun startForeground(params: StartForegroundParams, clockFormat: String?) {
+        startForeground(trafficNotification(notificationBuilder(), params, clockFormat))
     }
 
     override fun onTrimMemory(level: Int) {

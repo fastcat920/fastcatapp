@@ -11,11 +11,15 @@ import android.content.Intent
 import android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
 import android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE
 import android.os.Build
+import android.os.SystemClock
+import android.view.View
+import android.widget.RemoteViews
 import androidx.core.app.NotificationCompat
 import com.fastcat.app.GlobalState
 import com.fastcat.app.MainActivity
 import com.fastcat.app.R
 import com.fastcat.app.extensions.getActionPendingIntent
+import com.fastcat.app.models.StartForegroundParams
 import com.fastcat.app.models.VpnOptions
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
@@ -28,7 +32,7 @@ interface BaseServiceInterface {
 
     fun stop()
 
-    suspend fun startForeground(title: String, content: String)
+    suspend fun startForeground(params: StartForegroundParams, clockFormat: String?)
 }
 
 fun Service.createFastCatNotificationBuilder(): Deferred<NotificationCompat.Builder> =
@@ -69,6 +73,27 @@ fun Service.createFastCatNotificationBuilder(): Deferred<NotificationCompat.Buil
             setOnlyAlertOnce(true)
         }
     }
+
+fun Service.trafficNotification(
+    builder: NotificationCompat.Builder, params: StartForegroundParams, clockFormat: String?
+): Notification {
+    val views = RemoteViews(packageName, R.layout.notification_traffic)
+    views.setTextViewText(R.id.traffic_brand, params.title)
+    views.setTextViewText(R.id.traffic_status, params.status)
+    views.setTextViewText(R.id.traffic_rates, params.content)
+    val start = params.connectedAt
+    views.setViewVisibility(R.id.traffic_clock, if (start == null) View.GONE else View.VISIBLE)
+    if (start != null) {
+        val elapsed = (System.currentTimeMillis() - start).coerceAtLeast(0L)
+        views.setChronometer(R.id.traffic_clock, SystemClock.elapsedRealtime() - elapsed, clockFormat, true)
+    }
+    return builder.setContentTitle(params.title)
+        .setContentText(params.content)
+        .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+        .setCustomContentView(views)
+        .setCustomBigContentView(views)
+        .build()
+}
 
 /** Promote a started service before the Flutter engine is ready for IPC. */
 fun Service.startFastCatPlaceholderForeground() {

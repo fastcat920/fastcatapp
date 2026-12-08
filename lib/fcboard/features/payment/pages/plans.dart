@@ -1,3 +1,4 @@
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 import 'dart:io';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/l10n/l10n.dart';
@@ -213,7 +214,7 @@ class _PlansViewState extends ConsumerState<PlansView> {
     return '${plan.speedLimit} Mbps';
   }
 
-  Widget _buildPlanCard(DomainPlan plan) {
+  Widget _buildPlanCard(DomainPlan plan, {bool inGrid = false}) {
     final isDesktop = Platform.isLinux ||
         Platform.isWindows ||
         Platform.isMacOS ||
@@ -232,8 +233,9 @@ class _PlansViewState extends ConsumerState<PlansView> {
 
     final cardRadius = BorderRadius.circular(20);
     return Container(
-      margin:
-          isDesktop ? EdgeInsets.zero : const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      margin: isDesktop || inGrid
+          ? EdgeInsets.zero
+          : const EdgeInsets.fromLTRB(16, 0, 16, 8),
       decoration: BoxDecoration(
         color: isDark ? theme.colorScheme.surfaceContainerLow : Colors.white,
         borderRadius: cardRadius,
@@ -477,7 +479,8 @@ class _PlansViewState extends ConsumerState<PlansView> {
     final useSideNavigation = size.width > size.height || system.isTV;
     final isDarkMode = Theme.of(context).brightness == Brightness.dark;
 
-    final scaffold = Scaffold(
+    final scaffold = FastCatPageScaffold(
+      rootPage: true,
       backgroundColor: isDarkMode ? null : XbUiTokens.pageBackgroundLight,
       appBar: _selectedPlan != null && isDesktop
           // 桌面端购买页面：显示返回按钮的 AppBar
@@ -566,42 +569,41 @@ class _PlansViewState extends ConsumerState<PlansView> {
                             ),
                           );
                         }
-                        if (isDesktop || useSideNavigation) {
-                          return SingleChildScrollView(
-                            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-                            child: LayoutBuilder(
-                              builder: (context, constraints) {
-                                const gap = 12.0;
-                                final colWidth = useSideNavigation
-                                    ? (constraints.maxWidth - gap) / 2
-                                    : constraints.maxWidth;
-                                return Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    // Desktop title + refresh are now in the fixed AppBar.
-                                    Wrap(
-                                      spacing: gap,
-                                      runSpacing: gap,
-                                      children: plans.map((plan) {
-                                        return SizedBox(
-                                          width: colWidth,
-                                          child: _buildPlanCard(plan),
-                                        );
-                                      }).toList(),
+                        return LayoutBuilder(builder: (context, available) {
+                          final twoColumns = AndroidHandheldLayout.enabled
+                              ? available.maxWidth >= 600
+                              : useSideNavigation;
+                          if (isDesktop || twoColumns) {
+                            const gap = 12.0;
+                            const padding = EdgeInsets.symmetric(
+                                horizontal: 16, vertical: 12);
+                            final width =
+                                available.maxWidth - padding.horizontal;
+                            return SingleChildScrollView(
+                              padding: padding,
+                              child: Wrap(
+                                spacing: gap,
+                                runSpacing: gap,
+                                children: [
+                                  for (final plan in plans)
+                                    SizedBox(
+                                      width: twoColumns
+                                          ? (width - gap) / 2
+                                          : width,
+                                      child: _buildPlanCard(plan,
+                                          inGrid: AndroidHandheldLayout.enabled),
                                     ),
-                                  ],
-                                );
-                              },
-                            ),
-                          );
-                        } else {
+                                ],
+                              ),
+                            );
+                          }
                           return ListView.builder(
-                            padding: const EdgeInsets.only(top: 12, bottom: 12),
+                            padding: const EdgeInsets.symmetric(vertical: 12),
                             itemCount: plans.length,
                             itemBuilder: (context, index) =>
                                 _buildPlanCard(plans[index]),
                           );
-                        }
+                        });
                       },
                     ),
                   ),

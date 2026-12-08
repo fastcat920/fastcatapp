@@ -46,16 +46,8 @@ struct NativeReferralGrowthCard: View {
           if case .object(let reward) = next["reward"], !reward.isEmpty {
             Text(t("达标奖励：", "Achievement reward: ") + rewardText(next["reward"])).fcFont(.body).fixedSize(horizontal: false, vertical: true)
           }
-          if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 6) { privilegesTitle; benefits(rate: next["commission_rate"], discount: next["member_discount"]) }
-          } else {
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
-              privilegesTitle
-              Spacer(minLength: 0)
-              Text(t("佣金", "Commission") + " \(count(next["commission_rate"]))% · " + t("优惠", "Discount") + " \(count(next["member_discount"]))%")
-                .fcFont(.body).fixedSize(horizontal: false, vertical: true)
-            }
-          }
+          Text(t("等级特权：", "Level privileges: ") + t("佣金比例", "Commission rate") + " \(count(next["commission_rate"]))% · " + t("套餐优惠", "Plan discount") + " \(count(next["member_discount"]))%")
+            .fcFont(.body).fixedSize(horizontal: false, vertical: true)
           if (next["required_revenue"].number ?? 0) > 0 {
             Text(t("邀请成交额：", "Referral revenue: ") + money(program["referral_revenue"]) + " / " + money(next["required_revenue"]))
               .fcFont(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -75,9 +67,6 @@ struct NativeReferralGrowthCard: View {
   }
   private var inviteCount: some View {
     Text(t("有效邀请数", "Effective invites") + " \(count(program["effective_invites"])) / \(count(next["required_invites"]))").fcFont(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
-  }
-  private var privilegesTitle: some View {
-    Text(t("等级特权", "Privileges")).fcFont(.caption, weight: .medium).fixedSize(horizontal: false, vertical: true)
   }
   private var levelTitle: some View {
     Text(name(level, fallback: t("普通会员", "Member"))).fcFont(.heading, weight: .bold)

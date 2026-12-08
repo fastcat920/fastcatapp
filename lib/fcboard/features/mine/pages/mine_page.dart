@@ -1,3 +1,4 @@
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 import 'dart:async';
 import 'dart:io';
 import 'package:fl_clash/common/common.dart';
@@ -291,7 +292,8 @@ class _MinePageState extends ConsumerState<MinePage>
       );
     }
 
-    return Scaffold(
+    return FastCatPageScaffold(
+      rootPage: true,
       backgroundColor: isDark ? null : const Color(0xFFFAFBFD),
       appBar: AppBar(
         title: Text(appLocalizations.userCenter),

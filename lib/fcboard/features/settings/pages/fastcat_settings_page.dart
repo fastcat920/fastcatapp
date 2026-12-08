@@ -1,3 +1,4 @@
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 import 'package:fl_clash/fcboard/features/shared/widgets/tv_page_frame.dart';
 import 'package:fl_clash/widgets/tv_back_button.dart';
 import 'dart:io';
@@ -19,6 +20,7 @@ import 'package:fl_clash/fcboard/features/shared/widgets/xb_dialog.dart';
 import 'package:fl_clash/fcboard/features/shared/widgets/xb_menu_trailing.dart';
 import 'package:fl_clash/fcboard/features/streaming_check/pages/streaming_check_page.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class FastCatSettingsPage extends ConsumerWidget {
@@ -33,7 +35,7 @@ class FastCatSettingsPage extends ConsumerWidget {
 
     if (system.isTV && Platform.isAndroid) {
       final hasUpdate = ref.watch(updateCheckProvider).hasUpdate;
-      return Scaffold(
+      return FastCatPageScaffold(
         appBar: AppBar(
             leadingWidth: system.isTV ? 68 : null,
             leading: system.isTV ? const TVBackButton() : null,
@@ -56,11 +58,7 @@ class FastCatSettingsPage extends ConsumerWidget {
                   title: l10n.theme,
                   value: _themeLabel(theme.themeMode, l10n),
                   onTap: () => _chooseTheme(context, ref, theme.themeMode)),
-              _navigationTile(context,
-                  icon: Icons.power_settings_new_outlined,
-                  title: l10n.fcboardStartup,
-                  onTap: () =>
-                      _open(context, const FastCatAutoStartSettingsPage())),
+              _autoConnectTile(context, ref, appSetting.autoRun),
             ]),
             _header(context, l10n.network),
             _SettingsCard(children: [
@@ -86,7 +84,7 @@ class FastCatSettingsPage extends ConsumerWidget {
         ))),
       );
     }
-    return Scaffold(
+    return FastCatPageScaffold(
       backgroundColor: XbUiTokens.pageBackground(context),
       appBar: AppBar(
         title: Text(l10n.settings),
@@ -123,13 +121,36 @@ class FastCatSettingsPage extends ConsumerWidget {
                         onTap: () =>
                             _chooseTheme(context, ref, theme.themeMode),
                       ),
-                      _navigationTile(
-                        context,
-                        icon: Icons.power_settings_new_outlined,
-                        title: l10n.fcboardStartup,
-                        onTap: () => _open(
-                            context, const FastCatAutoStartSettingsPage()),
-                      ),
+                      if (Platform.isAndroid)
+                        _autoConnectTile(context, ref, appSetting.autoRun)
+                      else
+                        _navigationTile(
+                          context,
+                          icon: Icons.power_settings_new_outlined,
+                          title: l10n.fcboardStartup,
+                          onTap: () => _open(
+                              context, const FastCatAutoStartSettingsPage()),
+                        ),
+                      if (Platform.isAndroid)
+                        _navigationTile(
+                          context,
+                          icon: Icons.toggle_on_outlined,
+                          title: zh ? '添加快猫快捷开关' : 'Add FastCat quick toggle',
+                          onTap: () async {
+                            const appChannel = MethodChannel('app');
+                            final added = await appChannel.invokeMethod<bool>(
+                              'addQuickSettingsTile',
+                            );
+                            if (!context.mounted || added == true) return;
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(zh
+                                    ? '也可以在快捷设置的编辑页面添加快猫。'
+                                    : 'You can also add FastCat from Edit in Quick Settings.'),
+                              ),
+                            );
+                          },
+                        ),
                       if (Platform.isAndroid)
                         _navigationTile(
                           context,
@@ -213,6 +234,27 @@ class FastCatSettingsPage extends ConsumerWidget {
           ),
         ),
       );
+
+  Widget _autoConnectTile(BuildContext context, WidgetRef ref, bool enabled) {
+    void setEnabled(bool value) => ref
+        .read(appSettingProvider.notifier)
+        .updateState((state) => state.copyWith(autoRun: value));
+    final tile = SwitchListTile(
+      secondary: const _SettingsIcon(icon: Icons.power_settings_new_outlined),
+      title: Text(Localizations.localeOf(context).languageCode == 'zh'
+          ? '自动连接'
+          : 'Auto-connect'),
+      subtitle: Text(AppLocalizations.of(context).fcboardAutoRunDescription),
+      value: enabled,
+      onChanged: setEnabled,
+    );
+    if (!system.isTV) return tile;
+    return TVFocusable(
+      borderRadius: BorderRadius.circular(20),
+      onPressed: () => setEnabled(!enabled),
+      child: tile,
+    );
+  }
 
   Widget _navigationTile(
     BuildContext context, {

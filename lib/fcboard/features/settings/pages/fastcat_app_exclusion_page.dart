@@ -1,3 +1,4 @@
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 import 'package:fl_clash/common/app_dialog.dart';
 import 'dart:async';
 import 'package:flutter/services.dart';
@@ -337,7 +338,7 @@ class _FastCatAppExclusionPageState
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) _handlePopAttempt();
       },
-      child: Scaffold(
+      child: FastCatPageScaffold(
         backgroundColor: XbUiTokens.pageBackground(context),
         appBar: AppBar(
           title: Text(isChinese ? '应用排除' : 'App exclusion'),

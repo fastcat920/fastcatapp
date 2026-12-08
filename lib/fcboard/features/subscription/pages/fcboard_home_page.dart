@@ -1,3 +1,4 @@
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 import 'package:fl_clash/common/app_dialog.dart';
 import '../widgets/home_brand_title.dart';
 import 'package:fl_clash/fcboard/features/shared/widgets/tv_page_frame.dart';
@@ -244,14 +245,19 @@ class _FCboardHomePageState extends ConsumerState<FCboardHomePage>
         isTvHome || (!isDesktop && mediaSize.height < 640);
 
     final bool showDesktopAppBar = isDesktop && !isCompactMobileHome;
-    final bool showMobileAppBar = !(isDesktop || isCompactMobileHome);
+    final bool showMobileAppBar =
+        AndroidHandheldLayout.enabled || !(isDesktop || isCompactMobileHome);
     if (isTvHome) {
-      return Scaffold(
+      return FastCatPageScaffold(
         appBar: _buildTvAppBar(context),
         body: _buildTvHomeBody(),
       );
     }
-    return Scaffold(
+    return FastCatPageScaffold(
+      rootPage: true,
+      backgroundColor: AndroidHandheldLayout.enabled
+          ? XbUiTokens.pageBackground(context)
+          : null,
       appBar: showDesktopAppBar
           ? AppBar(
               automaticallyImplyLeading: false,
@@ -1071,7 +1077,10 @@ class _FCboardHomePageState extends ConsumerState<FCboardHomePage>
 
   Widget _buildUsageSection() {
     if (system.isTV) {
-      return TVSubscriptionInfoCard(isSyncing: _isRefreshingSubscriptionInfo);
+      return TVSubscriptionInfoCard(
+        isSyncing: _isRefreshingSubscriptionInfo,
+        contentAlignment: MainAxisAlignment.center,
+      );
     }
     return Consumer(
       builder: (context, ref, child) {
@@ -1109,6 +1118,7 @@ class _FCboardHomePageState extends ConsumerState<FCboardHomePage>
           usePlainBackground: true,
           prefixUsedTraffic: true,
           fixedHeight: isDesktop ? 136 : 148,
+          contentAlignment: MainAxisAlignment.center,
           isSyncing: _isRefreshingSubscriptionInfo,
         );
       },

@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		FC51A0B00000000000000003 /* FastCatSupport in Frameworks */ = {isa = PBXBuildFile; productRef = FC51A0B00000000000000002 /* FastCatSupport */; };
+		FC51A0B00000000000000005 /* NativeSupportPage.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC51A0B00000000000000004 /* NativeSupportPage.swift */; };
         FC2026120600000000000005 /* NativeDiagnosticNetworking.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC2026120600000000000006; };
         FC2026120600000000000003 /* NativeOrderDetailContent.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC2026120600000000000004; };
         FC2026120600000000000001 /* NativeRichText.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC2026120600000000000002; };
@@ -67,6 +69,16 @@
 		FCA100010000000000000001 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = FCA100050000000000000005 /* InfoPlist.strings */; };
 		FCA200010000000000000001 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = FCA200020000000000000002 /* PrivacyInfo.xcprivacy */; };
 		FCAD00010000000000000001 /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
+		FC51A0C00000000000000014 /* FastCatVPNSystemTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC51A0C00000000000000001 /* FastCatVPNSystemTypes.swift */; };
+		FC51A0C00000000000000015 /* FastCatVPNSystemTypes.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC51A0C00000000000000001 /* FastCatVPNSystemTypes.swift */; };
+		FC51A0C00000000000000016 /* FastCatSystemWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC51A0C00000000000000002 /* FastCatSystemWidget.swift */; };
+		FC51A0C00000000000000017 /* NativeTrafficActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC51A0C00000000000000004 /* NativeTrafficActivity.swift */; };
+		FC51A0C00000000000000018 /* FastCatSystemWidgets.appex in Embed System Widgets */ = {isa = PBXBuildFile; fileRef = FC51A0C00000000000000003 /* FastCatSystemWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		FC51A0C00000000000000019 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = FC51A0C00000000000000005 /* Localizable.xcstrings */; };
+		FC51A0C00000000000000051 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = FC51A0C00000000000000050 /* Assets.xcassets */; };
+		FC51A0C00000000000000053 /* SupportNotification.wav in Resources */ = {isa = PBXBuildFile; fileRef = FC51A0C00000000000000052 /* SupportNotification.wav */; };
+		FC51A0C00000000000000054 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = FCA100050000000000000005 /* InfoPlist.strings */; };
+		FC51A0C00000000000000056 /* NativeTrafficRateSampler.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC51A0C00000000000000055 /* NativeTrafficRateSampler.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -90,6 +102,14 @@
 			proxyType = 1;
 			remoteGlobalIDString = 6E145E6FDF801D7D0F965087;
 			remoteInfo = PacketTunnel;
+		};
+
+		FC51A0C00000000000000021 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 97C146E61CF9000F007C117D /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = FC51A0C00000000000000023;
+			remoteInfo = FastCatSystemWidgets;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -126,9 +146,20 @@
 			name = "Embed App Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+
+		FC51A0C00000000000000020 /* Embed System Widgets */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (FC51A0C00000000000000018 /* FastCatSystemWidgets.appex in Embed System Widgets */,);
+			name = "Embed System Widgets";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		FC51A0B00000000000000004 /* NativeSupportPage.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeSupportPage.swift; sourceTree = "<group>"; };
         FC2026120600000000000006 /* NativeDiagnosticNetworking.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeDiagnosticNetworking.swift; sourceTree = "<group>"; };
         FC2026120600000000000004 /* NativeOrderDetailContent.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeOrderDetailContent.swift; sourceTree = "<group>"; };
         FC2026120600000000000002 /* NativeRichText.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeRichText.swift; sourceTree = "<group>"; };
@@ -206,6 +237,14 @@
 		FCA100030000000000000003 /* zh-Hans */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hans"; path = "zh-Hans.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		FCA100040000000000000004 /* zh-Hant */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = "zh-Hant"; path = "zh-Hant.lproj/InfoPlist.strings"; sourceTree = "<group>"; };
 		FCA200020000000000000002 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		FC51A0C00000000000000001 /* FastCatVPNSystemTypes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FastCatVPNSystemTypes.swift; sourceTree = "<group>"; };
+		FC51A0C00000000000000002 /* FastCatSystemWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FastCatSystemWidget.swift; sourceTree = "<group>"; };
+		FC51A0C00000000000000004 /* NativeTrafficActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeTrafficActivity.swift; sourceTree = "<group>"; };
+		FC51A0C00000000000000005 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		FC51A0C00000000000000003 /* FastCatSystemWidgets.appex */ = {isa = PBXFileReference; explicitFileType = wrapper.app-extension; path = FastCatSystemWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		FC51A0C00000000000000050 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		FC51A0C00000000000000052 /* SupportNotification.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = SupportNotification.wav; sourceTree = "<group>"; };
+		FC51A0C00000000000000055 /* NativeTrafficRateSampler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeTrafficRateSampler.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -215,6 +254,7 @@
 			files = (
                 FC2026120500000000000094 /* libclash.xcframework in Frameworks */,
 				A7012CE20CA80F13612F15BF /* Foundation.framework in Frameworks */,
+				FC51A0B00000000000000003 /* FastCatSupport in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -304,6 +344,7 @@
 		97C146E51CF9000F007C117D = {
 			isa = PBXGroup;
 			children = (
+				FC51A0C0000000000000001E /* SystemControls */,
 				9740EEB11CF90186004384FC /* Flutter */,
 				97C146F01CF9000F007C117D /* Runner */,
 				97C146EF1CF9000F007C117D /* Products */,
@@ -324,6 +365,7 @@
 				331C8081294A63A400263BE5 /* RunnerTests.xctest */,
 				F4DFA43D4873C2F30CBD1454 /* PacketTunnel.appex */,
 				9FD9D3D346D9B30B606F8891 /* FastCatNative.app */,
+				FC51A0C00000000000000003 /* FastCatSystemWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -357,6 +399,10 @@
                 FC2026120500000000000091 /* NativeResponseCache.swift */,
                 FC2026120500000000000093 /* NativeLatencyProbe.swift */,
 				0BD21A7585FF235EE2A41C21 /* FastCatIOSApp.swift */,
+				FC51A0C00000000000000004 /* NativeTrafficActivity.swift */,
+				FC51A0C00000000000000055 /* NativeTrafficRateSampler.swift */,
+				FC51A0C00000000000000052 /* SupportNotification.wav */,
+				FC51A0B00000000000000004 /* NativeSupportPage.swift */,
 				FC0010000000000000000002 /* NativeAccountFeatures.swift */,
 				FC2026120500000000000002 /* FCFlutterStyle.swift */,
 				FC2026120500000000000043 /* NativeTrafficPage.swift */,
@@ -409,6 +455,13 @@
 			path = PacketTunnel;
 			sourceTree = "<group>";
 		};
+
+		FC51A0C0000000000000001E /* SystemControls */ = {
+			isa = PBXGroup;
+			children = (FC51A0C00000000000000001 /* FastCatVPNSystemTypes.swift */, FC51A0C00000000000000002 /* FastCatSystemWidget.swift */, FC51A0C00000000000000005 /* Localizable.xcstrings */, FC51A0C00000000000000050 /* Assets.xcassets */,);
+			path = SystemControls;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -421,13 +474,16 @@
 				10B28FC1EAC07B82C20EB849 /* Frameworks */,
 				6E8334792F937666B0CB0E67 /* Resources */,
 				594E4E68CF1D10F590350FC4 /* Embed Packet Tunnel */,
+				FC51A0C00000000000000020 /* Embed System Widgets */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				DC0ABB8938244D70A0A66D88 /* PBXTargetDependency */,
+				FC51A0C00000000000000022 /* PBXTargetDependency */,
 			);
 			name = FastCatNative;
+			packageProductDependencies = (FC51A0B00000000000000002 /* FastCatSupport */,);
 			productName = FastCatNative;
 			productReference = 9FD9D3D346D9B30B606F8891 /* FastCatNative.app */;
 			productType = "com.apple.product-type.application";
@@ -492,6 +548,18 @@
 			productReference = 97C146EE1CF9000F007C117D /* Runner.app */;
 			productType = "com.apple.product-type.application";
 		};
+
+		FC51A0C00000000000000023 /* FastCatSystemWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = FC51A0C0000000000000002A /* Build configuration list for PBXNativeTarget "FastCatSystemWidgets" */;
+			buildPhases = (FC51A0C0000000000000001F /* Sources */, FC51A0C00000000000000024 /* Resources */,);
+			buildRules = ();
+			dependencies = ();
+			name = FastCatSystemWidgets;
+			productName = FastCatSystemWidgets;
+			productReference = FC51A0C00000000000000003 /* FastCatSystemWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -524,6 +592,7 @@
 			);
 			mainGroup = 97C146E51CF9000F007C117D;
 			productRefGroup = 97C146EF1CF9000F007C117D /* Products */;
+			packageReferences = (FC51A0B00000000000000001 /* XCLocalSwiftPackageReference "fastcat_support_swift" */,);
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
@@ -531,6 +600,7 @@
 				331C8080294A63A400263BE5 /* RunnerTests */,
 				6E145E6FDF801D7D0F965087 /* PacketTunnel */,
 				122F76077C4E180DBF5003DE /* FastCatNative */,
+				FC51A0C00000000000000023 /* FastCatSystemWidgets */,
 			);
 		};
 /* End PBXProject section */
@@ -548,6 +618,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				B28F8FA5CCF02F9D825B718E /* Assets.xcassets in Resources */,
+				FC51A0C00000000000000053 /* SupportNotification.wav in Resources */,
+				FC51A0C00000000000000054 /* InfoPlist.strings in Resources */,
 				6EAEFFD9E45903FB837120A1 /* PrivacyInfo.xcprivacy in Resources */,
 				167C4D7F26E3B8137A3A4677 /* config.yaml in Resources */,
 				FC2026120500000000000003 /* FlutterUI in Resources */,
@@ -573,6 +645,13 @@
 			files = (
 				FCA200010000000000000001 /* PrivacyInfo.xcprivacy in Resources */,
 			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+
+		FC51A0C00000000000000024 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (FC51A0C00000000000000019 /* Localizable.xcstrings in Resources */, FC51A0C00000000000000051 /* Assets.xcassets in Resources */,);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
@@ -713,6 +792,10 @@
 				53B9A94214DF1A0D6DC55F6E /* SessionStore.swift in Sources */,
 				0D42850600FA8BA1361D5958 /* TVProxyRouting.swift in Sources */,
 				4C0B460FDB1F64BD58EBCD7D /* FastCatIOSApp.swift in Sources */,
+				FC51A0C00000000000000014 /* FastCatVPNSystemTypes.swift in Sources */,
+				FC51A0C00000000000000017 /* NativeTrafficActivity.swift in Sources */,
+				FC51A0C00000000000000056 /* NativeTrafficRateSampler.swift in Sources */,
+				FC51A0B00000000000000005 /* NativeSupportPage.swift in Sources */,
 				FC0010000000000000000001 /* NativeAccountFeatures.swift in Sources */,
 				FC2026120500000000000001 /* FCFlutterStyle.swift in Sources */,
 				FC2026120500000000000042 /* NativeTrafficPage.swift in Sources */,
@@ -754,6 +837,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+
+		FC51A0C0000000000000001F /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (FC51A0C00000000000000015 /* FastCatVPNSystemTypes.swift in Sources */, FC51A0C00000000000000016 /* FastCatSystemWidget.swift in Sources */,);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -773,6 +863,12 @@
 			name = PacketTunnel;
 			target = 6E145E6FDF801D7D0F965087 /* PacketTunnel */;
 			targetProxy = DFF27F6D6B8E74765CC0BB9B /* PBXContainerItemProxy */;
+		};
+
+		FC51A0C00000000000000022 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = FC51A0C00000000000000023 /* FastCatSystemWidgets */;
+			targetProxy = FC51A0C00000000000000021 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -1290,6 +1386,63 @@
 			};
 			name = Profile;
 		};
+
+		FC51A0C0000000000000002B /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = C3FAE3C0C0EF7038DE62C84E /* Build.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = SystemControls/FastCatSystemWidgets.entitlements;
+				DEVELOPMENT_TEAM = 995AQ265K2;
+				INFOPLIST_FILE = SystemControls/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fastcat.app.SystemWidgets;
+				PRODUCT_NAME = FastCatSystemWidgets;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+
+		FC51A0C0000000000000002C /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = C3FAE3C0C0EF7038DE62C84E /* Build.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = SystemControls/FastCatSystemWidgets.entitlements;
+				DEVELOPMENT_TEAM = 995AQ265K2;
+				INFOPLIST_FILE = SystemControls/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fastcat.app.SystemWidgets;
+				PRODUCT_NAME = FastCatSystemWidgets;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+
+		FC51A0C0000000000000002D /* Profile */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = C3FAE3C0C0EF7038DE62C84E /* Build.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = SystemControls/FastCatSystemWidgets.entitlements;
+				DEVELOPMENT_TEAM = 995AQ265K2;
+				INFOPLIST_FILE = SystemControls/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				PRODUCT_BUNDLE_IDENTIFIER = com.fastcat.app.SystemWidgets;
+				PRODUCT_NAME = FastCatSystemWidgets;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Profile;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -1343,7 +1496,29 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+
+		FC51A0C0000000000000002A /* Build configuration list for PBXNativeTarget "FastCatSystemWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (FC51A0C0000000000000002B /* Debug */, FC51A0C0000000000000002C /* Release */, FC51A0C0000000000000002D /* Profile */, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
+/* Begin XCLocalSwiftPackageReference section */
+		FC51A0B00000000000000001 /* XCLocalSwiftPackageReference "fastcat_support_swift" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../packages/fastcat_support_swift;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		FC51A0B00000000000000002 /* FastCatSupport */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = FC51A0B00000000000000001 /* XCLocalSwiftPackageReference "fastcat_support_swift" */;
+			productName = FastCatSupport;
+		};
+/* End XCSwiftPackageProductDependency section */
+
 	};
 	rootObject = 97C146E61CF9000F007C117D /* Project object */;
 }

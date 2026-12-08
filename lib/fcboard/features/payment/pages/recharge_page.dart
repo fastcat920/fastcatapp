@@ -1,3 +1,4 @@
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 import '../../shared/amount_input.dart';
 import 'dart:async';
 import 'dart:io';
@@ -686,7 +687,7 @@ class _RechargePageState extends ConsumerState<RechargePage> {
       ],
     );
 
-    return Scaffold(
+    return FastCatPageScaffold(
       backgroundColor: isDark ? null : const Color(0xFFFAFBFD),
       appBar: AppBar(
         title: Text(

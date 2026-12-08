@@ -1,3 +1,4 @@
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 import 'package:fl_clash/fcboard/features/shared/widgets/tv_page_frame.dart';
 import 'package:fl_clash/widgets/tv_back_button.dart';
 import 'package:fl_clash/common/common.dart';
@@ -27,7 +28,7 @@ class FastCatAboutPage extends ConsumerWidget {
     final brandName = localizedAppNameForLocale(
       configuredLocale ?? Localizations.localeOf(context).toLanguageTag(),
     );
-    return Scaffold(
+    return FastCatPageScaffold(
       backgroundColor: XbUiTokens.pageBackground(context),
       appBar: AppBar(
         leadingWidth: system.isTV ? 68 : null,

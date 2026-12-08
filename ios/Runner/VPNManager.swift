@@ -45,6 +45,8 @@ class VPNManager: NSObject {
     return isTrafficActive && isTunnelRunning
   }
 
+  var connectedSince: Date? { isConnected ? manager?.connection.connectedDate : nil }
+
   var statusString: String {
     switch manager?.connection.status {
     case .connecting: return "connecting"
@@ -493,7 +495,8 @@ class VPNManager: NSObject {
     let identity = connectionIdentity
     let connectedDate = session.connectedDate
     let reply = IOSVPNReply(completion)
-    let timeout: Double = method == "_updateConfig" ? 30 : 10
+    // A download probe can spend the full ten seconds sampling before replying.
+    let timeout: Double = method == "_updateConfig" ? 30 : method == "streamingProbe" ? 20 : 10
     DispatchQueue.global().asyncAfter(deadline: .now() + timeout) { reply.finish(nil) }
     do {
       try session.sendProviderMessage(encoded) { responseData in

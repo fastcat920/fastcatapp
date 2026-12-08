@@ -1,3 +1,4 @@
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 import 'package:fl_clash/widgets/tv_back_button.dart';
 import 'package:fl_clash/widgets/tv_focusable.dart';
 import '../widgets/routing_rule_card.dart';
@@ -207,7 +208,7 @@ class _FastCatCustomRoutingPageState
                 .map((group) => group.name)
                 .firstOrNull ??
             proxyGroups.first.name;
-    return Scaffold(
+    return FastCatPageScaffold(
       backgroundColor: XbUiTokens.pageBackground(context),
       appBar: AppBar(
         leadingWidth: system.isTV ? 68 : null,

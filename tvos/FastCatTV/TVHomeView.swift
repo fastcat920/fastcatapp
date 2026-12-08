@@ -425,7 +425,7 @@ struct TVHomeView: View {
       .fullScreenCover(isPresented: $showTools) {
         TVToolsView(
           startAbout: toolsStartAbout, startAccount: toolsStartAccount,
-          accountPlan: AnyView(subscriptionInformationCard.frame(height: tv(148))),
+          accountPlan: AnyView(subscriptionInformationCard(centered: false).frame(height: tv(148))),
           onRefreshAccount:{await refreshSubscriptionSummary()},
           onLogout: {
             logoutProtectedAtOpen=connectivity.state.protectsLogout
@@ -664,7 +664,7 @@ struct TVHomeView: View {
         + (currentNotice?.title ?? tvText("暂无公告", "No notices", language: language)))
   }
 
-  private var subscriptionInformationCard: some View {
+  private func subscriptionInformationCard(centered: Bool) -> some View {
     let progress = min(1, max(0, subscriptionSummary?.usageFraction ?? 0))
     let progressColor =
       progress >= 1 ? TVTheme.danger : progress >= 0.9 ? TVTheme.warning : TVTheme.primary
@@ -701,10 +701,10 @@ struct TVHomeView: View {
         .font(TVFont.medium(12))
         .foregroundStyle(progress >= 0.9 ? progressColor : TVTheme.textPrimary)
     }
-    .padding(.leading, tv(16)).padding(.trailing, tv(16)).padding(.top, tv(14)).padding(
-      .bottom, tv(16)
-    )
-    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    .padding(.horizontal, tv(16))
+    .padding(.top, tv(14))
+    .padding(.bottom, tv(centered ? 14 : 16))
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: centered ? .leading : .topLeading)
     .background(TVTheme.surface)
     .clipShape(RoundedRectangle(cornerRadius: TVTheme.cardRadius, style: .continuous))
     .overlay {
@@ -723,7 +723,7 @@ struct TVHomeView: View {
           }
         }
       ) { _ in
-        subscriptionInformationCard
+        subscriptionInformationCard(centered: true)
       }
       .shadow(color: prefersDarkTheme ? .clear : .black.opacity(0.08), radius: tv(16), y: tv(4))
       .frame(maxHeight: .infinity)

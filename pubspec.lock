@@ -502,7 +502,7 @@ packages:
       path: "packages/fastcat_support"
       relative: true
     source: path
-    version: "0.30.0"
+    version: "0.30.2"
   ffi:
     dependency: "direct main"
     description:

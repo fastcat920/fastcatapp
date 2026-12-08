@@ -1,3 +1,4 @@
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 import 'package:fl_clash/fcboard/features/shared/widgets/tv_page_frame.dart';
 import 'package:fl_clash/common/common.dart';
 import 'package:fl_clash/widgets/tv_back_button.dart';
@@ -128,7 +129,7 @@ class _AccountInfoPageState extends ConsumerState<AccountInfoPage> {
     final dark = theme.brightness == Brightness.dark;
     void logout() => showDialog<void>(
         context: context, builder: (_) => const LogoutDialog());
-    return Scaffold(
+    return FastCatPageScaffold(
       backgroundColor: XbUiTokens.pageBackground(context),
       appBar: AppBar(
           leadingWidth: 68,
@@ -221,7 +222,7 @@ class _AccountInfoPageState extends ConsumerState<AccountInfoPage> {
       return _buildTvAccount(tvEmail);
     }
 
-    return Scaffold(
+    return FastCatPageScaffold(
       backgroundColor: isDark ? null : XbUiTokens.pageBackgroundLight,
       appBar: AppBar(
         title: Text(l10n.fcboardAccountInfo),

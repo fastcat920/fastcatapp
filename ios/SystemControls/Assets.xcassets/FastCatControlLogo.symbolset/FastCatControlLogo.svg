@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="3300" height="2200" viewBox="0 0 3300 2200">
+  <style>
+    .multicolor-0:brandBody { fill:#2853AF; opacity:1.0 }
+    .multicolor-1:brandTail { fill:#163881; opacity:1.0 }
+  </style>
+  <g id="Notes">
+    <rect id="artboard" x="0" y="0" width="3300" height="2200" fill="white"/>
+    <text id="template-version" x="3036" y="1933">Template v.3.0</text>
+  </g>
+  <g id="Guides" fill="none" stroke="#27AAE1">
+    <line id="Baseline-S" x1="263" x2="3036" y1="696" y2="696"/>
+    <line id="Capline-S" x1="263" x2="3036" y1="625.541" y2="625.541"/>
+    <line id="Baseline-M" x1="263" x2="3036" y1="1126" y2="1126"/>
+    <line id="Capline-M" x1="263" x2="3036" y1="1055.541" y2="1055.541"/>
+    <line id="Baseline-L" x1="263" x2="3036" y1="1556" y2="1556"/>
+    <line id="Capline-L" x1="263" x2="3036" y1="1485.541" y2="1485.541"/>
+    <line id="left-margin-Regular-S" x1="1396" x2="1396" y1="620" y2="710"/>
+    <line id="right-margin-Regular-S" x1="1504" x2="1504" y1="620" y2="710"/>
+  </g>
+  <g id="Symbols">
+    <g id="Regular-S" transform="translate(1375.5 594.4) scale(.56)">
+      <path class="multicolor-0:brandBody" d="M98 29 128 56H151L182 29V182H41ZM130 82C130 89 147 89 147 82C147 75 130 75 130 82ZM157 82C157 89 174 89 174 82C174 75 157 75 157 82Z"/>
+      <path class="multicolor-1:brandTail" d="M42 181H76C61 181 60 194 75 194H216C229 194 229 208 216 208H75C53 208 37 200 40 185Z"/>
+    </g>
+    <g id="Regular-M" transform="translate(1375.5 1024.4) scale(.56)">
+      <path class="multicolor-0:brandBody" d="M98 29 128 56H151L182 29V182H41ZM130 82C130 89 147 89 147 82C147 75 130 75 130 82ZM157 82C157 89 174 89 174 82C174 75 157 75 157 82Z"/>
+      <path class="multicolor-1:brandTail" d="M42 181H76C61 181 60 194 75 194H216C229 194 229 208 216 208H75C53 208 37 200 40 185Z"/>
+    </g>
+    <g id="Regular-L" transform="translate(1375.5 1454.4) scale(.56)">
+      <path class="multicolor-0:brandBody" d="M98 29 128 56H151L182 29V182H41ZM130 82C130 89 147 89 147 82C147 75 130 75 130 82ZM157 82C157 89 174 89 174 82C174 75 157 75 157 82Z"/>
+      <path class="multicolor-1:brandTail" d="M42 181H76C61 181 60 194 75 194H216C229 194 229 208 216 208H75C53 208 37 200 40 185Z"/>
+    </g>
+  </g>
+</svg>

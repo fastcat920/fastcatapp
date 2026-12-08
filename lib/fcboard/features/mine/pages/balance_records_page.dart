@@ -1,3 +1,4 @@
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 import 'package:fl_clash/fcboard/adapter/initialization/sdk_provider.dart';
 import 'package:fl_clash/fcboard/features/shared/styles/styles.dart';
 import 'package:fl_clash/fcboard/features/shared/widgets/xb_error_state.dart';
@@ -11,7 +12,7 @@ class BalanceRecordsPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final zh = Localizations.localeOf(context).languageCode == 'zh';
-    return Scaffold(
+    return FastCatPageScaffold(
       appBar: AppBar(title: Text(zh ? '余额明细' : 'Balance records')),
       body: const SingleChildScrollView(
         physics: AlwaysScrollableScrollPhysics(),

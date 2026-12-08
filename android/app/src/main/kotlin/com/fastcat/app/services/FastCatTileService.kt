@@ -3,6 +3,7 @@ package com.fastcat.app.services
 import android.annotation.SuppressLint
 import android.app.PendingIntent
 import android.content.Intent
+import android.net.VpnService
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
@@ -10,6 +11,8 @@ import androidx.annotation.RequiresApi
 import androidx.lifecycle.Observer
 import com.fastcat.app.GlobalState
 import com.fastcat.app.RunState
+import com.fastcat.app.MainActivity
+import com.fastcat.app.extensions.wrapAction
 import com.fastcat.app.TempActivity
 
 
@@ -39,20 +42,21 @@ class FastCatTileService : TileService() {
     }
 
     @SuppressLint("StartActivityAndCollapseDeprecated")
-    private fun activityTransfer() {
-        val intent = Intent(this, TempActivity::class.java)
+    private fun activityTransfer(requiresPermission: Boolean) {
+        val intent = if (requiresPermission) Intent(this, MainActivity::class.java)
+        else Intent(this, TempActivity::class.java).setAction(wrapAction("START"))
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_MULTIPLE_TASK)
         val pendingIntent = if (Build.VERSION.SDK_INT >= 31) {
             PendingIntent.getActivity(
                 this,
-                0,
+                if (requiresPermission) 1 else 0,
                 intent,
                 PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
             )
         } else {
             PendingIntent.getActivity(
                 this,
-                0,
+                if (requiresPermission) 1 else 0,
                 intent,
                 PendingIntent.FLAG_UPDATE_CURRENT
             )
@@ -66,12 +70,18 @@ class FastCatTileService : TileService() {
 
     override fun onClick() {
         super.onClick()
-        activityTransfer()
-        GlobalState.handleToggle()
+        val toggle = Runnable {
+            when (GlobalState.runState.value) {
+                RunState.START -> GlobalState.handleStop()
+                RunState.STOP -> activityTransfer(VpnService.prepare(this) != null)
+                else -> Unit
+            }
+        }
+        if (isLocked) unlockAndRun(toggle) else toggle.run()
     }
 
-    override fun onDestroy() {
+    override fun onStopListening() {
         GlobalState.runState.removeObserver(observer)
-        super.onDestroy()
+        super.onStopListening()
     }
 }

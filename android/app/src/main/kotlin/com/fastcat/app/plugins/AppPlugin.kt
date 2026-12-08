@@ -3,11 +3,14 @@ package com.fastcat.app.plugins
 import android.Manifest
 import android.app.Activity
 import android.app.ActivityManager
+import android.app.StatusBarManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.pm.ComponentInfo
 import android.content.pm.PackageManager
+import android.graphics.drawable.Icon
 import android.net.VpnService
 import android.os.Build
 import android.widget.Toast
@@ -28,6 +31,7 @@ import com.fastcat.app.extensions.awaitResult
 import com.fastcat.app.extensions.getActionIntent
 import com.fastcat.app.extensions.getBase64
 import com.fastcat.app.models.Package
+import com.fastcat.app.services.FastCatTileService
 import com.google.gson.Gson
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.plugins.FlutterPlugin
@@ -157,6 +161,31 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
 
     override fun onMethodCall(call: MethodCall, result: Result) {
         when (call.method) {
+            "addQuickSettingsTile" -> {
+                val activity = activityRef?.get()
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU || activity == null) {
+                    result.success(false)
+                    return
+                }
+                val manager = activity.getSystemService(StatusBarManager::class.java)
+                if (manager == null) {
+                    result.success(false)
+                    return
+                }
+                try {
+                    manager.requestAddTileService(
+                        ComponentName(activity, FastCatTileService::class.java),
+                        activity.getString(R.string.app_name),
+                        Icon.createWithResource(activity, R.drawable.ic_fastcat_tile),
+                        activity.mainExecutor,
+                    ) { status ->
+                        result.success(status == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ADDED ||
+                            status == StatusBarManager.TILE_ADD_REQUEST_RESULT_TILE_ALREADY_ADDED)
+                    }
+                } catch (_: IllegalStateException) {
+                    result.success(false)
+                }
+            }
             "getBackgroundProtection" -> result.success(
                 BackgroundProtection.status(FastCatApplication.getAppContext()),
             )

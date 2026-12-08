@@ -26,6 +26,7 @@ import com.fastcat.app.extensions.getIpv4RouteAddress
 import com.fastcat.app.extensions.getIpv6RouteAddress
 import com.fastcat.app.extensions.toCIDR
 import com.fastcat.app.models.AccessControlMode
+import com.fastcat.app.models.StartForegroundParams
 import com.fastcat.app.models.VpnOptions
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -205,12 +206,8 @@ class FastCatVpnService : VpnService(), BaseServiceInterface {
     }
 
     @SuppressLint("ForegroundServiceType")
-    override suspend fun startForeground(title: String, content: String) {
-        startForeground(
-            notificationBuilder()
-                .setContentTitle(title)
-                .setContentText(content).build()
-        )
+    override suspend fun startForeground(params: StartForegroundParams, clockFormat: String?) {
+        startForeground(trafficNotification(notificationBuilder(), params, clockFormat))
     }
 
     override fun onTrimMemory(level: Int) {

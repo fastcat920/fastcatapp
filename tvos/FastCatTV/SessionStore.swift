@@ -42,6 +42,9 @@ final class SessionStore: ObservableObject {
   }
 
   func signIn(token: String, email: String?) {
+#if FASTCAT_NATIVE_IOS
+    NativeSupportNotifications.shared.endSession(email: self.email)
+#endif
     advanceLoginIdentity()
 #if FASTCAT_NATIVE_IOS
     let saveStatus = KeychainStore.write(token, key: "auth-token")
@@ -60,7 +63,7 @@ final class SessionStore: ObservableObject {
   func signOut() {
 #if FASTCAT_NATIVE_IOS
     Task { await NativeResponseCache.shared.invalidate() }
-    NativeSupportNotifications.shared.unregister()
+    NativeSupportNotifications.shared.unregister(email: email)
 #endif
     advanceLoginIdentity()
     KeychainStore.delete(key: "auth-token")

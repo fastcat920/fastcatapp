@@ -1,7 +1,5 @@
 import SwiftUI
 import Network
-import CryptoKit
-import UniformTypeIdentifiers
 
 @main
 struct FastCatIOSApp: App {
@@ -9,6 +7,12 @@ struct FastCatIOSApp: App {
   var body: some Scene {
     WindowGroup { NativeHome().dynamicTypeSize(...DynamicTypeSize.xxxLarge) }
   }
+}
+
+private struct SupportNotificationTaskKey: Equatable {
+  let notification: NativeSupportNotifications.SupportNotification?
+  let ready: Bool
+  let owner: SessionStore.LoginIdentity?
 }
 
 @MainActor
@@ -19,6 +23,8 @@ private struct NativeHome: View {
   @Environment(\.colorScheme) private var colorScheme
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @StateObject private var session = SessionStore()
+  @ObservedObject private var vpnControl = FastCatVPNControlRequests.shared
+  @State private var vpnRestored = false
   @ObservedObject private var settingsRuntime = NativeRoutingRuntime.shared
   @StateObject private var network = NativeNetworkState()
   @ObservedObject private var supportNotifications = NativeSupportNotifications.shared
@@ -29,6 +35,8 @@ private struct NativeHome: View {
   @State private var status = "disconnected"
   @State private var connectedSince: Date?
   @State private var connectionStage: String?
+  @State private var bannedAccount: SessionStore.LoginIdentity?
+  @State private var refreshingPlanCard = false
   @State private var summaryVerifiedAt: Date?
   @State private var error: String?
   @State private var busy = false
@@ -57,6 +65,8 @@ private struct NativeHome: View {
   @State private var accountDataGeneration = UUID()
   @State private var requiredUpdate: TVUpdateInfo?
   @State private var showingAccount = false
+  @State private var accountPath: [NativeAccountDestination] = []
+  @State private var legacyAccountSupport = false
   @State private var confirmLogout = false
   @State private var revealPassword = false
   @State private var summary: TVSubscriptionSummary?
@@ -241,6 +251,7 @@ private struct NativeHome: View {
       delays = [:]; latencyTestedAt = [:]; automaticLatencyBatchKey = nil
       if token == nil {
         selectedTab = 0; showingAccount = false; showingNodes = false
+        accountPath.removeAll(); legacyAccountSupport = false
         restoreRememberedLogin()
       }
     }
@@ -358,6 +369,7 @@ private struct NativeHome: View {
       }
       async let preparation: Void = prepareService()
       _ = await restoreVPN()
+      vpnRestored = true
       await preparation
       let update = await TVRemoteConfigManager.shared.availableTVUpdate(language: TVLanguage.resolved(from: language), platformName: "ios")
       requiredUpdate = update?.force == true ? update : nil
@@ -395,7 +407,7 @@ private struct NativeHome: View {
       Task {
       if let client = try? await GatewayClient.configured() {
         await withTaskGroup(of: Void.self) { group in
-          for path in ["/user/plan/fetch", "/user/invite/fetch", "/user/invite/program", "/user/info", "/user/comm/config", "/user/coupon/wallet"] {
+          for path in ["/user/plan/fetch", "/user/invite/fetch", "/user/invite/program", "/user/comm/config", "/user/coupon/wallet"] {
             group.addTask { let _: NativeJSON? = try? await client.nativeRead(path, token: owner.token) }
           }
         }
@@ -442,6 +454,16 @@ private struct NativeHome: View {
         noticeIndex = (noticeIndex + 1) % notices.count
       }
     }
+    .task(id: controlRequestKey) {
+      await applySystemVPNRequest()
+    }
+    .task(id: "\(vpnRestored)|\(status)|\(language)|\(connectedSince?.timeIntervalSince1970 ?? 0)") {
+      guard previewScenario == nil, vpnRestored else { return }
+      NativeTrafficActivity.publishConnection(connected)
+      if #available(iOS 16.2, *) {
+        await NativeTrafficActivity.run(connected: connected, connectedSince: connectedSince, language: language)
+      }
+    }
     .onReceive(NotificationCenter.default.publisher(for: Notification.Name("fastcat.vpn.statusChanged"))) { _ in
       status = vpn.statusString
       if !connected { connectedSince = nil }
@@ -452,10 +474,17 @@ private struct NativeHome: View {
     }
     .onReceive(NotificationCenter.default.publisher(for: GatewayClient.serviceRequestSucceeded)) { _ in serviceReachable = true }
     .onReceive(NotificationCenter.default.publisher(for: GatewayClient.serviceRequestFailed)) { _ in serviceReachable = false }
-    .onReceive(supportNotifications.$openSupport) { open in
-      guard open else { return }; supportNotifications.openSupport = false
-      showingAccount = false; showingNodes = false; showingDiagnostics = false; selectedNotice = nil; authFlow = nil
-      Task { try? await Task.sleep(nanoseconds: 350_000_000); showingSupport = true }
+    .task(id: "\(session.token ?? "")|\(accepted && sessionRestored && scenePhase == .active)|\(language)") {
+      guard accepted, sessionRestored, scenePhase == .active, previewScenario == nil else { return }
+      await supportNotifications.monitor(session: session, language: language)
+    }
+    .task(id: SupportNotificationTaskKey(notification: supportNotifications.pendingNotification, ready: sessionRestored, owner: session.loginIdentity)) {
+      guard accepted, sessionRestored, await supportNotifications.openNotification(for: session, language: language) else { return }
+      showingAccount = false; showingNodes = false; showingDiagnostics = false
+      showingSupport = false; selectedNotice = nil; authFlow = nil
+      selectedTab = 3
+      if #available(iOS 16, *) { accountPath = [.support] }
+      else { legacyAccountSupport = true }
     }
     .tint(homeTint)
     .accentColor(homeTint)
@@ -557,14 +586,17 @@ private struct NativeHome: View {
   @ViewBuilder private func homeInformation(compact: Bool) -> some View {
     let cardHeight = informationCardHeight * (compact ? 144.0 / 172.0 : 1)
     if connected, let summary {
-      ZStack(alignment: .topTrailing) {
-        NativeAccountPlanSummary(summary: summary, language: language, homeCard: true).frame(maxWidth: .infinity, alignment: .leading)
-        if summary.showNewPeriodAction {
-          NavigationLink { NativeNextPeriodPage(session: session, language: language) } label: {
-            FCFlutterIcon(name: "restart_alt", size: 22).frame(width: 44, height: 44)
-          }.accessibilityLabel(title("开启下一周期", "Start next cycle"))
-        }
-      }.frame(height: cardHeight - 24, alignment: .top).homeCard(vertical: 12)
+      Button {
+        Task { await refreshPlanCard() }
+      } label: {
+        NativeAccountPlanSummary(summary: summary, language: language, banned: bannedAccount != nil && bannedAccount == session.loginIdentity, reserveRefreshSpace: true)
+          .frame(maxWidth: .infinity, minHeight: cardHeight - 24, alignment: .leading)
+          .overlay(alignment: .topTrailing) {
+            if refreshingPlanCard { ProgressView().controlSize(.small) }
+          }
+          .homeCard(vertical: 12).contentShape(Rectangle())
+      }.buttonStyle(.plain).multilineTextAlignment(.leading)
+        .accessibilityHint(title("刷新套餐信息", "Refresh plan information"))
     } else if !notices.isEmpty {
       let notice = notices[noticeIndex % notices.count]
       Button { selectedNotice = notice } label: {
@@ -842,7 +874,9 @@ private struct NativeHome: View {
   private var accountSheet: some View {
     Group {
       if #available(iOS 16.0, *) {
-        NavigationStack { accountContent }
+        NavigationStack(path: $accountPath) {
+          accountContent.navigationDestination(for: NativeAccountDestination.self) { accountDestination($0) }
+        }
       } else {
         NavigationView { accountContent }.navigationViewStyle(.stack).dynamicTypeSize(...DynamicTypeSize.xxxLarge)
       }
@@ -856,8 +890,9 @@ private struct NativeHome: View {
 
   private var accountContent: some View {
     NativeAccountHomeView(
-      email: session.email, summary: summary, language: language, groupURL: groupURL,
+      email: session.email, summary: summary, banned: bannedAccount != nil && bannedAccount == session.loginIdentity, language: language, groupURL: groupURL,
       unreadCount: supportNotifications.unreadCount, presented: showingAccount,
+      legacySupportActive: $legacyAccountSupport,
       close: { showingAccount = false },
       managePlan: { showingAccount = false; selectedTab = 1 },
       refresh: { if let token = session.token { await refreshAccountData(token: token) } },
@@ -894,6 +929,12 @@ private struct NativeHome: View {
     case .tools: NativeToolsPage(session: session, language: language)
     case .preferences: accountPreferences
     case .about: NativeAboutPage(language: language)
+    case .resetTraffic:
+      if let summary, let id = summary.planID, summary.nativeShowRecovery, !summary.allowNewPeriod {
+        NativePurchasePage(session: session, language: language, plan: .object(["id": .number(Double(id)), "name": .string(summary.planName ?? "")]), resetOnly: true)
+      } else {
+        Text(title("当前套餐不支持重置流量", "Traffic reset is unavailable for this plan"))
+      }
     case .nextCycle: NativeNextPeriodPage(session: session, language: language)
     }
     }.navigationBarHidden(false)
@@ -933,6 +974,45 @@ private struct NativeHome: View {
         } else { self.error = error.localizedDescription }
         if session.isSignedIn { toast = self.error }
       }
+    }
+  }
+
+  private struct ControlRequestKey: Equatable {
+    let request: FastCatVPNControlRequests.Request?
+    let ready: Bool
+    let canConnect: Bool
+    let waitingForProfile: Bool
+  }
+
+  private var controlRequestKey: ControlRequestKey {
+    ControlRequestKey(request: vpnControl.pending,
+      ready: vpnRestored && sessionRestored && scenePhase == .active && !busy && !settingsRuntime.applying,
+      canConnect: session.isSignedIn && profileOwner == session.loginIdentity && !profile.isEmpty && !selected.isEmpty,
+      waitingForProfile: subscriptionStartupPending)
+  }
+
+  private func applySystemVPNRequest() async {
+    let key = controlRequestKey
+    guard previewScenario == nil, let request = key.request, key.ready else { return }
+    if request.connect && session.isSignedIn && !key.canConnect && key.waitingForProfile { return }
+    vpnControl.pending = nil
+    guard request.connect != connected else {
+      NativeTrafficActivity.publishConnection(connected)
+      return
+    }
+    if request.connect {
+      guard session.isSignedIn else {
+        error = title("请先登录，再连接快猫。", "Sign in before connecting FastCat.")
+        return
+      }
+      guard key.canConnect, requiredUpdate == nil else {
+        toast = title("当前无法连接，请检查订阅或更新提示。", "Unable to connect. Check your subscription or update notice.")
+        return
+      }
+    }
+    perform {
+      if request.connect { try await connect() }
+      else { try await disconnect() }
     }
   }
 
@@ -979,6 +1059,21 @@ private struct NativeHome: View {
     }
   }
 
+  private func refreshPlanCard() async {
+    guard !refreshingPlanCard, let owner = session.loginIdentity else { return }
+    refreshingPlanCard = true
+    defer { refreshingPlanCard = false }
+    do {
+      let client = try await GatewayClient.configured()
+      let latest: TVSubscriptionSummary = try await client.nativeRead("/user/getSubscribe", token: owner.token, forceRefresh: true)
+      guard session.loginIdentity == owner, !Task.isCancelled else { return }
+      summary = latest
+      summaryVerifiedAt = Date()
+    } catch {
+      if session.loginIdentity == owner && !Task.isCancelled { self.error = error.localizedDescription }
+    }
+  }
+
   private func refreshAccountData(token: String, forceNotices: Bool = false) async {
     guard session.token == token else { return }
     let generation = UUID(); accountDataGeneration = generation
@@ -988,13 +1083,16 @@ private struct NativeHome: View {
       noticeLoadFailed = true
       accountDataError = title("无法加载套餐和公告，请稍后重试。", "Unable to load your plan and announcements. Try again."); return
     }
+    let verifiedBeforeRead = summaryVerifiedAt
+    async let accountInfo: NativeJSON? = try? client.nativeRead("/user/info", token: token)
     async let plan: TVSubscriptionSummary? = try? client.nativeRead("/user/getSubscribe", token: token)
     let scope = noticeScope
     async let news = try? NativeNoticeRepository.shared.fetch(client: client, token: token, scope: scope, force: forceNotices)
     async let configuration = try? TVRemoteConfigManager.shared.remoteConfig()
-    let (value, articles, config) = await (plan, news, configuration)
+    let (value, articles, config, user) = await (plan, news, configuration, accountInfo)
     guard session.token == token, accountDataGeneration == generation, !Task.isCancelled else { return }
-    if let value { summary = value; summaryVerifiedAt = Date() }
+    if let user { bannedAccount = user["banned"].flag ? session.loginIdentity : nil }
+    if let value, summaryVerifiedAt == verifiedBeforeRead { summary = value; summaryVerifiedAt = Date() }
     noticeLoadFailed = articles == nil
     if let articles {
       noticeHasSnapshot = true
@@ -1444,6 +1542,7 @@ struct NativePurchasePage: View {
   let language: String
   var plan: NativeJSON = .null
   var tradeNumber = ""
+  var resetOnly = false
   @Environment(\.openURL) private var openURL
   @Environment(\.scenePhase) private var scenePhase
   @State private var period = "month_price"
@@ -1475,7 +1574,7 @@ struct NativePurchasePage: View {
     FCFlutterForm {
       if trade.isEmpty {
         planSummaryCard
-        periodCards
+        if !resetOnly { periodCards }
         createOrderCard
       } else {
         if order.isNull {
@@ -1492,7 +1591,7 @@ struct NativePurchasePage: View {
       }
       if busy { ProgressView() }
       if let error { Text(error).foregroundColor(FCStatus.error).fixedSize(horizontal: false, vertical: true) }
-    }.navigationTitle(trade.isEmpty && tradeNumber.isEmpty ? t("购买套餐", "Purchase Plan") : t("订单详情", "Order details")).navigationBarTitleDisplayMode(.inline)
+    }.navigationTitle(trade.isEmpty && tradeNumber.isEmpty ? (resetOnly ? periodTitle("reset_price") : t("购买套餐", "Purchase Plan")) : t("订单详情", "Order details")).navigationBarTitleDisplayMode(.inline)
       .task { trade = tradeNumber; period = periods.first(where: { plan[$0].number != nil }) ?? "month_price"; if !trade.isEmpty { await perform("refresh") } }
       .task(id: session.token) {
         guard let owner = session.loginIdentity,
@@ -1509,7 +1608,7 @@ struct NativePurchasePage: View {
       .alert(trade.isEmpty ? t("确认创建订单？", "Create Order?") : t("确认支付？", "Continue to Payment?"), isPresented: $confirm) {
         Button(t("取消", "Cancel"), role: .cancel) {}
         Button(t("确认", "Confirm")) { Task { await perform(trade.isEmpty ? "create" : "pay") } }
-      } message: { Text(trade.isEmpty ? plan["name"].text + " · " + periodTitle(period) : t("支付页面将在系统浏览器打开，完成后请返回刷新结果。", "Payment opens in your browser. Return here to refresh the result.")) }
+      } message: { Text(trade.isEmpty ? plan["name"].text + " · " + periodTitle(resetOnly ? "reset_price" : period) : t("支付页面将在系统浏览器打开，完成后请返回刷新结果。", "Payment opens in your browser. Return here to refresh the result.")) }
       .alert(t("取消该订单？", "Cancel This Order?"), isPresented: $cancel) {
         Button(t("返回", "Back"), role: .cancel) {}
         Button(t("取消订单", "Cancel Order"), role: .destructive) { Task { await perform("cancel") } }
@@ -1521,8 +1620,9 @@ struct NativePurchasePage: View {
         .background(Color.accentColor.opacity(purchaseColorScheme == .dark ? 0.32 : 0.18), in: RoundedRectangle(cornerRadius: 10))
       VStack(alignment: .leading, spacing: 8) {
         Text(plan["name"].text).fcFont(.input, weight: .bold).fixedSize(horizontal: false, vertical: true)
-        Label((plan["transfer_enable"].number ?? 0) == 0 ? FCFlutterText.get("fcboardUnlimited", language: language) : "\(Int(plan["transfer_enable"].number ?? 0)) GB", systemImage: "arrow.down.to.line.cloud")
-          .fcFont(.caption)
+        if resetOnly { Text(periodTitle("reset_price")).fcFont(.caption) }
+        else { Label((plan["transfer_enable"].number ?? 0) == 0 ? FCFlutterText.get("fcboardUnlimited", language: language) : "\(Int(plan["transfer_enable"].number ?? 0)) GB", systemImage: "arrow.down.to.line.cloud")
+          .fcFont(.caption) }
       }.frame(maxWidth: .infinity, alignment: .leading)
     }.foregroundStyle(Color.accentColor).fcCard()
   }
@@ -1623,7 +1723,7 @@ struct NativePurchasePage: View {
     }
   }
   private func orderRequest(id: Int) -> [String: NativeJSON] {
-    var body: [String: NativeJSON] = ["plan_id": .number(Double(id)), "period": .string(period), "disable_auto_coupon": .boolean(couponID == "none"), "promotion_mode": .string(promotion)]
+    var body: [String: NativeJSON] = ["plan_id": .number(Double(id)), "period": .string(resetOnly ? "reset_price" : period), "disable_auto_coupon": .boolean(couponID == "none"), "promotion_mode": .string(promotion)]
     if let selected = Int(couponID) { body["user_coupon_id"] = .number(Double(selected)) }
     return body
   }
@@ -1747,244 +1847,6 @@ private struct NativeWithdrawalPage: View {
       if !session.handleSessionRejection(error, owner: owner) {
         self.error = error.localizedDescription + (submit ? t("\n如结果不明确，请先检查工单，避免重复申请。", "\nIf the result is uncertain, check your tickets before submitting again.") : "")
       }
-    }
-  }
-}
-
-private struct NativeSupportPage: View {
-  @ObservedObject var session: SessionStore
-  let language: String
-  @Environment(\.scenePhase) private var scenePhase
-  @State private var base: URL?
-  @State private var appKey = ""
-  @State private var conversation = ""
-  @State private var supportToken = ""
-  @State private var messages: [NativeJSON] = []
-  @State private var draft = ""
-  @State private var clientID = UUID().uuidString
-  @State private var pendingText: String?
-  @State private var importing = false
-  @State private var attachmentData: Data?
-  @State private var attachmentName = ""
-  @State private var attachmentID = UUID().uuidString
-  @State private var previewFile: URL?
-  @State private var guestEmail = ""
-  @State private var readSequence = 0
-  @State private var chatVisible = true
-  @State private var resetConversation = false
-  @ObservedObject private var notifications = NativeSupportNotifications.shared
-  @State private var busy = false
-  @State private var error: String?
-  private func t(_ zh: String, _ en: String) -> String { tvText(zh, en, language: language) }
-  private var storageKey: String {
-    "support." + SHA256.hash(data: Data(((base?.absoluteString ?? "") + appKey + (session.email ?? "guest")).utf8)).map { String(format: "%02x", $0) }.joined()
-  }
-  var body: some View {
-    VStack(spacing: 0) {
-      ScrollViewReader { proxy in
-        ScrollView {
-          LazyVStack(alignment: .leading, spacing: 16) {
-            ForEach(Array(messages.enumerated()), id: \.offset) { index, message in
-              VStack(alignment: .leading, spacing: 6) {
-                Text(message["role"].text == "visitor" ? t("我", "You") : t("客服", "Support")).fcFont(.caption).foregroundColor(.secondary)
-                Text(message["body"].text).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
-                if !message["attachment"]["id"].text.isEmpty {
-                  Button(message["attachment"]["filename"].text.isEmpty ? t("查看附件", "View Attachment") : message["attachment"]["filename"].text) { Task { await download(message["attachment"]) } }.disabled(busy)
-                }
-              }.padding(16).frame(maxWidth: .infinity, alignment: .leading).background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 16)).id(index)
-            }
-          }.padding()
-        }.onChange(of: messages.count) { count in if count > 0 { proxy.scrollTo(count - 1, anchor: .bottom) } }
-      }
-      if let error {
-        Text(error).fcFont(.caption).foregroundStyle(FCStatus.error).padding(.horizontal).fixedSize(horizontal: false, vertical: true)
-        Button(t("重试", "Retry")) { Task { await work("refresh") } }.frame(minHeight: 44).disabled(busy)
-      }
-      if let notice = notifications.notice { Text(notice).fcFont(.caption).foregroundColor(.secondary).padding(.horizontal) }
-      if busy { ProgressView().padding(8) }
-      if attachmentData != nil {
-        HStack {
-          Text(attachmentName).lineLimit(2)
-          Button(t("发送附件", "Send Attachment")) { Task { await upload() } }.disabled(busy)
-          Button(t("取消", "Cancel")) { attachmentData = nil; attachmentID = UUID().uuidString }.disabled(busy)
-        }.padding()
-      }
-      if conversation.isEmpty {
-        if !session.isSignedIn { TextField(t("联系邮箱", "Contact Email"), text: $guestEmail).keyboardType(.emailAddress).textInputAutocapitalization(.never).autocorrectionDisabled().textFieldStyle(.roundedBorder).padding(.horizontal) }
-        Button(t("开始咨询", "Start Chat")) { Task { await work("start") } }.buttonStyle(.borderedProminent).padding().disabled(busy || (!session.isSignedIn && !guestEmail.contains("@")))
-      } else {
-        HStack(alignment: .bottom) {
-          TextField(t("输入消息", "Message"), text: $draft).textFieldStyle(.roundedBorder).disabled(pendingText != nil)
-          Button(pendingText == nil ? t("发送", "Send") : t("重试", "Retry")) { Task { await work("send") } }.frame(minWidth: 44, minHeight: 44).disabled(busy || (pendingText == nil && draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty))
-        }.padding()
-      }
-    }.navigationTitle(t("在线客服", "Customer Support")).navigationBarTitleDisplayMode(.inline)
-      .toolbar {
-        Button { importing = true } label: { Image(systemName: "paperclip") }.accessibilityLabel(t("添加附件", "Attach File")).disabled(busy || conversation.isEmpty)
-        if let base, !conversation.isEmpty { NavigationLink { NativeSupportAssistancePage(session: session, language: language, base: base, appKey: appKey, conversation: conversation, supportToken: supportToken) } label: { Image(systemName: "stethoscope") }.accessibilityLabel(t("诊断协助", "Diagnostic Assistance")) }
-        Menu {
-          if session.isSignedIn {
-            NavigationLink(t("我的工单", "My tickets")) { NativeRecordsPage(session: session, language: language, kind: .tickets) }
-          }
-          Button(t("刷新", "Refresh")) { Task { await work("refresh") } }.disabled(busy || conversation.isEmpty)
-          Button(t("人工客服", "Human Support")) { Task { await work("handoff") } }.disabled(busy || conversation.isEmpty)
-          Button(t("开启客服通知", "Enable Support Notifications")) { Task { await notifications.enable(); await registerPush() } }.disabled(conversation.isEmpty)
-          Button(t("重新建立客服会话", "Reset Support Session")) { resetConversation = true }.disabled(busy || conversation.isEmpty)
-        } label: { Image(systemName: "ellipsis.circle") }.accessibilityLabel(t("客服操作", "Support Actions"))
-      }
-      .alert(t("重新建立客服会话？", "Reset Support Session?"), isPresented: $resetConversation) {
-        Button(t("取消", "Cancel"), role: .cancel) {}
-        Button(t("重新建立", "Reset")) { Task { await resetSupport() } }
-      } message: { Text(t("将清除本机的客服会话授权，之后可重新开始咨询。不会退出快猫账号。", "This clears the local support-session authorization so you can start again. Your FastCat account stays signed in.")) }
-      .fileImporter(isPresented: $importing, allowedContentTypes: [.image, .pdf, .plainText], allowsMultipleSelection: false) { result in
-        do {
-          guard let url = try result.get().first else { return }
-          let granted = url.startAccessingSecurityScopedResource(); defer { if granted { url.stopAccessingSecurityScopedResource() } }
-          let size = try url.resourceValues(forKeys: [.fileSizeKey]).fileSize ?? 0
-          guard size > 0, size <= 8 * 1024 * 1024 else { error = t("附件大小必须为 1 字节至 8 MB", "Files must be between 1 byte and 8 MB"); return }
-          attachmentData = try Data(contentsOf: url); attachmentName = url.lastPathComponent; attachmentID = UUID().uuidString
-        } catch { self.error = t("无法读取附件", "Could not read attachment") }
-      }
-      .sheet(isPresented: Binding(get: { previewFile != nil }, set: { if !$0 { if let previewFile { try? FileManager.default.removeItem(at: previewFile) }; previewFile = nil } })) { if let previewFile { NativeAttachmentPreview(url: previewFile) } }
-      .task(id: session.token) {
-        while !Task.isCancelled {
-          if scenePhase == .active { await work("refresh") }
-          do { try await Task.sleep(nanoseconds: 5_000_000_000) } catch { return }
-        }
-      }
-      .onChange(of: notifications.token) { _ in Task { await registerPush() } }
-      .onAppear { chatVisible = true; notifications.visibleConversation = conversation.isEmpty ? nil : conversation }
-      .onDisappear { chatVisible = false; notifications.visibleConversation = nil }
-  }
-  @MainActor private func resetSupport() async {
-    guard !busy else { return }; busy = true; let owner = session.loginIdentity; defer { busy = false }
-    _ = try? await request("/session", body: ["id": conversation, "action": "revoke"])
-    guard session.loginIdentity == owner else { return }
-    notifications.unregister(); KeychainStore.delete(key: storageKey)
-    conversation = ""; supportToken = ""; messages = []; pendingText = nil; draft = ""; attachmentData = nil; readSequence = 0; error = nil
-  }
-  @MainActor private func registerPush() async {
-    guard !notifications.token.isEmpty, !conversation.isEmpty, let base, let environment = NativeSupportNotifications.environment, let owner = session.loginIdentity else { return }
-    let registeredConversation = conversation, registeredToken = supportToken
-    var cleanup: URLRequest?
-    do {
-      guard var components = URLComponents(url: base.appendingPathComponent("api/widget/push/device"), resolvingAgainstBaseURL: false) else { return }
-      components.queryItems = [URLQueryItem(name: "appKey", value: appKey), URLQueryItem(name: "client", value: "sdk")]
-      guard let url = components.url else { return }
-      var request = URLRequest(url: url, timeoutInterval: 20); request.httpMethod = "PUT"
-      request.setValue("Bearer " + supportToken, forHTTPHeaderField: "Authorization"); request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-      let device = NativeDeviceIdentity.value
-      let body: [String: Any] = ["id": conversation, "deviceId": device, "token": notifications.token, "provider": "apns", "environment": environment, "language": TVLanguage.resolved(from: language).locale.languageCode == "zh" ? "zh" : "en", "enabled": true]
-      request.httpBody = try JSONSerialization.data(withJSONObject: body)
-      let cleanupBody = try JSONEncoder().encode(["id": registeredConversation, "deviceId": device])
-      let revoke = try JSONEncoder().encode(["url": url.absoluteString, "token": registeredToken, "body": String(decoding: cleanupBody, as: UTF8.self)])
-      KeychainStore.write(String(decoding: revoke, as: UTF8.self), key: "support-push-revoke")
-      var revokeRequest = URLRequest(url: url, timeoutInterval: 15); revokeRequest.httpMethod = "DELETE"; revokeRequest.httpBody = cleanupBody
-      revokeRequest.setValue("Bearer " + registeredToken, forHTTPHeaderField: "Authorization"); revokeRequest.setValue("application/json", forHTTPHeaderField: "Content-Type"); cleanup = revokeRequest
-      let (_, response) = try await URLSession.shared.data(for: request)
-      guard session.loginIdentity == owner, conversation == registeredConversation, supportToken == registeredToken else { _ = try? await URLSession.shared.data(for: revokeRequest); return }
-      notifications.notice = ((response as? HTTPURLResponse).map { (200..<300).contains($0.statusCode) } == true) ? t("客服通知已开启", "Support notifications enabled") : t("推送注册失败，可稍后重试。", "Push registration failed. Try again later.")
-    } catch {
-      if session.loginIdentity != owner || conversation != registeredConversation || supportToken != registeredToken { if let cleanup { _ = try? await URLSession.shared.data(for: cleanup) } }
-      else { notifications.notice = t("推送注册失败，可稍后重试。", "Push registration failed. Try again later.") }
-    }
-  }
-  private func attachmentURL(_ path: String) throws -> URL {
-    guard let base, var components = URLComponents(url: base.appendingPathComponent("api/widget/attachments" + path), resolvingAgainstBaseURL: false) else { throw URLError(.badURL) }
-    components.queryItems = [URLQueryItem(name: "appKey", value: appKey), URLQueryItem(name: "client", value: "sdk"), URLQueryItem(name: "id", value: conversation)]
-    guard let url = components.url else { throw URLError(.badURL) }; return url
-  }
-  @MainActor private func upload() async {
-    guard !busy, let attachmentData else { return }; let owner = session.loginIdentity; busy = true; error = nil
-    do {
-      var request = URLRequest(url: try attachmentURL(""), timeoutInterval: 60); request.httpMethod = "POST"
-      request.setValue("Bearer " + supportToken, forHTTPHeaderField: "Authorization")
-      request.setValue("application/octet-stream", forHTTPHeaderField: "Content-Type")
-      request.setValue(attachmentName.addingPercentEncoding(withAllowedCharacters: .alphanumerics), forHTTPHeaderField: "X-Filename")
-      request.setValue(attachmentID, forHTTPHeaderField: "X-Client-Id"); request.httpBody = attachmentData
-      let (_, response) = try await URLSession.shared.data(for: request)
-      guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else { throw URLError(.badServerResponse) }
-      guard session.loginIdentity == owner else { busy = false; return }
-      self.attachmentData = nil; attachmentID = UUID().uuidString; busy = false; await work("refresh")
-    } catch { busy = false; if session.loginIdentity == owner { self.error = t("附件发送失败，可重试。", "Could not send attachment. You can retry.") } }
-  }
-  @MainActor private func download(_ attachment: NativeJSON) async {
-    guard !busy else { return }; let owner = session.loginIdentity; busy = true; defer { busy = false }
-    do {
-      let id = attachment["id"].text
-      guard id.range(of: "^[A-Za-z0-9_-]+$", options: .regularExpression) != nil else { return }
-      var request = URLRequest(url: try attachmentURL("/" + id), timeoutInterval: 30)
-      request.setValue("Bearer " + supportToken, forHTTPHeaderField: "Authorization")
-      let (data, response) = try await URLSession.shared.data(for: request)
-      guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode), data.count <= 8 * 1024 * 1024 else { throw URLError(.badServerResponse) }
-      guard session.loginIdentity == owner else { return }
-      let name = URL(fileURLWithPath: attachment["filename"].text).lastPathComponent
-      let folder = FileManager.default.temporaryDirectory.appendingPathComponent("fastcat-attachment-" + UUID().uuidString)
-      try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-      let file = folder.appendingPathComponent(name.isEmpty ? "attachment" : name); try data.write(to: file, options: [.atomic, .completeFileProtection]); previewFile = file
-    } catch { if session.loginIdentity == owner { self.error = t("无法打开附件", "Could not open attachment") } }
-  }
-  @MainActor private func request(_ path: String, body: [String: Any]? = nil) async throws -> NativeJSON {
-    guard let base, var url = URLComponents(url: base.appendingPathComponent("api/widget" + path), resolvingAgainstBaseURL: false) else { throw URLError(.badURL) }
-    url.queryItems = [URLQueryItem(name: "appKey", value: appKey), URLQueryItem(name: "client", value: "sdk")]
-    if path.isEmpty { url.queryItems! += [URLQueryItem(name: "id", value: conversation), URLQueryItem(name: "limit", value: "200")] }
-    guard let target = url.url else { throw URLError(.badURL) }
-    var request = URLRequest(url: target, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 25)
-    if !supportToken.isEmpty { request.setValue("Bearer " + supportToken, forHTTPHeaderField: "Authorization") }
-    request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-    if let body { request.httpMethod = "POST"; request.httpBody = try JSONSerialization.data(withJSONObject: body) }
-    let (data, response) = try await URLSession.shared.data(for: request)
-    guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode) else {
-      throw NSError(domain: "FastCatSupport", code: 1, userInfo: [NSLocalizedDescriptionKey: t("客服连接失败，请重试。", "Could not connect to support. Try again.")])
-    }
-    return try JSONDecoder().decode(NativeJSON.self, from: data)
-  }
-  @MainActor private func work(_ action: String) async {
-#if DEBUG && targetEnvironment(simulator)
-    if ProcessInfo.processInfo.environment["FASTCAT_UI_SCENARIO"] != nil {
-      error = t("模拟预览：客服暂时无法连接，请重试。", "Layout preview: support is temporarily unavailable. Retry."); return
-    }
-#endif
-    guard !busy, chatVisible else { return }; let owner = session.loginIdentity
-    busy = true; defer { busy = false }
-    do {
-      if base == nil {
-        let config = await TVRemoteConfigManager.shared.supportConfiguration()
-        guard session.loginIdentity == owner else { return }
-        guard let config else {
-          throw NSError(domain: "FastCatSupport", code: 2, userInfo: [NSLocalizedDescriptionKey: t("尚未配置在线客服", "Online support is not configured")])
-        }
-        base = config.baseURL; appKey = config.appKey
-        if let saved = KeychainStore.read(key: storageKey)?.data(using: .utf8), let object = try? JSONDecoder().decode([String: String].self, from: saved) { conversation = object["id"] ?? ""; supportToken = object["token"] ?? "" }
-      }
-      if action == "start" && conversation.isEmpty {
-        let created = try await request("/start", body: ["email": session.email ?? guestEmail.trimmingCharacters(in: .whitespacesAndNewlines)])
-        guard session.loginIdentity == owner else { return }
-        guard !created["id"].text.isEmpty, !created["token"].text.isEmpty else { throw URLError(.cannotParseResponse) }
-        conversation = created["id"].text; supportToken = created["token"].text
-        let encoded = try JSONEncoder().encode(["id": conversation, "token": supportToken])
-        KeychainStore.write(String(decoding: encoded, as: UTF8.self), key: storageKey)
-      }
-      guard !conversation.isEmpty else { return }
-      if action == "send" {
-        let text = pendingText ?? draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return }; pendingText = text
-        _ = try await request("/messages", body: ["id": conversation, "body": text, "clientId": clientID])
-        guard session.loginIdentity == owner else { return }
-        draft = ""; pendingText = nil; clientID = UUID().uuidString
-      } else if action == "handoff" { _ = try await request("/handoff", body: ["id": conversation]) }
-      let page = try await request("")
-      guard session.loginIdentity == owner else { return }; messages = page["messages"].rows; error = nil
-      if chatVisible && scenePhase == .active { notifications.visibleConversation = conversation }
-      if scenePhase == .active && chatVisible {
-        let sequence = messages.compactMap { $0["seq"].number.map(Int.init) }.max() ?? 0
-        if sequence > readSequence, (try? await request("/receipts", body: ["id": conversation, "deliveredSeq": sequence, "readSeq": sequence])) != nil {
-          guard session.loginIdentity == owner else { return }; readSequence = sequence
-          notifications.unreadCount = 0; UIApplication.shared.applicationIconBadgeNumber = 0
-        }
-      }
-    } catch {
-      guard session.loginIdentity == owner, !Task.isCancelled else { return }; self.error = error.localizedDescription
     }
   }
 }

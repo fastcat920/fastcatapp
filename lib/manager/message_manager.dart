@@ -1,3 +1,4 @@
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 import 'dart:async';
 import 'dart:math';
 
@@ -144,11 +145,15 @@ class MessageManagerState extends State<MessageManager> {
               mediaQuery.viewInsets.bottom,
             );
             final sideNavigationVisible = widget.rootNavigationVisible &&
+                !AndroidHandheldLayout.enabled &&
                 (mediaQuery.size.width > mediaQuery.size.height || system.isTV);
             final bottomNavigationVisible =
                 widget.rootNavigationVisible && !sideNavigationVisible;
             // 只在底部根菜单真实显示时越过导航栏。
-            final bottomOffset = bottomNavigationVisible ? 68.0 : 40.0;
+            final menuHeight = AndroidHandheldLayout.enabled
+                ? AndroidHandheldLayout.navigationSpace(mediaQuery.textScaler)
+                : 68.0;
+            final bottomOffset = bottomNavigationVisible ? menuHeight : 40.0;
             // 侧边根菜单宽 96dp；左右再保留 12dp，让提示在剩余内容区居中。
             final leftOffset = sideNavigationVisible ? 108.0 : 12.0;
             return EdgeInsets.only(

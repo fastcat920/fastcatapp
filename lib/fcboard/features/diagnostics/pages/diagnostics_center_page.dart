@@ -1,3 +1,4 @@
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 import 'package:fl_clash/l10n/l10n.dart';
 import 'package:fl_clash/fcboard/features/diagnostics/pages/net_check_page.dart';
 import 'package:fl_clash/fcboard/features/shared/widgets/connection_health_dialog.dart';
@@ -12,7 +13,7 @@ class DiagnosticsCenterPage extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return DefaultTabController(
       length: 2,
-      child: Scaffold(
+      child: FastCatPageScaffold(
         backgroundColor: XbUiTokens.pageBackground(context),
         appBar: AppBar(
           title: Text(l10n.fcboardDiagnosticsCenter),
