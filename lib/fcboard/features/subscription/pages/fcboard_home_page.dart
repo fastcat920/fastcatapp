@@ -402,15 +402,19 @@ class _FCboardHomePageState extends ConsumerState<FCboardHomePage>
                   final compact = shouldUseCompactHomeLayout(context) ||
                       constraints.maxHeight - insets.vertical < 560 ||
                       textScale > 1.3;
+                  // Android can scroll on short screens. Keep the full notice
+                  // and plan card even when the connection controls shrink.
+                  final compactNotice = compact && !AndroidHandheldLayout.enabled;
                   final tablet = MediaQuery.sizeOf(context).shortestSide >= 600;
                   final buttonSize = compact ? 144.0 : (tablet ? 168.0 : 151.2);
                   final statusHeight = 40.0 * textScale.clamp(1.0, 2.0);
                   final modeHeight = 48.0 * textScale.clamp(1.0, 2.0);
                   return MobileHomeLayout(
                     scrollInsets: insets,
-                    information: _buildTopInfoSection(compact: compact),
-                    informationHeight:
-                        compact ? 72.0 * textScale.clamp(1.0, 2.0) : 148.0,
+                    information: _buildTopInfoSection(compact: compactNotice),
+                    informationHeight: compactNotice
+                        ? 72.0 * textScale.clamp(1.0, 2.0)
+                        : 148.0 * textScale.clamp(1.0, 2.0),
                     connectionHeight:
                         buttonSize + 24 + statusHeight + 20 + modeHeight,
                     nodeHeight: 64.0 * textScale.clamp(1.0, 2.0),

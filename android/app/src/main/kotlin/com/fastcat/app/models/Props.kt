@@ -33,6 +33,7 @@ data class StartForegroundParams(
     val content: String,
     val status: String?,
     val connectedAt: Long?,
+    val stopLabel: String,
 ) {
     // Chronometer supplies MM:SS in the first hour and H:MM:SS after that.
     fun clockFormat(now: Long): String? {

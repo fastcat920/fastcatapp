@@ -83,3 +83,15 @@ func TestSetModePreservesRouterSettings(t *testing.T) {
 		t.Fatal("accepted invalid routing mode")
 	}
 }
+
+func TestEnableUnifiedDelayMigratesExistingConfig(t *testing.T) {
+	before := []byte("mode: rule\nunified-delay: false\n")
+	updated, changed, err := EnableUnifiedDelay(before)
+	if err != nil || !changed {
+		t.Fatalf("migration changed=%v err=%v", changed, err)
+	}
+	repeated, changed, err := EnableUnifiedDelay(updated)
+	if err != nil || changed || string(repeated) != string(updated) {
+		t.Fatalf("migration must be idempotent: changed=%v err=%v", changed, err)
+	}
+}

@@ -12,10 +12,8 @@ import (
 )
 
 type session struct {
-	API       string `json:"api"`
-	Origin    string `json:"origin,omitempty"`
-	AllowHTTP bool   `json:"allow_http,omitempty"`
-	Token     string `json:"token"`
+	API   string `json:"api"`
+	Token string `json:"token"`
 }
 
 func readSession(directory string) (session, error) {

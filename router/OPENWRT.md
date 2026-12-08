@@ -24,16 +24,12 @@ ssh root@192.168.1.1 'cd /mnt/usb && tar -xzf -' < ./fastcat-router-openwrt-aarc
 
 ## 登录并拉取订阅
 
-将 FastCat 的 FCboard HTTPS API 基址（包含 API 前缀）和账号邮箱填入命令。路由器需要可用的系统 CA 证书。将订阅解密密钥按 Key ID 保存在权限为 `0600` 的 JSON 文件中，并将它放在程序目录的 `keys.json`。
+填写账号邮箱即可。Router 会验证 OSS 配置的 Ed25519 签名，再读取网关和 API 前缀。路由器需要可用的系统 CA 证书。将订阅解密密钥按 Key ID 保存在权限为 `0600` 的 JSON 文件中，并将它放在程序目录的 `keys.json`。
 
 ```sh
-./fastcat-router -api 'https://你的面板域名/api/v1' -email '你的登录邮箱' \
+./fastcat-router -email '你的登录邮箱' \
   -keys "$PWD/keys.json" -core "$PWD/fastcat-router-core" -dir "$PWD/state" login
 ```
-
-现有部署使用 HTTP 时，可添加 `-allow-http`。该参数同时适用于登录 API 和面板返回的订阅 URL。HTTP 会以明文传输密码或令牌，订阅正文仍要求 FastCat 加密格式。
-
-如果面板返回的订阅主机不稳定，可以传入 `-subscription-origin https://已确认提供订阅服务的域名`。Router 会使用指定的协议、主机和端口，保留面板返回的订阅路径和令牌。
 
 在终端提示时输入密码。程序会登录、获取订阅地址、下载加密订阅、解密并校验。成功后生成 `state/candidate.yaml`。密码和账号会话只用于本次命令。重新运行可再次拉取。
 
@@ -47,7 +43,7 @@ ssh root@192.168.1.1 'cd /mnt/usb && tar -xzf -' < ./fastcat-router-openwrt-aarc
 
 ## 从源码构建
 
-在 FastCatAPP 目录执行 `router/scripts/build-openwrt.sh amd64` 或 `router/scripts/build-openwrt.sh arm64`。产物位于 `router/out/openwrt/`。
+设置与客户端构建相同的 `XOR_KEY` 和 `REMOTE_CONFIG_PUBLIC_KEY` 环境变量。在 FastCatAPP 目录执行 `router/scripts/build-openwrt.sh amd64` 或 `router/scripts/build-openwrt.sh arm64`。产物位于 `router/out/openwrt/`。
 
 ## 路由器系统服务
 
@@ -59,7 +55,9 @@ ssh root@192.168.1.1 'cd /mnt/usb && tar -xzf -' < ./fastcat-router-openwrt-aarc
 /etc/init.d/fastcat-router stop
 ```
 
-开机时从持久存储解压内核。内核退出时，监管程序移除本服务占用的 nftables 表和策略路由，恢复原来的 dnsmasq 转发，procd 随后尝试重启代理。此入口面向已准备配置的路由器。
+连接代理时从持久存储解压内核。内核退出时，监管程序移除本服务占用的 nftables 表和策略路由，恢复原来的 dnsmasq 转发，procd 随后尝试重启代理。此入口面向已准备配置的路由器。
+
+LuCI 工具设置中的「开机自启」控制路由器开机时是否启动快猫后台。「自动连接」控制后台每次启动时是否同时连接代理。关闭开机自启后，仍可在工具设置中点击「启动后台服务」，或运行 `/etc/init.d/fastcat-router-sync start`。两个开关的更改会在对应的下一次启动时生效。旧版已打开开机自启的路由器会延续开机自动连接的行为，直到单独修改自动连接设置。
 
 ## OpenWrt 25.12 APK 预览版
 
@@ -90,17 +88,15 @@ apk add --allow-untrusted ./fastcat-router-0.1.0-r6-aarch64_cortex-a53.apk luci-
 umask 077
 mkdir -p /etc/fastcat-router
 # 放入权限为 0600 的 /etc/fastcat-router/keys.json，再执行：
-fastcat-router-setup 'https://面板或设备网关/api/v1' '账号邮箱'
+fastcat-router-setup '账号邮箱'
 /etc/init.d/fastcat-router start
 /etc/init.d/fastcat-router enable
 /etc/init.d/fastcat-router-sync start
-/etc/init.d/fastcat-router-sync enable
 ```
 
-LuCI 的 **服务 → FastCat Router** 提供代理启停、套餐和订阅同步。安装合并包并放好解密密钥后，可通过 HTTPS 打开 LuCI，在「账号」卡片登录。填写平台 API（含
-`/api/v1`）、邮箱和密码。需要切换账号时先停止代理。密码只用于认证。会话保存在仅 root 可读的
+LuCI 的 **服务 → FastCat Router** 提供代理启停、套餐和订阅同步。安装合并包并放好解密密钥后，可通过 HTTPS 打开 LuCI，在「账号」卡片填写邮箱和密码。会话失效时选择「重新登录」，代理运行时可先停止代理。密码只用于认证。会话保存在仅 root 可读的
 `/etc/fastcat-router/session.json`。使用支持设备授权的网关登录时，路由器会带稳定
-设备 ID 注册，并周期性上报心跳。直接登录 FCboard 业务 API 时仍可同步订阅和查询套餐。
+设备 ID 注册，并周期性上报心跳。心跳和订阅同步会从已验证的 OSS 配置选择可用网关。
 
 手动执行 `/usr/libexec/fastcat-router-sync` 可立即同步。网络策略取自本地配置，节点和
 规则来自订阅。新配置经校验后才切换，代理连通检查失败时恢复旧配置。定时服务每小时

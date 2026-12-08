@@ -21,7 +21,13 @@ extern const char *_GoStringPtr(_GoString_ s);
 /* Start of preamble from import "C" comments.  */
 
 
-#line 5 "lib_ios.go"
+#line 5 "apple_upstream_packet_tunnel.go"
+
+#include <stdint.h>
+
+#line 1 "cgo-generated-wrapper"
+
+#line 5 "lib_packet_tunnel.go"
 
 #include <stdlib.h>
 
@@ -87,7 +93,11 @@ typedef struct { void *data; GoInt len; GoInt cap; } GoSlice;
 extern "C" {
 #endif
 
+extern void ClashCore_set_upstream_interface(unsigned int index);
+extern int fastCatSupportsV2(void);
 extern int ClashCore_init(char* homeDir, char* configYaml);
+extern int ClashCore_init_probe(char* homeDir, char* configYaml);
+extern char* ClashCore_initialization_error(void);
 extern int ClashCore_get_mixed_port(void);
 extern void ClashCore_shutdown(void);
 extern char* ClashCore_invoke(char* method, char* data);
@@ -96,6 +106,7 @@ extern unsigned long long ClashCore_start_packets(void);
 extern void ClashCore_stop_packets(void);
 extern int ClashCore_write_packet(unsigned long long generation, uint8_t* data, int length);
 extern int ClashCore_read_packet(unsigned long long generation, uint8_t* data, int capacity);
+extern int fastCatSupportsFCN(void);
 
 #ifdef __cplusplus
 }

@@ -16,7 +16,6 @@ import android.os.PowerManager
 import android.os.RemoteException
 import android.util.Log
 import androidx.core.content.getSystemService
-import androidx.core.app.NotificationCompat
 import com.fastcat.app.R
 import com.fastcat.app.DeviceCapabilities
 import com.fastcat.app.GlobalState
@@ -49,6 +48,18 @@ class FastCatVpnService : VpnService(), BaseServiceInterface {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_QUICK_CONNECT) {
+            try {
+                GlobalState.destroyServiceEngine()
+                GlobalState.initServiceEngine(forceQuickStart = true)
+            } catch (error: Exception) {
+                Log.e(TAG, "Quick-connect initialization failed", error)
+                GlobalState.runState.value = RunState.STOP
+                stopSelf(startId)
+                return START_NOT_STICKY
+            }
+            return START_STICKY
+        }
         val systemAlwaysOn = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && isAlwaysOn
         val shouldRecover = VpnRecoveryStore.isDesiredRunning() || systemAlwaysOn
         Log.i(
@@ -196,18 +207,11 @@ class FastCatVpnService : VpnService(), BaseServiceInterface {
         }
     }
 
-    private var cachedBuilder: NotificationCompat.Builder? = null
-
-    private suspend fun notificationBuilder(): NotificationCompat.Builder {
-        if (cachedBuilder == null) {
-            cachedBuilder = createFastCatNotificationBuilder().await()
-        }
-        return cachedBuilder!!
-    }
+    private val trafficCard by lazy { TrafficNotification(this) }
 
     @SuppressLint("ForegroundServiceType")
-    override suspend fun startForeground(params: StartForegroundParams, clockFormat: String?) {
-        startForeground(trafficNotification(notificationBuilder(), params, clockFormat))
+    override fun startForeground(params: StartForegroundParams, clockFormat: String?) {
+        startForeground(trafficCard.build(params))
     }
 
     override fun onTrimMemory(level: Int) {
@@ -349,6 +353,7 @@ class FastCatVpnService : VpnService(), BaseServiceInterface {
     }
 
     companion object {
+        const val ACTION_QUICK_CONNECT = "com.fastcat.app.QUICK_CONNECT"
         private const val TAG = "FastCatVpnService"
     }
 }

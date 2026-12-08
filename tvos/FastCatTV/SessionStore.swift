@@ -21,6 +21,9 @@ final class SessionStore: ObservableObject {
   }
 
   func restore() async {
+#if FASTCAT_NATIVE_IOS
+    FastCatQuickConnectProfile.removeLegacySnapshot()
+#endif
     advanceLoginIdentity()
 #if DEBUG && os(iOS) && targetEnvironment(simulator)
     if ProcessInfo.processInfo.environment["FASTCAT_UI_SCENARIO"] != nil {
@@ -43,6 +46,7 @@ final class SessionStore: ObservableObject {
 
   func signIn(token: String, email: String?) {
 #if FASTCAT_NATIVE_IOS
+    FastCatQuickConnectProfile.clear()
     NativeSupportNotifications.shared.endSession(email: self.email)
 #endif
     advanceLoginIdentity()
@@ -62,6 +66,7 @@ final class SessionStore: ObservableObject {
 
   func signOut() {
 #if FASTCAT_NATIVE_IOS
+    FastCatQuickConnectProfile.clear()
     Task { await NativeResponseCache.shared.invalidate() }
     NativeSupportNotifications.shared.unregister(email: email)
 #endif

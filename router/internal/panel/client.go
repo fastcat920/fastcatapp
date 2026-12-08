@@ -98,6 +98,12 @@ type Device struct {
 	Platform string `json:"platform"`
 }
 
+// Probe checks gateway availability without transmitting credentials.
+func (c *Client) Probe(ctx context.Context) bool {
+	_, _, err := c.requestOnce(ctx, http.MethodGet, c.base.JoinPath("guest/comm/config"), "", nil, 1<<20)
+	return err == nil
+}
+
 func (c *Client) Login(ctx context.Context, email, password string, device *Device) (string, error) {
 	payload, err := json.Marshal(struct {
 		Email    string `json:"email"`
@@ -124,11 +130,13 @@ func (c *Client) Login(ctx context.Context, email, password string, device *Devi
 }
 
 type Plan struct {
-	Upload   int64  `json:"u"`
-	Download int64  `json:"d"`
-	Limit    int64  `json:"transfer_enable"`
-	Expires  *int64 `json:"expired_at"`
-	Details  struct {
+	Upload    int64           `json:"u"`
+	Download  int64           `json:"d"`
+	Limit     int64           `json:"transfer_enable"`
+	Expires   *int64          `json:"expired_at"`
+	NextReset *int64          `json:"next_reset_at,omitempty"`
+	ResetDay  json.RawMessage `json:"reset_day,omitempty"`
+	Details   struct {
 		Name string `json:"name"`
 	} `json:"plan"`
 }

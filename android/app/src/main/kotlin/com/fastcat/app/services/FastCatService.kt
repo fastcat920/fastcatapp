@@ -6,7 +6,6 @@ import android.content.Intent
 import android.os.Binder
 import android.os.Build
 import android.os.IBinder
-import androidx.core.app.NotificationCompat
 import com.fastcat.app.GlobalState
 import com.fastcat.app.models.StartForegroundParams
 import com.fastcat.app.models.VpnOptions
@@ -37,18 +36,11 @@ class FastCatService : Service(), BaseServiceInterface {
         }
     }
     
-    private var cachedBuilder: NotificationCompat.Builder? = null
-
-    private suspend fun notificationBuilder(): NotificationCompat.Builder {
-        if (cachedBuilder == null) {
-            cachedBuilder = createFastCatNotificationBuilder().await()
-        }
-        return cachedBuilder!!
-    }
+    private val trafficCard by lazy { TrafficNotification(this) }
 
     @SuppressLint("ForegroundServiceType")
-    override suspend fun startForeground(params: StartForegroundParams, clockFormat: String?) {
-        startForeground(trafficNotification(notificationBuilder(), params, clockFormat))
+    override fun startForeground(params: StartForegroundParams, clockFormat: String?) {
+        startForeground(trafficCard.build(params))
     }
 
     override fun onTrimMemory(level: Int) {

@@ -54,7 +54,6 @@ import java.net.URL
 import java.net.Proxy
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
-import kotlin.concurrent.withLock
 
 enum class VpnConnectionHealth {
     CONNECTED,
@@ -278,24 +277,19 @@ data object VpnPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
             Gson().fromJson(data, StartForegroundParams::class.java)
         }.getOrNull() ?: return
         val clockFormat = startForegroundParams.clockFormat(System.currentTimeMillis())
-        val shouldUpdate = GlobalState.runLock.withLock {
-            if (GlobalState.runState.value != RunState.START) return@withLock false
-            if (lastStartForegroundParams != startForegroundParams || lastClockFormat != clockFormat) {
-                lastClockFormat = clockFormat
-                lastStartForegroundParams = startForegroundParams
-                true
-            } else {
-                false
-            }
-        }
-        if (shouldUpdate) {
-            fastCatService?.startForeground(startForegroundParams, clockFormat)
-        }
+        if (GlobalState.runState.value != RunState.START) return
+        if (lastStartForegroundParams == startForegroundParams && lastClockFormat == clockFormat) return
+        val service = fastCatService ?: return
+        service.startForeground(startForegroundParams, clockFormat)
+        lastStartForegroundParams = startForegroundParams
+        lastClockFormat = clockFormat
     }
 
     private fun startForegroundJob() {
         stopForegroundJob()
-        timerJob = CoroutineScope(Dispatchers.Main).launch {
+        lastStartForegroundParams = null
+        lastClockFormat = null
+        timerJob = scope.launch(Dispatchers.Main) {
             while (isActive) {
                 startForeground()
                 delay(1000)
@@ -745,7 +739,16 @@ data object VpnPlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                     withContext(Dispatchers.IO) { Core.stopTun() }
                     if (session.get() != generation) return@withCoroutineLock
                     (fastCatService as? FastCatVpnService)?.markTunStopped()
-                    fastCatService?.stop()
+                    val bound = fastCatService
+                    if (bound != null) {
+                        bound.stop()
+                    } else {
+                        // A tile can start the foreground service before Dart reads its profile.
+                        val context = FastCatApplication.getAppContext()
+                        context.stopService(Intent(context, FastCatVpnService::class.java))
+                    }
+                    unbindServiceSafely()
+                    fastCatService = null
                     stopped = true
                     GlobalState.handleTryDestroy()
                 }

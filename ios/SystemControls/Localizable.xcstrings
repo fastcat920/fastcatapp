@@ -65,6 +65,20 @@
         }
       }
     },
+    "Open FastCat and connect once to enable quick connection." : {
+      "comment" : "VPN quick control missing configuration"
+    },
+    "Open FastCat to finish VPN setup." : {
+      "extractionState" : "stale",
+      "localizations" : {
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "打开快猫以完成 VPN 设置。"
+          }
+        }
+      }
+    },
     "Speed temporarily unavailable" : {
       "localizations" : {
         "zh-Hans" : {
@@ -96,6 +110,9 @@
           }
         }
       }
+    },
+    "VPN did not acknowledge the connection request. Open FastCat to retry." : {
+      "comment" : "VPN quick control failed"
     }
   },
   "version" : "1.0"

@@ -31,7 +31,22 @@ func Runtime(candidate, previous []byte) ([]byte, error) {
 			return nil, errors.New("subscription has no proxies")
 		}
 	}
+	active["unified-delay"] = true
 	return withDeviceRules(active, policies)
+}
+
+// EnableUnifiedDelay upgrades existing runtimes before starting Mihomo.
+func EnableUnifiedDelay(runtime []byte) ([]byte, bool, error) {
+	var config map[string]any
+	if err := yaml.Unmarshal(runtime, &config); err != nil || config == nil {
+		return nil, false, errors.New("invalid Router YAML")
+	}
+	if enabled, ok := config["unified-delay"].(bool); ok && enabled {
+		return runtime, false, nil
+	}
+	config["unified-delay"] = true
+	next, err := yaml.Marshal(config)
+	return next, err == nil, err
 }
 
 const devicePolicyField = "fastcat-device-policies"

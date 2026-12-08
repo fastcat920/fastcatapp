@@ -46,7 +46,9 @@ struct FastCatVPNControl: ControlWidget {
 @available(iOS 18, *)
 private struct FastCatVPNValueProvider: ControlValueProvider {
   let previewValue = false
-  func currentValue() async throws -> Bool { FastCatVPNSystemState.connected }
+  func currentValue() async throws -> Bool {
+    FastCatVPNSystemState.connected
+  }
 }
 
 struct FastCatTrafficWidget: Widget {

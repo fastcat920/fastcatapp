@@ -404,7 +404,6 @@ Future<void> _service(List<String> flags) async {
           debugPrint('Core listener stop failed: $error');
         } finally {
           await vpn?.stop();
-          exit(0);
         }
       },
     ),
@@ -414,9 +413,12 @@ Future<void> _service(List<String> flags) async {
     final traffic = clashLibHandler.getTraffic();
     final startedAt = clashLibHandler.getRunTime();
     return json.encode({
-      'title': localizedAppName,
-      'content': '$traffic',
+      'title': localizedAppNameForLocale(
+        fcboardContentLocale(globalState.config.appSetting.locale),
+      ),
+      'content': '↑ ${traffic.up.show}/s   ↓ ${traffic.down.show}/s',
       'status': appLocalizations.connected,
+      'stopLabel': appLocalizations.trayDisconnect,
       'connectedAt': startedAt?.millisecondsSinceEpoch,
     });
   };
@@ -505,23 +507,22 @@ Future<void> _service(List<String> flags) async {
   attachMain();
   if (quickStart) {
     commonPrint.log("quick start");
-    app?.tip(appLocalizations.startVpn);
-    final homeDirPath = await appPath.homeDirPath;
-    final version = await system.version;
-    final clashConfig = globalState.config.patchClashConfig.copyWith.tun(
-      enable: true,
-    );
     Future(() async {
+      var stage = 'profile';
       try {
-        final profileId = globalState.config.currentProfileId;
-        if (profileId == null) {
-          await vpn?.stop();
-          return;
+        if (globalState.config.currentProfile == null) {
+          throw StateError('Missing current profile');
         }
+        final homeDirPath = await appPath.homeDirPath;
+        final version = await system.version;
+        final clashConfig = globalState.config.patchClashConfig.copyWith.tun(
+          enable: true,
+        );
         await ClashCore.initGeo(validate: false);
         final params = await globalState.getSetupParams(
           pathConfig: clashConfig,
         );
+        stage = 'core';
         final res = await clashLibHandler.quickStart(
           InitParams(
             homeDir: homeDirPath,
@@ -530,11 +531,8 @@ Future<void> _service(List<String> flags) async {
           params,
           globalState.getCoreState(),
         );
-        debugPrint(res);
-        if (res.isNotEmpty) {
-          await vpn?.stop();
-          return;
-        }
+        if (res.isNotEmpty) throw StateError('Core rejected quick start');
+        stage = 'tunnel';
         final started = await vpn?.start(
           recoveryVpnOptions ?? clashLibHandler.getAndroidVpnOptions(),
         );
@@ -542,7 +540,8 @@ Future<void> _service(List<String> flags) async {
           throw StateError('Quick VPN recovery did not start its listeners');
         }
       } catch (error, stack) {
-        debugPrint('Quick VPN recovery failed: $error');
+        debugPrint('Quick VPN start failed at $stage (${error.runtimeType})');
+        await app?.tip(appLocalizations.fcboardNetworkConnectionFailed);
         debugPrintStack(stackTrace: stack);
         await vpn?.stop();
       }

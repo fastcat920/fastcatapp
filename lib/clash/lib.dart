@@ -186,6 +186,23 @@ class ClashLibHandler {
     }
   }
 
+  Future<Map<String, dynamic>> getConfigContent(String content) async {
+    const method = ActionMethod.getConfigContent;
+    final action = Action(
+      id: 'service-profile-${DateTime.now().microsecondsSinceEpoch}',
+      method: method,
+      data: content,
+    );
+    final response = await invokeAction(json.encode(action),
+        timeout: const Duration(seconds: 8));
+    final result = ActionResult.fromJson(json.decode(response));
+    if (result.method != method || result.id != action.id) {
+      throw StateError('Unexpected service profile reply');
+    }
+    if (result.code != ResultType.success) throw result.toResult.message;
+    return Map<String, dynamic>.from(result.data as Map);
+  }
+
   attachMessagePort(int messagePort) {
     clashFFI.attachMessagePort(
       messagePort,
@@ -251,6 +268,7 @@ class ClashLibHandler {
   DateTime? getRunTime() {
     final runTimeRaw = clashFFI.getRunTime();
     final runTimeString = runTimeRaw.cast<Utf8>().toDartString();
+    clashFFI.freeCString(runTimeRaw);
     if (runTimeString.isEmpty) {
       return null;
     }

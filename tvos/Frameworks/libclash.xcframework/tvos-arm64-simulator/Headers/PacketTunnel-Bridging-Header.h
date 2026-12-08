@@ -12,6 +12,7 @@
 /// @param homeDir  Path to the home directory (writable, in App Group container).
 /// @param config   YAML configuration string.
 /// @return 0 on success, non-zero on error.
+extern int ClashCore_init_probe(const char *homeDir, const char *config);
 extern int ClashCore_init(const char *homeDir, const char *config);
 
 /// Shut down the mihomo core and release all resources.
@@ -36,5 +37,8 @@ extern int ClashCore_read_packet(unsigned long long generation, uint8_t *data, i
 /// Return the mixed-port that mihomo is listening on.
 /// Returns 0 if the core is not yet initialised.
 extern int ClashCore_get_mixed_port(void);
+
+/// Explicit physical-path binding for provider-originated sockets.
+extern void ClashCore_set_upstream_interface(unsigned int index);
 
 #endif /* PacketTunnel_Bridging_Header_h */

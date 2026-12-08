@@ -3,10 +3,19 @@ run=/tmp/fastcat-router
 state=/etc/fastcat-router
 app=/usr/bin/fastcat-router
 lockfile=/var/lock/fastcat-router-sync.lock
+background=/etc/init.d/fastcat-router-sync
+
+save_auto_connect() (
+	umask 077
+	mkdir -p "$state" || return 1
+	file=$(mktemp "$state/.auto-connect.XXXXXX") || return 1
+	trap 'rm -f "$file"' EXIT
+	printf '%s\n' "$1" >"$file" && mv -f "$file" "$state/auto-connect"
+)
 
 case "$1:$2" in
 	list:)
-		echo '{"status":{},"start":{},"stop":{},"sync":{},"settings":{"mode":""},"autostart":{"enabled":false},"nodes":{},"devices":{},"platform":{},"select":{"group":"","node":""},"delay":{"group":"","node":""},"device":{"ip":"","policy":""},"login":{"api":"","email":"","password":"","origin":""}}'
+		echo '{"status":{},"start":{},"stop":{},"sync":{},"settings":{"mode":""},"autostart":{"enabled":false},"autoconnect":{"enabled":false},"background":{},"nodes":{},"devices":{},"platform":{},"select":{"group":"","node":""},"delay":{"group":"","node":""},"device":{"ip":"","policy":""},"login":{"email":"","password":""}}'
 		;;
 	call:status)
 		. /usr/share/libubox/jshn.sh
@@ -21,10 +30,12 @@ case "$1:$2" in
 		fi
 		json_add_boolean controller "$([ -S "$run/control.sock" ] && echo 1 || echo 0)"
 		case "$(cat "$run/web-login.state" 2>/dev/null)" in
-			pending|ok|keys|failed) json_add_string loginState "$(cat "$run/web-login.state")" ;;
+			pending|ok|keys|config|failed) json_add_string loginState "$(cat "$run/web-login.state")" ;;
 		esac
 		if [ -e /sys/class/net/fc-tun ]; then
 			json_add_boolean running 1
+			started=$(date -r "$run/core.ready" +%s 2>/dev/null)
+			case "$started" in ''|*[!0-9]*) ;; *) json_add_int startedAt "$started" ;; esac
 		else
 			json_add_boolean running 0
 		fi
@@ -53,30 +64,55 @@ case "$1:$2" in
 		else
 			json_add_boolean autoStart 0
 		fi
+		json_add_boolean autoConnect "$("$background" auto_connect_enabled && echo 1 || echo 0)"
+		json_add_boolean backgroundRunning "$("$background" running && echo 1 || echo 0)"
 		json_dump
 		;;
-	call:autostart)
+	call:autostart|call:autoconnect)
 		. /usr/share/libubox/jshn.sh
 		IFS= read -r request || [ -n "$request" ]
 		json_load "$request" || { echo '{"ok":false}'; exit 0; }
 		json_get_var enabled enabled
 		case "$enabled" in
-			1|true) /etc/init.d/fastcat-router enable && echo '{"ok":true}' ;;
-			0|false) /etc/init.d/fastcat-router disable && echo '{"ok":true}' ;;
-			*) echo '{"ok":false}' ;;
+			1|true) enabled=1 ;;
+			0|false) enabled=0 ;;
+			*) echo '{"ok":false}'; exit 0 ;;
 		esac
+		preferences_lock=/var/lock/fastcat-router-preferences.lock
+		if ! lock -n "$preferences_lock"; then echo '{"ok":false}'; exit 0; fi
+		trap 'lock -u "$preferences_lock"' EXIT
+		if [ "$2" = autoconnect ]; then
+			save_auto_connect "$enabled" && echo '{"ok":true}' || echo '{"ok":false}'
+			exit 0
+		fi
+		# Preserve the legacy automatic connection behavior before changing the boot entry.
+		if [ ! -s "$state/auto-connect" ]; then
+			previous=$("$background" auto_connect_enabled && echo 1 || echo 0)
+			save_auto_connect "$previous" || { echo '{"ok":false}'; exit 0; }
+		fi
+		boot_action=disable
+		[ "$enabled" -eq 0 ] || boot_action=enable
+		/etc/init.d/fastcat-router "$boot_action" && echo '{"ok":true}' || echo '{"ok":false}'
+		;;
+	call:background)
+		if ! lock -n "$lockfile"; then echo '{"ok":false}'; exit 0; fi
+		trap 'lock -u "$lockfile"' EXIT
+		"$background" start >/dev/null 2>&1 && echo '{"ok":true}' || echo '{"ok":false}'
 		;;
 	call:start|call:stop)
 		if ! lock -n "$lockfile"; then echo '{"ok":false}'; exit 0; fi
 		trap 'lock -u "$lockfile"' EXIT
 		if /etc/init.d/fastcat-router "$2" >/dev/null 2>&1; then
+			if [ "$2" = start ] && ! "$background" running >/dev/null 2>&1; then
+				"$background" start >/dev/null 2>&1 || true
+			fi
 			echo '{"ok":true}'
 		else
 			echo '{"ok":false}'
 		fi
 		;;
 	call:sync)
-		if [ -s /etc/fastcat-router/session.json ] && [ -x /tmp/fastcat-router/core ]; then
+		if [ -s /etc/fastcat-router/session.json ] && [ -s "$state/runtime.yaml" ]; then
 			setsid /usr/libexec/fastcat-router-sync </dev/null >/dev/null 2>&1 &
 			echo '{"ok":true}'
 		else

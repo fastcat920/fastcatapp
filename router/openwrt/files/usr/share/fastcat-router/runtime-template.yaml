@@ -3,6 +3,7 @@ allow-lan: true
 bind-address: @LAN_IP@
 lan-allowed-ips: [@LAN_SUBNET@]
 mode: rule
+unified-delay: true
 ipv6: true
 dns:
   enable: true

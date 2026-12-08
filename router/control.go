@@ -43,6 +43,22 @@ func control(directory, core, runtimeHome string) error {
 		return errors.New("invalid control request")
 	}
 	profile := filepath.Join(directory, "runtime.yaml")
+	if request.Action == "prepare-runtime" {
+		active, err := os.ReadFile(profile)
+		if err != nil {
+			return err
+		}
+		next, changed, err := coreconfig.EnableUnifiedDelay(active)
+		if err != nil || !changed {
+			return err
+		}
+		ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
+		defer cancel()
+		if err := coreconfig.Validate(ctx, core, runtimeHome, next); err != nil {
+			return err
+		}
+		return writePrivate(directory, "runtime.yaml", next)
+	}
 	if request.Action == "settings" {
 		active, err := os.ReadFile(profile)
 		if err != nil {
@@ -88,7 +104,7 @@ func control(directory, core, runtimeHome string) error {
 	}
 
 	client := &http.Client{
-		Timeout: 5 * time.Second,
+		Timeout: 6 * time.Second,
 		Transport: &http.Transport{DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
 			return (&net.Dialer{}).DialContext(ctx, "unix", filepath.Join(runtimeHome, "control.sock"))
 		}},
@@ -101,10 +117,14 @@ func control(directory, core, runtimeHome string) error {
 	}
 	if request.Action == "nodes" {
 		groups := make([]selector, 0)
+		protocols := make(map[string]string)
 		for name, group := range reply.Proxies {
 			if group.Type == "Selector" && name != "GLOBAL" && len(group.All) > 0 {
 				group.Name, group.Type = name, ""
 				groups = append(groups, group)
+				for _, node := range group.All {
+					protocols[node] = reply.Proxies[node].Type
+				}
 			}
 		}
 		sort.Slice(groups, func(i, j int) bool {
@@ -113,7 +133,7 @@ func control(directory, core, runtimeHome string) error {
 			}
 			return groups[i].Name < groups[j].Name
 		})
-		return json.NewEncoder(os.Stdout).Encode(map[string]any{"groups": groups})
+		return json.NewEncoder(os.Stdout).Encode(map[string]any{"groups": groups, "protocols": protocols, "displayNumber": cachedPlatformConfig(directory).ShowsNumericDelay()})
 	}
 
 	group, exists := reply.Proxies[request.Group]
@@ -162,13 +182,15 @@ func control(directory, core, runtimeHome string) error {
 		return nil
 	case "delay":
 		var delay struct {
-			Delay int `json:"delay"`
+			Delay        int `json:"delay"`
+			DisplayDelay int `json:"displayDelay"`
 		}
-		path := "/proxies/" + url.PathEscape(request.Node) + "/delay?timeout=3000&url=" +
+		path := "/proxies/" + url.PathEscape(request.Node) + "/delay?timeout=5000&url=" +
 			url.QueryEscape("https://www.gstatic.com/generate_204")
 		if err := coreRequest(client, "GET", path, nil, &delay); err != nil {
 			return err
 		}
+		delay.DisplayDelay = cachedPlatformConfig(directory).DisplayDelay(delay.Delay)
 		return json.NewEncoder(os.Stdout).Encode(delay)
 	default:
 		return errors.New("unknown control action")

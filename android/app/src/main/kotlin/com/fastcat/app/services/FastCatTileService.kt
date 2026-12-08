@@ -7,6 +7,7 @@ import android.net.VpnService
 import android.os.Build
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
+import androidx.core.content.ContextCompat
 import androidx.annotation.RequiresApi
 import androidx.lifecycle.Observer
 import com.fastcat.app.GlobalState
@@ -27,7 +28,7 @@ class FastCatTileService : TileService() {
         if (qsTile != null) {
             qsTile.state = when (runState) {
                 RunState.START -> Tile.STATE_ACTIVE
-                RunState.PENDING -> Tile.STATE_UNAVAILABLE
+                RunState.PENDING -> return
                 RunState.STOP -> Tile.STATE_INACTIVE
             }
             qsTile.updateTile()
@@ -73,7 +74,25 @@ class FastCatTileService : TileService() {
         val toggle = Runnable {
             when (GlobalState.runState.value) {
                 RunState.START -> GlobalState.handleStop()
-                RunState.STOP -> activityTransfer(VpnService.prepare(this) != null)
+                RunState.STOP -> {
+                    if (VpnService.prepare(this) != null) {
+                        activityTransfer(true)
+                    } else if (GlobalState.flutterEngine != null) {
+                        GlobalState.handleStart()
+                    } else {
+                        GlobalState.runState.value = RunState.PENDING
+                        try {
+                            ContextCompat.startForegroundService(
+                                this,
+                                Intent(this, FastCatVpnService::class.java)
+                                    .setAction(FastCatVpnService.ACTION_QUICK_CONNECT),
+                            )
+                        } catch (error: Exception) {
+                            GlobalState.runState.value = RunState.STOP
+                            activityTransfer(true)
+                        }
+                    }
+                }
                 else -> Unit
             }
         }

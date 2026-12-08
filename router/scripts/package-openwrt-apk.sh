@@ -62,7 +62,7 @@ for target in aarch64 x86_64; do
 	apk_build --info name:fastcat-router \
 		--info "version:$version" --info "arch:$arch" \
 		--info 'description:FastCat Router with LuCI management for OpenWrt' \
-		--info 'depends:kmod-tun firewall4 luci-base rpcd' \
+		--info 'depends:kmod-tun firewall4 luci-base rpcd ca-bundle' \
 		--info "provides:luci-app-fastcat-router=$version" \
 		--info 'replaces:luci-app-fastcat-router' \
 		--script "post-install:$stage/refresh-luci" \

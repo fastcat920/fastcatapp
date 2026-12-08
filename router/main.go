@@ -17,6 +17,7 @@ import (
 
 	"fastcat-router/internal/coreconfig"
 	"fastcat-router/internal/panel"
+	"fastcat-router/internal/remoteconfig"
 	"fastcat-router/internal/subscription"
 	"golang.org/x/term"
 )
@@ -33,11 +34,8 @@ func main() {
 	core := flag.String("core", "/usr/bin/fastcat-router-core", "path to FastCat Mihomo")
 	directory := flag.String("dir", "/etc/fastcat-router", "configuration directory")
 	keyPath := flag.String("keys", "", "private JSON file mapping key IDs to encoded keys")
-	api := flag.String("api", "", "FCboard API base URL (including /api/v1)")
-	allowHTTP := flag.Bool("allow-http", false, "allow plain HTTP for the API and subscription download")
 	saveSession := flag.Bool("save-session", false, "save the device session for refresh")
 	runtimeHome := flag.String("runtime-home", "", "existing Mihomo data directory for Router runtime validation")
-	subscriptionOrigin := flag.String("subscription-origin", "", "override subscription download origin (scheme and host only)")
 	email := flag.String("email", "", "FastCat account email for login")
 	version := flag.Bool("version", false, "print the FastCat Router version")
 	flag.Usage = func() {
@@ -70,7 +68,7 @@ func main() {
 		}
 		return
 	}
-	if err := run(flag.Arg(0), *core, *directory, *keyPath, *api, *email, *subscriptionOrigin, *runtimeHome, *allowHTTP, *saveSession); err != nil {
+	if err := run(flag.Arg(0), *core, *directory, *keyPath, *email, *runtimeHome, *saveSession); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		if errors.Is(err, panel.ErrDeviceRevoked) && flag.Arg(0) != "login-web" {
 			if markErr := writePrivate(*directory, "device-blocked", []byte("Device authorization ended\n")); markErr != nil {
@@ -78,26 +76,29 @@ func main() {
 			}
 			os.Exit(3)
 		}
+		if errors.Is(err, remoteconfig.ErrUnavailable) {
+			os.Exit(4)
+		}
 		os.Exit(1)
 	}
 }
 
-func run(command, core, directory, keyPath, api, email, origin, runtimeHome string, allowHTTP, saveSession bool) error {
+func run(command, core, directory, keyPath, email, runtimeHome string, saveSession bool) error {
 	if command == "plan" || command == "heartbeat" || command == "sync" || command == "platform-status" {
 		return savedCommand(command, core, directory, keyPath, runtimeHome)
 	}
 	var password []byte
 	if command == "login-web" {
 		var request struct {
-			API, Email, Password, Origin string
+			Email, Password string
 		}
 		if json.NewDecoder(io.LimitReader(os.Stdin, 16<<10)).Decode(&request) != nil ||
 			strings.TrimSpace(request.Email) == "" || len(request.Password) == 0 || len(request.Password) > 4096 {
 			return errors.New("invalid login request")
 		}
-		api, email, origin = strings.TrimSpace(request.API), request.Email, strings.TrimSpace(request.Origin)
+		email = request.Email
 		password = []byte(request.Password)
-		command, allowHTTP, saveSession = "login", false, true
+		command, saveSession = "login", true
 	}
 	defer func() { clear(password) }()
 	if command != "login" && command != "stage" {
@@ -111,8 +112,8 @@ func run(command, core, directory, keyPath, api, email, origin, runtimeHome stri
 	var s session
 	var info panel.SubscriptionInfo
 	if command == "login" {
-		s = session{API: api, Origin: origin, AllowHTTP: allowHTTP}
-		client, err := panelClient(s)
+		client, gateway, err := selectGateway(context.Background(), directory, "")
+		s.API = gateway
 		if err != nil {
 			return err
 		}
@@ -169,25 +170,12 @@ var subscriptionFlags = url.Values{
 	"flag": {"fastcat-v1"}, "fc_fcn": {"1"}, "fc_fcn_pin": {"1"}, "fc_fcn3": {"1"},
 }
 
-func panelClient(s session) (*panel.Client, error) {
-	client, err := panel.New(s.API, s.AllowHTTP)
-	if err != nil {
-		return nil, err
-	}
-	if s.Origin != "" {
-		if err := client.SetSubscriptionOrigin(s.Origin); err != nil {
-			return nil, fmt.Errorf("subscription origin: %w", err)
-		}
-	}
-	return client, nil
-}
-
 func savedCommand(command, core, directory, keyPath, runtimeHome string) error {
 	s, err := readSession(directory)
 	if err != nil {
 		return err
 	}
-	client, err := panelClient(s)
+	client, _, err := selectGateway(context.Background(), directory, s.API)
 	if err != nil {
 		return err
 	}

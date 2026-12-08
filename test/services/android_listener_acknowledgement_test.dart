@@ -67,6 +67,21 @@ void main() {
     });
   }
 
+  test('headless subscription parsing uses the service reply port', () {
+    final state = File('lib/state.dart').readAsStringSync();
+    final parse = state.split('getProfileConfig(String profileId)').last
+        .split('Future<Map<String, dynamic>> handleEvaluate').first;
+    expect(parse, contains('final service = clashLibHandler'));
+    expect(parse, contains(': await service.getConfigContent(content)'));
+    final handler = File('lib/clash/lib.dart').readAsStringSync()
+        .split('class ClashLibHandler').last
+        .split('getConfigContent(String content)').last
+        .split('attachMessagePort(').first;
+    expect(handler, contains('ActionMethod.getConfigContent'));
+    expect(handler, contains('await invokeAction('));
+    expect(handler, contains('result.id != action.id'));
+  });
+
   test('Android wiring keeps asynchronous ACK and service-isolate isolation',
       () {
     final lib = File('lib/clash/lib.dart').readAsStringSync();

@@ -563,7 +563,6 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     final initState = ref.watch(initializationProvider);
     final userState = ref.watch(fcboardUserProvider);
 
-    // 初始化中：直接显示登录表单，按钮禁用 + 右上角转圈，无需全屏加载画面
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isIniting = !initState.isReady && !initState.isFailed;
     final viewportHeight = MediaQuery.sizeOf(context).height;
@@ -599,29 +598,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     style: XbUiButton.textChipPrimary(context),
                   ),
                   const Spacer(),
-                  // 初始化时：右上角显示小转圈
-                  if (isIniting)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 16),
-                      child: SizedBox(
-                        width: 20,
-                        height: 20,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor:
-                              AlwaysStoppedAnimation(colorScheme.primary),
-                        ),
-                      ),
-                    )
-                  else ...[
-                    // 客服按钮固定显示，仅对接 FastCat Support
-                    TextButton.icon(
-                      style: XbUiButton.textChipPrimary(context),
-                      icon: const Icon(Icons.support_agent_outlined, size: 18),
-                      label: Text(appLocalizations.contactSupport),
-                      onPressed: () => CustomerServiceHelper.open(context),
-                    ),
-                  ],
+                  TextButton.icon(
+                    style: XbUiButton.textChipPrimary(context),
+                    icon: const Icon(Icons.support_agent_outlined, size: 18),
+                    label: Text(appLocalizations.contactSupport),
+                    onPressed: () => CustomerServiceHelper.open(context),
+                  ),
                   const SizedBox(width: 8),
                 ],
               ),

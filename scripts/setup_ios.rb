@@ -96,7 +96,7 @@ tunnel_target.product_reference.name = 'PacketTunnel.appex'
 
 tunnel_group = project.main_group.new_group('PacketTunnel', 'PacketTunnel')
 
-['PacketTunnelProvider.swift'].each do |fname|
+%w[PacketTunnelProvider.swift TunnelTrafficNotification.swift ../Native/NativeTrafficRateSampler.swift ../TrafficNotification/TrafficNoticePresentation.swift].each do |fname|
   file_ref = tunnel_group.new_file(fname)
   tunnel_target.source_build_phase.add_file_reference(file_ref)
 end

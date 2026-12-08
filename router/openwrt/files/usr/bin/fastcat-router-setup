@@ -7,8 +7,8 @@ runtime=/tmp/fastcat-router
 assets=/usr/share/fastcat-router
 web=false
 if [ "$#" -eq 1 ] && [ "$1" = --web ]; then web=true; fi
-if ! "$web" && { [ "$#" -lt 2 ] || [ "$#" -gt 3 ]; }; then
-	echo "Usage: fastcat-router-setup https://panel.example/api/v1 email [https://subscribe.example]" >&2
+if ! "$web" && { [ "$#" -ne 1 ]; }; then
+	echo "Usage: fastcat-router-setup email" >&2
 	exit 2
 fi
 test -s "$state/keys.json"
@@ -41,7 +41,7 @@ if "$web"; then
 		-core "$runtime/core" login-web
 else
 /usr/bin/fastcat-router -save-session -dir "$state" -keys "$state/keys.json" -runtime-home "$runtime" \
-	-core "$runtime/core" -api "$1" -email "$2" -subscription-origin "${3:-}" login
+	-core "$runtime/core" -email "$1" login
 fi
 mv "$state/runtime.next.yaml" "$state/runtime.yaml"
 trap - EXIT

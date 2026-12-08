@@ -601,7 +601,10 @@ class GlobalState {
     // exact config semantics without creating a plaintext YAML file.
     late Map<String, dynamic> configMap;
     try {
-      configMap = await clashCore.getConfigContent(content);
+      final service = clashLibHandler;
+      configMap = service == null
+          ? await clashCore.getConfigContent(content)
+          : await service.getConfigContent(content);
     } catch (error) {
       final message = error.toString();
       final unavailable = message.contains('CORE_METHOD_UNAVAILABLE') ||

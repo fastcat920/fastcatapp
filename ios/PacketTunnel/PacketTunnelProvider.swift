@@ -197,10 +197,13 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     ClashCore_stop_packets()
   }
 
+  private var rateNotice: TunnelTrafficNotification?
+
   /// Whether traffic routing (proxy/DNS network settings) is active.
   /// When false, mihomo is running for IPC (delay tests etc.) but no traffic is routed.
   private var isTrafficEnabled = false {
     didSet {
+      if isTrafficEnabled { rateNotice?.start() } else { rateNotice?.stop() }
       UserDefaults(suiteName: kAppGroupId)?.set(isTrafficEnabled, forKey: "fastcat.system-control.connected")
     }
   }
@@ -219,6 +222,9 @@ class PacketTunnelProvider: NEPacketTunnelProvider {
     options: [String: NSObject]?,
     completionHandler: @escaping (Error?) -> Void
   ) {
+    if (options?["trafficRateNotice"] as? NSNumber)?.boolValue == true {
+      rateNotice = TunnelTrafficNotification(groupIdentifier: kAppGroupId)
+    }
     watchUnderlyingPath { [weak self] error in
       guard let self else {return}
       if let error {completionHandler(error);return}

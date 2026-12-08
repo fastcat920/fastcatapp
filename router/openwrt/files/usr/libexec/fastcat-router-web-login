@@ -11,10 +11,14 @@ if [ ! -s /etc/fastcat-router/keys.json ]; then
 fi
 if /usr/bin/fastcat-router-setup --web; then
 	rm -f "$run/platform.json"
-	/etc/init.d/fastcat-router-sync enable
 	/etc/init.d/fastcat-router-sync start
 	printf '%s\n' ok >"$result"
 else
-	printf '%s\n' failed >"$result"
+	status=$?
+	if [ "$status" -eq 4 ]; then
+		printf '%s\n' config >"$result"
+	else
+		printf '%s\n' failed >"$result"
+	fi
 	exit 1
 fi

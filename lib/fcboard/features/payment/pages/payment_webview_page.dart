@@ -10,6 +10,7 @@ import 'package:webview_win_floating/webview_plugin.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:fl_clash/l10n/l10n.dart';
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/fcboard/adapter/state/order_state.dart';
 import 'package:fl_clash/fcboard/core/core.dart';
@@ -689,26 +690,33 @@ class _PaymentWebViewPageState extends ConsumerState<PaymentWebViewPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
 
-    return PopScope<bool?>(
-      canPop: !Platform.isLinux || _allowPop,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) unawaited(_handleCancel());
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          title: Text(l10n.fcboardPaymentGateway),
-          leading: IconButton(
-            icon: const Icon(Icons.close),
-            tooltip: l10n.fcboardCancelPayment,
-            onPressed: _isClosing ? null : _handleCancel,
+    return Padding(
+      padding: EdgeInsets.only(
+          bottom: AndroidHandheldLayout.enabled &&
+                  MediaQuery.viewInsetsOf(context).bottom == 0
+              ? AndroidNavigationOverlap.of(context)
+              : 0),
+      child: PopScope<bool?>(
+        canPop: !Platform.isLinux || _allowPop,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) unawaited(_handleCancel());
+        },
+        child: Scaffold(
+          appBar: AppBar(
+            title: Text(l10n.fcboardPaymentGateway),
+            leading: IconButton(
+              icon: const Icon(Icons.close),
+              tooltip: l10n.fcboardCancelPayment,
+              onPressed: _isClosing ? null : _handleCancel,
+            ),
+            actions: const [],
           ),
-          actions: const [],
-        ),
-        body: Column(
-          children: [
-            _StatusBanner(isPolling: _poller.isPolling),
-            Expanded(child: _buildWebView()),
-          ],
+          body: Column(
+            children: [
+              _StatusBanner(isPolling: _poller.isPolling),
+              Expanded(child: _buildWebView()),
+            ],
+          ),
         ),
       ),
     );

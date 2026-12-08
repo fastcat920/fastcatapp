@@ -429,6 +429,7 @@ final class NativeSupportNotifications: NSObject, ObservableObject, UIApplicatio
   }
   func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
     UNUserNotificationCenter.current().delegate = self
+    NativeTrafficActivity.registerNotificationActions()
     if Self.environment != nil {
       Task {
         let settings = await UNUserNotificationCenter.current().notificationSettings()
@@ -469,6 +470,10 @@ final class NativeSupportNotifications: NSObject, ObservableObject, UIApplicatio
     return value == "development" ? "sandbox" : value == "production" ? "production" : nil
   }
   nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification, withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void) {
+    if notification.request.identifier == NativeTrafficNotice.identifier {
+      completionHandler([.list])
+      return
+    }
     let count = notification.request.content.badge?.intValue
     let info = notification.request.content.userInfo
     let conversation = info["type"] as? String == "support.reply" ? info["conversationId"] as? String : nil
@@ -491,6 +496,15 @@ final class NativeSupportNotifications: NSObject, ObservableObject, UIApplicatio
   }
   nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse, withCompletionHandler completionHandler: @escaping () -> Void) {
     let info = response.notification.request.content.userInfo
+    if response.notification.request.identifier == NativeTrafficNotice.identifier,
+       response.actionIdentifier == NativeTrafficNotice.disconnectAction,
+       let sessionID = info[NativeTrafficNotice.sessionKey] as? String {
+      Task { @MainActor in
+        await NativeTrafficActivity.disconnectFromNotification(sessionID: sessionID)
+        completionHandler()
+      }
+      return
+    }
     if info["type"] as? String == "support.reply",
        let conversationID = info["conversationId"] as? String,
        let messageID = info["messageId"] as? String {

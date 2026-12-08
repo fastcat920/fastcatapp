@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:fl_clash/fcboard/features/shared/widgets/android_handheld_layout.dart';
 
 /// Keep the route subtree in the same slot when a window folds or resizes.
 class AdaptiveNavigationFrame extends StatelessWidget {
@@ -32,7 +33,17 @@ class AdaptiveNavigationFrame extends StatelessWidget {
             else
               const SizedBox.shrink(),
             Expanded(
-              child: SafeArea(top: false, bottom: false, child: child),
+              child: AndroidNavigationOverlap(
+                bottom: AndroidHandheldLayout.enabled &&
+                        extendBody &&
+                        !side &&
+                        !hideNavigation
+                    ? AndroidHandheldLayout.navigationSpace(
+                            MediaQuery.textScalerOf(context)) +
+                        MediaQuery.viewPaddingOf(context).bottom
+                    : 0,
+                child: SafeArea(top: false, bottom: false, child: child),
+              ),
             ),
           ],
         ),

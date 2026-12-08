@@ -11,7 +11,8 @@ while :; do
 		elif [ "$status" -ne 0 ]; then
 			echo 'FastCat device heartbeat failed' >&2
 		fi
-		if [ "$iteration" -eq 0 ] && [ -e /sys/class/net/fc-tun ]; then
+		if [ "$iteration" -eq 0 ] && [ "$status" -eq 0 ] &&
+		   [ -s "$state/runtime.yaml" ] && [ ! -e "$state/device-blocked" ]; then
 			/usr/libexec/fastcat-router-sync || echo 'FastCat scheduled sync failed' >&2
 		fi
 	fi

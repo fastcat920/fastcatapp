@@ -71,6 +71,8 @@ if [ -e /sys/class/net/fc-tun ] || nft list table inet mihomo >/dev/null 2>&1 ||
 	exit 1
 fi
 "$core" -d "$runtime" -t -f "$config_dir/runtime.yaml" >"$runtime/check.log" 2>&1
+printf '%s' '{"action":"prepare-runtime"}' |
+	/usr/bin/fastcat-router -dir "$config_dir" -core "$core" -runtime-home "$runtime" control
 touch "$runtime/owns-routing"
 "$core" -d "$runtime" -ext-ctl-unix "$runtime/control.sock" -f "$config_dir/runtime.yaml" >"$runtime/core.log" 2>&1 &
 pid=$!

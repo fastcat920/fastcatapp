@@ -41,6 +41,10 @@ class VPNManager: NSObject {
     return status == .connected || status == .connecting
   }
 
+#if FASTCAT_NATIVE_IOS
+  var hasEnabledConfiguration: Bool { manager?.isEnabled == true }
+#endif
+
   var isConnected: Bool {
     return isTrafficActive && isTunnelRunning
   }
@@ -151,6 +155,13 @@ class VPNManager: NSObject {
 
   // MARK: - Manager lifecycle
 
+  private static func appManager(in managers: [NETunnelProviderManager]?) -> NETunnelProviderManager? {
+    guard let appID = Bundle.main.bundleIdentifier else { return nil }
+    return managers?.first {
+      ($0.protocolConfiguration as? NETunnelProviderProtocol)?.providerBundleIdentifier == appID + ".PacketTunnel"
+    }
+  }
+
   private func loadManager(
     createIfMissing: Bool,
     completion: (() -> Void)? = nil
@@ -164,7 +175,7 @@ class VPNManager: NSObject {
         NSLog("[VPNManager] loadAllFromPreferences error: %@", error.localizedDescription)
         self.lastError = "loadPreferences: \(error.localizedDescription)"
       }
-      if let existing = managers?.first(where: { ($0.protocolConfiguration as? NETunnelProviderProtocol)?.providerBundleIdentifier == Bundle.main.bundleIdentifier! + ".PacketTunnel" }) {
+      if let existing = Self.appManager(in: managers) {
         NSLog("[VPNManager] loaded existing manager")
         self.manager = existing
         completion?()
@@ -203,6 +214,14 @@ class VPNManager: NSObject {
       self?.manager = mgr
       completion?()
     }
+  }
+
+  private static func tunnelOptions(mode: String, config: String) -> [String: NSObject] {
+    var options: [String: NSObject] = ["mode": mode as NSString, "config": config as NSString]
+#if FASTCAT_NATIVE_IOS
+    options["trafficRateNotice"] = true as NSNumber
+#endif
+    return options
   }
 
   // MARK: - Ensure tunnel running (idle mode)
@@ -265,10 +284,7 @@ class VPNManager: NSObject {
         self?.manager = mgr
         do {
           // Start in idle mode — mihomo runs but no traffic routing
-          let options: [String: NSObject] = [
-            "mode": "idle" as NSObject,
-            "config": config as NSObject,
-          ]
+          let options = Self.tunnelOptions(mode: "idle", config: config)
           NSLog("[VPNManager] ensureTunnelRunning: starting tunnel in idle mode...")
           try mgr.connection.startVPNTunnel(options: options)
           NSLog("[VPNManager] ensureTunnelRunning: startVPNTunnel called successfully")
@@ -368,10 +384,7 @@ class VPNManager: NSObject {
         self?.manager = mgr
         do {
           // Start with traffic active
-          let options: [String: NSObject] = [
-            "mode": "active" as NSObject,
-            "config": config as NSObject,
-          ]
+          let options = Self.tunnelOptions(mode: "active", config: config)
           NSLog("[VPNManager] connect: starting VPN tunnel (active mode)...")
           try mgr.connection.startVPNTunnel(options: options)
           NSLog("[VPNManager] connect: startVPNTunnel called successfully")
@@ -417,6 +430,22 @@ class VPNManager: NSObject {
     connection.stopVPNTunnel()
     waitForTunnelStop(connection, deadline: .now() + .seconds(5), completion: completion)
   }
+
+#if FASTCAT_NATIVE_IOS
+  /// iOS can deliver a notification action before the app has restored its VPN manager.
+  func disconnectSavedTunnel(when isCurrent: @escaping () -> Bool, completion: @escaping (Bool) -> Void) {
+    NETunnelProviderManager.loadAllFromPreferences { managers, error in
+      DispatchQueue.main.async {
+        guard error == nil, let saved = Self.appManager(in: managers), isCurrent() else {
+          completion(false)
+          return
+        }
+        self.manager = saved
+        self.disconnect(completion: completion)
+      }
+    }
+  }
+#endif
 
   private func waitForTunnelStop(
     _ connection: NEVPNConnection, deadline: DispatchTime, completion: @escaping (Bool) -> Void

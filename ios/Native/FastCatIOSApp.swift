@@ -203,11 +203,8 @@ private struct NativeHome: View {
         ToolbarItem(placement: .navigationBarTrailing) {
           if session.isSignedIn { homeActions }
           else if accepted || previewScenario != nil {
-            HStack(spacing: 10) {
-              if preparingService { ProgressView().controlSize(.small) }
-              Button { showingSupport = true } label: {
-                FCServiceActionLabel(support: true, language: language)
-              }
+            Button { showingSupport = true } label: {
+              FCServiceActionLabel(support: true, language: language)
             }.font(.subheadline)
           }
         }
@@ -460,9 +457,7 @@ private struct NativeHome: View {
     .task(id: "\(vpnRestored)|\(status)|\(language)|\(connectedSince?.timeIntervalSince1970 ?? 0)") {
       guard previewScenario == nil, vpnRestored else { return }
       NativeTrafficActivity.publishConnection(connected)
-      if #available(iOS 16.2, *) {
-        await NativeTrafficActivity.run(connected: connected, connectedSince: connectedSince, language: language)
-      }
+      await NativeTrafficActivity.syncNotification(status: status, language: language)
     }
     .onReceive(NotificationCenter.default.publisher(for: Notification.Name("fastcat.vpn.statusChanged"))) { _ in
       status = vpn.statusString
@@ -792,7 +787,7 @@ private struct NativeHome: View {
             if node.name == selected { showingNodes = false; return }
             if previewScenario != nil { selected = node.name; showingNodes = false; return }
             perform {
-              if connected { try await selectLive(node.name) }
+              if connected { try await NativeVPNConnection.selectLive(node.name, mode: mode) }
               selected = node.name
               showingNodes = false
             }
@@ -986,7 +981,7 @@ private struct NativeHome: View {
 
   private var controlRequestKey: ControlRequestKey {
     ControlRequestKey(request: vpnControl.pending,
-      ready: vpnRestored && sessionRestored && scenePhase == .active && !busy && !settingsRuntime.applying,
+      ready: accepted && vpnRestored && sessionRestored && scenePhase == .active && !busy && !settingsRuntime.applying,
       canConnect: session.isSignedIn && profileOwner == session.loginIdentity && !profile.isEmpty && !selected.isEmpty,
       waitingForProfile: subscriptionStartupPending)
   }
@@ -994,17 +989,19 @@ private struct NativeHome: View {
   private func applySystemVPNRequest() async {
     let key = controlRequestKey
     guard previewScenario == nil, let request = key.request, key.ready else { return }
-    if request.connect && session.isSignedIn && !key.canConnect && key.waitingForProfile { return }
+    if Date() >= request.expiresAt {
+      vpnControl.pending = nil
+      return
+    }
+    // Login and the initial subscription load may finish after the scene opens.
+    if request.connect && !session.isSignedIn { return }
+    if request.connect && !key.canConnect && key.waitingForProfile { return }
     vpnControl.pending = nil
     guard request.connect != connected else {
       NativeTrafficActivity.publishConnection(connected)
       return
     }
     if request.connect {
-      guard session.isSignedIn else {
-        error = title("请先登录，再连接快猫。", "Sign in before connecting FastCat.")
-        return
-      }
       guard key.canConnect, requiredUpdate == nil else {
         toast = title("当前无法连接，请检查订阅或更新提示。", "Unable to connect. Check your subscription or update notice.")
         return
@@ -1146,54 +1143,22 @@ private struct NativeHome: View {
     guard session.loginIdentity == owner, !Task.isCancelled else { throw CancellationError() }
     try validateConnectionSubscription()
     connectionStage = title("正在准备 VPN…", "Preparing VPN…")
-    let runtimeProfile = try TVBuildConfiguration.load().runtimeConfiguration(profile)
-    do {
-      let failure: String? = await withCheckedContinuation { next in
-        vpn.ensureTunnelRunning(config: runtimeProfile) { next.resume(returning: $0) }
-      }
-      if let failure { throw NativeFailure(message: failure) }
-      guard session.loginIdentity == owner else { throw CancellationError() }
-      connectionStage = title("正在应用网络设置…", "Applying network settings…")
-      try await applyRuntimeOptions(runtimeProfile)
-      let modeReply = await request("updateConfig", data: "{\"mode\":\"\(mode)\"}")
-      guard IOSVPNIPC.isAcknowledged(modeReply) else { throw NativeFailure(message: title("内核未确认代理模式", "The core did not confirm proxy mode")) }
-      try await selectLive(selected)
-      guard session.loginIdentity == owner else { throw CancellationError() }
-      connectionStage = title("正在启用连接…", "Activating VPN…")
-      let activation: String? = await withCheckedContinuation { next in
-        vpn.activatePreparedTunnel { next.resume(returning: $0) }
-      }
-      if let activation { throw NativeFailure(message: activation) }
-      NativeActivityLog.shared.append("VPN connected")
-      if fast { Task { try? await verifyConnectionSubscription(owner: owner, seconds: 5, background: true) } }
-    } catch {
-      try? await disconnect()
-      throw error
-    }
+    try await NativeVPNConnection.connect(profile: profile, token: owner.token, account: session.email ?? "",
+      selected: selected, mode: mode, language: language, checkOwner: {
+        guard session.loginIdentity == owner else { throw CancellationError() }
+      }, stage: { connectionStage = $0 })
+    NativeActivityLog.shared.append("VPN connected")
+    if fast { Task { try? await verifyConnectionSubscription(owner: owner, seconds: 5, background: true) } }
   }
 
   private func validateConnectionSubscription() throws {
-    if let summary {
-      if let expiry = summary.expiredAt, expiry <= Date().timeIntervalSince1970 { throw NativeFailure(message: title("套餐已过期，请先续费。", "Your plan has expired. Renew before connecting.")) }
-      if summary.transferLimit > 0 && summary.usedBytes >= summary.transferLimit { throw NativeFailure(message: title(summary.allowNewPeriod ? "套餐流量已用完，请续费或尝试开启下一周期。" : "套餐流量已用完，请续费套餐。", summary.allowNewPeriod ? "Your data is used up. Renew your plan or try starting the next cycle." : "Your data is used up. Renew your plan.")) }
-    }
+    try NativeVPNConnection.validate(summary, title: title)
   }
 
   private func verifyConnectionSubscription(owner: SessionStore.LoginIdentity, seconds: UInt64, background: Bool = false) async throws {
     if !background { connectionStage = title("正在检查套餐…", "Checking subscription…") }
     do {
-      let value = try await withThrowingTaskGroup(of: TVSubscriptionSummary.self) { group in
-        group.addTask {
-          let client = try await GatewayClient.configured()
-          return try await client.fetchSubscriptionSummary(token: owner.token)
-        }
-        group.addTask {
-          try await Task.sleep(nanoseconds: seconds * 1_000_000_000)
-          throw URLError(.timedOut)
-        }
-        defer { group.cancelAll() }
-        return try await group.next()!
-      }
+      let value = try await NativeVPNConnection.fetchPlan(token: owner.token, seconds: seconds)
       guard session.loginIdentity == owner, !Task.isCancelled else { return }
       summary = value; summaryVerifiedAt = Date()
       if background, connected {
@@ -1210,6 +1175,7 @@ private struct NativeHome: View {
   }
 
   private func disconnect() async throws {
+    NativeVPNConnection.cancelPending()
     connectionStage = title("正在断开…", "Disconnecting…")
     defer { connectionStage = nil }
     let stopped = await withCheckedContinuation { next in
@@ -1220,42 +1186,6 @@ private struct NativeHome: View {
     if notices.isEmpty, let token = session.token {
       Task { await refreshAccountData(token: token) }
     }
-  }
-
-  private func applyRuntimeOptions(_ runtimeProfile: String) async throws {
-    guard let owner = session.loginIdentity else { throw CancellationError() }
-    NativeRoutingEntry.migrateLegacy(account: session.email ?? "")
-    let routing = NativeRoutingEntry.load(account: session.email ?? "")
-    let needsPatch = NativeDNSSettings.load().enabled || UserDefaults.standard.data(forKey: NativeDNSSettings.storageKey) != nil || !routing.isEmpty
-    guard let reply = await request("getConfigContent", data: runtimeProfile), let bytes = reply.data(using: .utf8), let parsed = try JSONSerialization.jsonObject(with: bytes) as? [String: Any] else {
-      NativeRoutingRuntime.shared.clear()
-      if needsPatch { throw NativeFailure(message: title("网络设置解析失败", "Could not parse network settings")) }
-      return
-    }
-    let proxyGroup = TVSubscriptionNodes.preferredGroupName(from: runtimeProfile, mode: "rule") ?? selected
-    guard session.loginIdentity == owner else { throw CancellationError() }
-    guard !routing.contains(where: { $0.useProxy }) || proxyGroup.rangeOfCharacter(from: CharacterSet(charactersIn: ",\r\n")) == nil else {
-      throw NativeFailure(message: title("当前代理组名称不能用于分流规则。", "The current proxy group name cannot be used in routing rules."))
-    }
-    NativeRoutingRuntime.shared.capture(parsed, token: owner.token, proxyGroup: proxyGroup)
-    guard needsPatch else { return }
-    let payload: [String: Any] = ["config": NativeRuntimeOptions.patch(parsed, selected: proxyGroup, routing: routing), "deadlineUnixMs": Int64(Date().addingTimeInterval(30).timeIntervalSince1970 * 1000)]
-    let encoded = try JSONSerialization.data(withJSONObject: payload)
-    let response = await request("_updateConfig", data: String(decoding: encoded, as: UTF8.self))
-    guard IOSVPNIPC.isAcknowledged(response) else { throw NativeFailure(message: title("网络设置应用失败", "Could not apply network settings")) }
-  }
-
-  private func selectLive(_ node: String) async throws {
-    _ = try await TVProxyRouting.select(
-      mode: mode, node: node,
-      read: { await request("getProxies") },
-      change: { group, proxy in
-        guard let bytes = try? JSONSerialization.data(withJSONObject: ["group-name": group, "proxy-name": proxy]),
-              let value = String(data: bytes, encoding: .utf8) else { return "Invalid node" }
-        let reply = await request("changeProxy", data: value)
-        return IOSVPNIPC.isAcknowledged(reply) ? nil : "Node not acknowledged"
-      }
-    )
   }
 
   private func changeMode(_ next: String) async throws {
@@ -1422,6 +1352,113 @@ private struct NativeHome: View {
 
   private func request(_ method: String, data: String? = nil) async -> String? {
     await NativeCoreIPC.invoke(method, data: data)
+  }
+}
+
+/// Shared by the home button and a control-center launch without a scene.
+@MainActor
+enum NativeVPNConnection {
+  private static var preparing = false
+  private(set) static var revision = 0
+  static func cancelPending() { revision &+= 1 }
+
+  static func validate(_ summary: TVSubscriptionSummary?, title: (String, String) -> String) throws {
+    if let summary {
+      if let expiry = summary.expiredAt, expiry <= Date().timeIntervalSince1970 { throw NativeFailure(message: title("套餐已过期，请先续费。", "Your plan has expired. Renew before connecting.")) }
+      if summary.transferLimit > 0 && summary.usedBytes >= summary.transferLimit { throw NativeFailure(message: title(summary.allowNewPeriod ? "套餐流量已用完，请续费或尝试开启下一周期。" : "套餐流量已用完，请续费套餐。", summary.allowNewPeriod ? "Your data is used up. Renew your plan or try starting the next cycle." : "Your data is used up. Renew your plan.")) }
+    }
+  }
+
+  static func fetchPlan(token: String, seconds: UInt64) async throws -> TVSubscriptionSummary {
+    try await withThrowingTaskGroup(of: TVSubscriptionSummary.self) { group in
+      group.addTask {
+        let client = try await GatewayClient.configured()
+        return try await client.fetchSubscriptionSummary(token: token)
+      }
+      group.addTask {
+        try await Task.sleep(nanoseconds: seconds * 1_000_000_000)
+        throw URLError(.timedOut)
+      }
+      defer { group.cancelAll() }
+      return try await group.next()!
+    }
+  }
+
+  static func connect(profile: String, token: String, account: String, selected: String,
+                      mode: String, language: String, checkOwner: () throws -> Void,
+                      stage: (String) -> Void = { _ in }) async throws {
+    let vpn = VPNManager.shared
+    func title(_ zh: String, _ en: String) -> String { tvText(zh, en, language: language) }
+    guard !preparing else {
+      throw NativeFailure(message: title("正在连接，请稍候。", "A connection is already in progress."))
+    }
+    preparing = true
+    defer { preparing = false }
+    let currentRevision = revision
+    func validateRequest() throws {
+      try checkOwner()
+      guard currentRevision == revision else { throw CancellationError() }
+    }
+    try validateRequest()
+    let runtimeProfile = try TVBuildConfiguration.load().runtimeConfiguration(profile)
+    do {
+      let failure: String? = await withCheckedContinuation { next in
+        vpn.ensureTunnelRunning(config: runtimeProfile) { next.resume(returning: $0) }
+      }
+      if let failure { throw NativeFailure(message: failure) }
+      try validateRequest()
+      stage(title("正在应用网络设置…", "Applying network settings…"))
+      try await applyRuntimeOptions(runtimeProfile, token: token, account: account, selected: selected, title: title, checkOwner: validateRequest)
+      let modeReply = await NativeCoreIPC.invoke("updateConfig", data: "{\"mode\":\"\(mode)\"}")
+      guard IOSVPNIPC.isAcknowledged(modeReply) else { throw NativeFailure(message: title("内核未确认代理模式", "The core did not confirm proxy mode")) }
+      try await selectLive(selected, mode: mode)
+      try validateRequest()
+      stage(title("正在启用连接…", "Activating VPN…"))
+      let activation: String? = await withCheckedContinuation { next in
+        vpn.activatePreparedTunnel { next.resume(returning: $0) }
+      }
+      if let activation { throw NativeFailure(message: activation) }
+      try validateRequest()
+    } catch {
+      _ = await withCheckedContinuation { next in vpn.disconnect { next.resume(returning: $0) } }
+      throw error
+    }
+  }
+
+  private static func applyRuntimeOptions(_ runtimeProfile: String, token: String, account: String, selected: String,
+      title: (String, String) -> String, checkOwner: () throws -> Void) async throws {
+    NativeRoutingEntry.migrateLegacy(account: account)
+    let routing = NativeRoutingEntry.load(account: account)
+    let needsPatch = NativeDNSSettings.load().enabled || UserDefaults.standard.data(forKey: NativeDNSSettings.storageKey) != nil || !routing.isEmpty
+    guard let reply = await NativeCoreIPC.invoke("getConfigContent", data: runtimeProfile), let bytes = reply.data(using: .utf8), let parsed = try JSONSerialization.jsonObject(with: bytes) as? [String: Any] else {
+      NativeRoutingRuntime.shared.clear()
+      if needsPatch { throw NativeFailure(message: title("网络设置解析失败", "Could not parse network settings")) }
+      return
+    }
+    let proxyGroup = TVSubscriptionNodes.preferredGroupName(from: runtimeProfile, mode: "rule") ?? selected
+    try checkOwner()
+    guard !routing.contains(where: { $0.useProxy }) || proxyGroup.rangeOfCharacter(from: CharacterSet(charactersIn: ",\r\n")) == nil else {
+      throw NativeFailure(message: title("当前代理组名称不能用于分流规则。", "The current proxy group name cannot be used in routing rules."))
+    }
+    NativeRoutingRuntime.shared.capture(parsed, token: token, proxyGroup: proxyGroup)
+    guard needsPatch else { return }
+    let payload: [String: Any] = ["config": NativeRuntimeOptions.patch(parsed, selected: proxyGroup, routing: routing), "deadlineUnixMs": Int64(Date().addingTimeInterval(30).timeIntervalSince1970 * 1000)]
+    let encoded = try JSONSerialization.data(withJSONObject: payload)
+    let response = await NativeCoreIPC.invoke("_updateConfig", data: String(decoding: encoded, as: UTF8.self))
+    guard IOSVPNIPC.isAcknowledged(response) else { throw NativeFailure(message: title("网络设置应用失败", "Could not apply network settings")) }
+  }
+
+  static func selectLive(_ node: String, mode: String) async throws {
+    _ = try await TVProxyRouting.select(
+      mode: mode, node: node,
+      read: { await NativeCoreIPC.invoke("getProxies") },
+      change: { group, proxy in
+        guard let bytes = try? JSONSerialization.data(withJSONObject: ["group-name": group, "proxy-name": proxy]),
+              let value = String(data: bytes, encoding: .utf8) else { return "Invalid node" }
+        let reply = await NativeCoreIPC.invoke("changeProxy", data: value)
+        return IOSVPNIPC.isAcknowledged(reply) ? nil : "Node not acknowledged"
+      }
+    )
   }
 }
 
