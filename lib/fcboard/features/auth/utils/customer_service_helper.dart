@@ -148,7 +148,8 @@ class CustomerServiceHelper {
 
   static void _releaseSupport() {
     unawaited(_desktopNotifications?.close().catchError((Object error) {
-      _logger.debug('Desktop notification cleanup failed: ${error.runtimeType}');
+      _logger
+          .debug('Desktop notification cleanup failed: ${error.runtimeType}');
     }));
     _desktopNotifications = null;
     _openSupportView = null;
@@ -342,13 +343,13 @@ class CustomerServiceHelper {
           builder: (_, current, child) =>
               TickerMode(enabled: current.isVisible, child: child!),
           child: _IosCustomerServiceFrame(
-            initialPath: path,
-            onDestination: (index) {
-              FocusManager.instance.primaryFocus?.unfocus();
-              _hideEmbeddedCustomerService();
-              router.go(const ['/', '/plans', '/invite', '/mine'][index]);
-            },
-            child: builder(_hideEmbeddedCustomerService, session)),
+              initialPath: path,
+              onDestination: (index) {
+                FocusManager.instance.primaryFocus?.unfocus();
+                _hideEmbeddedCustomerService();
+                router.go(const ['/', '/plans', '/invite', '/mine'][index]);
+              },
+              child: builder(_hideEmbeddedCustomerService, session)),
         ),
         onHidden: _markEmbeddedCustomerServiceHidden,
       );
@@ -367,38 +368,39 @@ class CustomerServiceHelper {
     late final OverlayEntry entry;
 
     entry = OverlayEntry(
-      builder: (_) => _EmbeddedCustomerServiceFrame(
-        showRootMenu: showRootMenu,
-        initialRoutePath: initialRoutePath,
-        child: ValueListenableBuilder<CustomerServiceSessionState>(
-          valueListenable: session,
-          builder: (_, currentSession, child) {
-            return Offstage(
-              offstage: !currentSession.isVisible,
-              child: IgnorePointer(
-                ignoring: !currentSession.isVisible,
-                child: child,
-              ),
-            );
-          },
-          child: BackButtonListener(
-            onBackButtonPressed: () async {
-              if (!isEmbeddedCustomerServiceVisible) return false;
-              _hideEmbeddedCustomerService();
-              return true;
-            },
-            child: Material(
-              type: MaterialType.transparency,
-              child: Navigator(
-                onGenerateRoute: (_) => MaterialPageRoute<void>(
-                  builder: (_) =>
-                      builder(_hideEmbeddedCustomerService, session),
+      builder: (_) => Positioned.fill(
+          child: ValueListenableBuilder<CustomerServiceSessionState>(
+        valueListenable: session,
+        builder: (_, currentSession, child) => Offstage(
+          offstage: !currentSession.isVisible,
+          child: IgnorePointer(
+            ignoring: !currentSession.isVisible,
+            child: child,
+          ),
+        ),
+        child: Stack(children: [
+          _EmbeddedCustomerServiceFrame(
+            showRootMenu: showRootMenu,
+            initialRoutePath: initialRoutePath,
+            child: BackButtonListener(
+              onBackButtonPressed: () async {
+                if (!isEmbeddedCustomerServiceVisible) return false;
+                _hideEmbeddedCustomerService();
+                return true;
+              },
+              child: Material(
+                type: MaterialType.transparency,
+                child: Navigator(
+                  onGenerateRoute: (_) => MaterialPageRoute<void>(
+                    builder: (_) =>
+                        builder(_hideEmbeddedCustomerService, session),
+                  ),
                 ),
               ),
             ),
-          ),
-        ),
-      ),
+          )
+        ]),
+      )),
     );
 
     _embeddedCustomerServiceEntry = entry;
@@ -488,7 +490,7 @@ class CustomerServiceHelper {
   }
 
   static Future<bool> _openFastCatSupport(BuildContext context,
-      {bool showView = true}) =>
+          {bool showView = true}) =>
       _supportQueue.run(() => _prepareSupport(context, showView: showView));
 
   static Future<bool> _prepareSupport(BuildContext context,
@@ -658,8 +660,8 @@ class CustomerServiceHelper {
               signature: signature,
               builder: (hide, session) => FastCatPageScaffold(
                     appBar: AppBar(
-                        title: Text(
-                            AppLocalizations.of(viewContext).onlineSupportTitle),
+                        title: Text(AppLocalizations.of(viewContext)
+                            .onlineSupportTitle),
                         leading: BackButton(onPressed: hide)),
                     body: ValueListenableBuilder<CustomerServiceSessionState>(
                       valueListenable: session,
@@ -716,8 +718,8 @@ class CustomerServiceHelper {
     }
   }
 
-  static void _attachSupportMessaging(fc.FastCatSupport support, String deviceId,
-      String supportLocaleTag, String signature) {
+  static void _attachSupportMessaging(fc.FastCatSupport support,
+      String deviceId, String supportLocaleTag, String signature) {
     if (!identical(_support, support) ||
         !support.client.hasSession ||
         _pushService != null) return;
@@ -728,8 +730,7 @@ class CustomerServiceHelper {
         supportLocaleTag,
         () =>
             isEmbeddedCustomerServiceVisible &&
-            WidgetsBinding.instance.lifecycleState ==
-                AppLifecycleState.resumed,
+            WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
         onUnread: _publishUnread, onNotification: () async {
       final activeContext =
           globalState.navigatorKey.currentState?.overlay?.context;
@@ -744,16 +745,22 @@ class CustomerServiceHelper {
     _supportTone = fc.SupportNotificationSound();
     if (DesktopSupportNotifications.supported) {
       _desktopNotifications = DesktopSupportNotifications(
-        chatVisible: () => isEmbeddedCustomerServiceVisible,
-        soundEnabled: () => support.client.notificationSoundEnabled,
-        playSound: () async { await _supportTone?.play(); },
-        openConversation: () async {
-          final activeContext = globalState.navigatorKey.currentState?.overlay?.context;
-          if (_support != support || activeContext == null || !activeContext.mounted) return;
-          if (!_showExistingEmbeddedCustomerService(activeContext, signature)) {
-            await _openSupportView?.call(activeContext);
-          }
-        });
+          chatVisible: () => isEmbeddedCustomerServiceVisible,
+          soundEnabled: () => support.client.notificationSoundEnabled,
+          playSound: () async {
+            await _supportTone?.play();
+          },
+          openConversation: () async {
+            final activeContext =
+                globalState.navigatorKey.currentState?.overlay?.context;
+            if (_support != support ||
+                activeContext == null ||
+                !activeContext.mounted) return;
+            if (!_showExistingEmbeddedCustomerService(
+                activeContext, signature)) {
+              await _openSupportView?.call(activeContext);
+            }
+          });
     }
     _supportIncoming = support.client.incomingMessageStream.listen((message) {
       if (DesktopSupportNotifications.supported) {
@@ -764,7 +771,8 @@ class CustomerServiceHelper {
           WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
       if (!foreground) {
         if (Platform.isAndroid &&
-            support.client.conversationId != null && message['id'] is String) {
+            support.client.conversationId != null &&
+            message['id'] is String) {
           unawaited(SupportPushService.notifyReply(
               support.client.conversationId!, message['id'] as String,
               unreadCount: support.client.unreadCount));
@@ -780,16 +788,13 @@ class CustomerServiceHelper {
     // Subscribe to sound/unread events first so startup synchronization cannot
     // race their listeners. The client deduplicates messages across watchers.
     _supportMessageFeed = support.client.watch(onError: (error) {
-      _logger.warning(
-          '[FastCatSupport] 应用消息连接异常: ${error.runtimeType}');
+      _logger.warning('[FastCatSupport] 应用消息连接异常: ${error.runtimeType}');
     }).listen((_) {}, onError: (Object error) {
-      _logger.warning(
-          '[FastCatSupport] 应用消息连接已停止: ${error.runtimeType}');
+      _logger.warning('[FastCatSupport] 应用消息连接已停止: ${error.runtimeType}');
     });
     var reconnecting = false;
     _supportMonitor = support.client.connectionStatusStream.listen((status) {
-      if (status == fc.FastCatConnectionStatus.reconnecting &&
-          !reconnecting) {
+      if (status == fc.FastCatConnectionStatus.reconnecting && !reconnecting) {
         reconnecting = true;
         _logger.warning('[FastCatSupport] 消息连接异常，正在重连');
       } else if (status == fc.FastCatConnectionStatus.connected &&
@@ -1082,6 +1087,49 @@ class _EmbeddedCustomerServiceFrameState
       return Positioned.fill(child: widget.child);
     }
 
+    if (AndroidHandheldLayout.enabled) {
+      final keyboardVisible = MediaQuery.viewInsetsOf(context).bottom > 0;
+      final path = _currentRoutePath ?? widget.initialRoutePath ?? '/';
+      final selected = path.startsWith('/plans')
+          ? 1
+          : path.startsWith('/invite')
+              ? 2
+              : path.startsWith('/mine') || path == '/logs'
+                  ? 3
+                  : 0;
+      final bottom = keyboardVisible
+          ? 0.0
+          : AndroidHandheldLayout.navigationSpace(
+                  MediaQuery.textScalerOf(context)) +
+              MediaQuery.viewPaddingOf(context).bottom;
+      return Positioned.fill(
+        child: Offstage(
+          offstage: !_isCurrentRootRoute,
+          child: Scaffold(
+            resizeToAvoidBottomInset: false,
+            backgroundColor: Theme.of(context).brightness == Brightness.dark
+                ? const Color(0xff111216)
+                : const Color(0xfff8f9fc),
+            body: CustomerServiceViewport(
+              consumed: EdgeInsets.only(bottom: bottom),
+              child: widget.child,
+            ),
+            bottomNavigationBar: keyboardVisible
+                ? null
+                : MobileNavigationBar(
+                    selectedIndex: selected,
+                    onDestinationSelected: (index) {
+                      FocusManager.instance.primaryFocus?.unfocus();
+                      CustomerServiceHelper._hideEmbeddedCustomerService();
+                      _router?.go(
+                          const ['/', '/plans', '/invite', '/mine'][index]);
+                    },
+                  ),
+          ),
+        ),
+      );
+    }
+
     final framedChild = Offstage(
       offstage: !_isCurrentRootRoute,
       child: IgnorePointer(
@@ -1125,8 +1173,10 @@ class _EmbeddedCustomerServiceFrameState
 }
 
 class _IosCustomerServiceFrame extends StatelessWidget {
-  const _IosCustomerServiceFrame({required this.initialPath,
-    required this.onDestination, required this.child});
+  const _IosCustomerServiceFrame(
+      {required this.initialPath,
+      required this.onDestination,
+      required this.child});
   final String initialPath;
   final ValueChanged<int> onDestination;
   final Widget child;
@@ -1135,17 +1185,26 @@ class _IosCustomerServiceFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final bottom = _mobileRootMenuHeight + MediaQuery.paddingOf(context).bottom;
     final router = GoRouter.of(context);
-    return Scaffold(resizeToAvoidBottomInset: false,
-      body: CustomerServiceViewport(consumed: EdgeInsets.only(bottom: bottom), child: child),
-      bottomNavigationBar: ListenableBuilder(listenable: router.routerDelegate,
-        builder: (context, _) {
-          final path = router.routerDelegate.currentConfiguration.uri.path;
-          final current = path.isEmpty ? initialPath : path;
-          final selected = current.startsWith('/plans') ? 1 :
-              current.startsWith('/invite') ? 2 : current.startsWith('/mine') ? 3 : 0;
-          return MobileNavigationBar(selectedIndex: selected,
-            onDestinationSelected: onDestination);
-        }));
+    return Scaffold(
+        resizeToAvoidBottomInset: false,
+        body: CustomerServiceViewport(
+            consumed: EdgeInsets.only(bottom: bottom), child: child),
+        bottomNavigationBar: ListenableBuilder(
+            listenable: router.routerDelegate,
+            builder: (context, _) {
+              final path = router.routerDelegate.currentConfiguration.uri.path;
+              final current = path.isEmpty ? initialPath : path;
+              final selected = current.startsWith('/plans')
+                  ? 1
+                  : current.startsWith('/invite')
+                      ? 2
+                      : current.startsWith('/mine')
+                          ? 3
+                          : 0;
+              return MobileNavigationBar(
+                  selectedIndex: selected,
+                  onDestinationSelected: onDestination);
+            }));
   }
 }
 

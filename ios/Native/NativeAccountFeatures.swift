@@ -611,7 +611,7 @@ struct NativeToolsPage: View {
         NativeChoicePicker(title: l("theme"), selection: $appearance, options: [("system", l("auto")), ("light", l("light")), ("dark", l("dark"))], icon: "brightness_6_outlined")
         Divider()
         Toggle(isOn: $autoConnect) {
-          FCFlutterRow(title: tvText("自动连接", "Auto-connect", language: language), icon: "power_settings_new_outlined", chevron: false, iconSize: 22, iconColor: .secondary)
+          FCFlutterRow(title: tvText("启动自连接", "Auto-connect on startup", language: language), icon: "power_settings_new_outlined", chevron: false, iconSize: 22, iconColor: .secondary)
         }.tint(.accentColor)
       }
       FCFlutterSection(l("network"), spacing: 0) {

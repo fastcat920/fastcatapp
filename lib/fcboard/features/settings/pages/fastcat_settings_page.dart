@@ -20,7 +20,6 @@ import 'package:fl_clash/fcboard/features/shared/widgets/xb_dialog.dart';
 import 'package:fl_clash/fcboard/features/shared/widgets/xb_menu_trailing.dart';
 import 'package:fl_clash/fcboard/features/streaming_check/pages/streaming_check_page.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 class FastCatSettingsPage extends ConsumerWidget {
@@ -122,42 +121,43 @@ class FastCatSettingsPage extends ConsumerWidget {
                             _chooseTheme(context, ref, theme.themeMode),
                       ),
                       if (Platform.isAndroid)
-                        _autoConnectTile(context, ref, appSetting.autoRun)
-                      else
-                        _navigationTile(
-                          context,
-                          icon: Icons.power_settings_new_outlined,
-                          title: l10n.fcboardStartup,
-                          onTap: () => _open(
-                              context, const FastCatAutoStartSettingsPage()),
-                        ),
-                      if (Platform.isAndroid)
-                        _navigationTile(
-                          context,
-                          icon: Icons.toggle_on_outlined,
-                          title: zh ? '添加快猫快捷开关' : 'Add FastCat quick toggle',
-                          onTap: () async {
-                            const appChannel = MethodChannel('app');
-                            final added = await appChannel.invokeMethod<bool>(
-                              'addQuickSettingsTile',
-                            );
-                            if (!context.mounted || added == true) return;
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(zh
-                                    ? '也可以在快捷设置的编辑页面添加快猫。'
-                                    : 'You can also add FastCat from Edit in Quick Settings.'),
-                              ),
-                            );
-                          },
-                        ),
-                      if (Platform.isAndroid)
                         _navigationTile(
                           context,
                           icon: Icons.shield_outlined,
                           title: zh ? '连接保护' : 'Connection protection',
                           onTap: () => _open(
                               context, const FastCatBackgroundProtectionPage()),
+                        ),
+                      if (Platform.isAndroid)
+                        _autoConnectTile(context, ref, appSetting.autoRun)
+                      else if (system.isDesktop) ...[
+                        SwitchListTile(
+                          secondary: const _SettingsIcon(
+                              icon: Icons.power_settings_new_outlined),
+                          title: Text(l10n.autoLaunch),
+                          value: appSetting.autoLaunch,
+                          onChanged: (value) => ref
+                              .read(appSettingProvider.notifier)
+                              .updateState(
+                                  (state) => state.copyWith(autoLaunch: value)),
+                        ),
+                        SwitchListTile(
+                          secondary: const _SettingsIcon(
+                              icon: Icons.play_circle_outline),
+                          title: Text(zh ? '启动自运行' : 'Auto-run on startup'),
+                          value: appSetting.autoRun,
+                          onChanged: (value) => ref
+                              .read(appSettingProvider.notifier)
+                              .updateState(
+                                  (state) => state.copyWith(autoRun: value)),
+                        ),
+                      ] else
+                        _navigationTile(
+                          context,
+                          icon: Icons.power_settings_new_outlined,
+                          title: l10n.fcboardStartup,
+                          onTap: () => _open(
+                              context, const FastCatAutoStartSettingsPage()),
                         ),
                     ],
                   ),
@@ -242,9 +242,8 @@ class FastCatSettingsPage extends ConsumerWidget {
     final tile = SwitchListTile(
       secondary: const _SettingsIcon(icon: Icons.power_settings_new_outlined),
       title: Text(Localizations.localeOf(context).languageCode == 'zh'
-          ? '自动连接'
-          : 'Auto-connect'),
-      subtitle: Text(AppLocalizations.of(context).fcboardAutoRunDescription),
+          ? '启动自连接'
+          : 'Auto-connect on startup'),
       value: enabled,
       onChanged: setEnabled,
     );
